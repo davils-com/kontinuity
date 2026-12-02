@@ -24,7 +24,6 @@ import com.davils.kontinuity.cache.fixture.smallCache
 import com.davils.kontinuity.cache.fixture.withScope
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -54,7 +53,6 @@ private val LIFETIMES = mapOf(
     NEGATIVE to -LIFETIME,
 )
 
-@OptIn(ExperimentalKotest::class)
 class CacheExpiryTest : FunSpec({
     coroutineTestScope = true
 
@@ -202,10 +200,10 @@ class CacheExpiryTest : FunSpec({
             expireAfterWrite = LIFETIME
             isRecordingKeys = true
         }
-        var isShown = false
+        val shown = mutableListOf<Unit>()
         val onShow = {
-            if (!isShown) {
-                isShown = true
+            if (shown.isEmpty()) {
+                shown += Unit
                 probes.remove(Probe(FIRST_CHUNK))
                 probes[Probe(FIRST_CHUNK).next()]
                 probes.cleanUp()

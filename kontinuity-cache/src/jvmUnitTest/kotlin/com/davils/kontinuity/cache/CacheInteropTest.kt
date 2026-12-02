@@ -21,6 +21,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import kotlinx.coroutines.runInterruptible
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -62,12 +63,12 @@ class CacheInteropTest : FunSpec({
             }
             leaderFailure.set(thrown)
         }
-        entered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS) shouldBe true
+        entered.opened() shouldBe true
         val waiter = thread { waiterFailure.set(failureOf { cache.getOrLoadBlocking(KEY) { error(NEVER) } }) }
         awaitWaiting(waiter)
         release.countDown()
-        leader.join(JOIN_MILLIS)
-        waiter.join(JOIN_MILLIS)
+        leader.finish()
+        waiter.finish()
         leaderFailure.get() shouldBeSameInstanceAs failure
         val shared = waiterFailure.get().shouldBeInstanceOf<CacheLoadException>()
         shared.cause shouldBeSameInstanceAs failure
@@ -86,12 +87,12 @@ class CacheInteropTest : FunSpec({
             VALUE
         }
         val leader = thread { leaderFailure.set(failureOf { cache.getOrLoadBlocking(KEY, loader) }) }
-        entered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS) shouldBe true
+        entered.opened() shouldBe true
         val waiter = thread { value.set(cache.getOrLoadBlocking(KEY, loader)) }
         awaitWaiting(waiter)
         leader.interrupt()
-        leader.join(JOIN_MILLIS)
-        waiter.join(JOIN_MILLIS)
+        leader.finish()
+        waiter.finish()
         leaderFailure.get().shouldBeInstanceOf<InterruptedException>()
         value.get() shouldBe VALUE
         calls.get() shouldBe 2
@@ -110,16 +111,16 @@ class CacheInteropTest : FunSpec({
                 VALUE
             }
         }
-        entered.await(TIMEOUT_SECONDS, TimeUnit.SECONDS) shouldBe true
+        entered.opened() shouldBe true
         val waiter = thread {
             val failure = failureOf { cache.getOrLoadBlocking(KEY) { error(NEVER) } }
             keptInterrupt.set(failure is InterruptedException && Thread.currentThread().isInterrupted)
         }
         awaitWaiting(waiter)
         waiter.interrupt()
-        waiter.join(JOIN_MILLIS)
+        waiter.finish()
         release.countDown()
-        leader.join(JOIN_MILLIS)
+        leader.finish()
         keptInterrupt.get() shouldBe true
         cache[KEY] shouldBe VALUE
     }
@@ -140,3 +141,9 @@ private fun awaitWaiting(thread: Thread) {
 }
 
 private fun failureOf(block: () -> Unit): Throwable? = runCatching(block).exceptionOrNull()
+
+private suspend fun CountDownLatch.opened(): Boolean = runInterruptible { await(TIMEOUT_SECONDS, TimeUnit.SECONDS) }
+
+private suspend fun Thread.finish() {
+    runInterruptible { join(JOIN_MILLIS) }
+}

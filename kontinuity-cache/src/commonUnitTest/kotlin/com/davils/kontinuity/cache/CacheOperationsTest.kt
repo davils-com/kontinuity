@@ -22,7 +22,6 @@ import com.davils.kontinuity.cache.fixture.OTHER_KEY
 import com.davils.kontinuity.cache.fixture.VALUE
 import com.davils.kontinuity.cache.fixture.smallCache
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -31,7 +30,6 @@ import kotlin.time.Duration.Companion.seconds
 
 private val LIFETIME = 10.seconds
 
-@OptIn(ExperimentalKotest::class)
 class CacheOperationsTest : FunSpec({
     coroutineTestScope = true
 

@@ -24,7 +24,6 @@ import com.davils.kontinuity.cache.fixture.VALUE
 import com.davils.kontinuity.cache.fixture.failureOf
 import com.davils.kontinuity.cache.fixture.smallCache
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -32,6 +31,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -41,7 +41,6 @@ private const val WAITERS: Int = 3
 private val LIFETIME = 10.seconds
 private val GRACE = 30.seconds
 
-@OptIn(ExperimentalKotest::class)
 class CacheLoadTest : FunSpec({
     coroutineTestScope = true
 
@@ -52,7 +51,7 @@ class CacheLoadTest : FunSpec({
         testCoroutineScheduler.runCurrent()
         gate.entered shouldBe 1
         gate.open(LOADED_VALUE)
-        calls.map { call -> call.await() }.toSet() shouldBe setOf(LOADED_VALUE)
+        calls.awaitAll().toSet() shouldBe setOf(LOADED_VALUE)
         cache[KEY] shouldBe LOADED_VALUE
         val snapshot = cache.snapshot()
         snapshot.loads shouldBe 1L
@@ -78,7 +77,7 @@ class CacheLoadTest : FunSpec({
         val calls = List(WAITERS + 1) { async { failureOf { cache.getOrLoad(KEY, loader) } } }
         testCoroutineScheduler.runCurrent()
         gate.open(Unit)
-        val failures = calls.map { call -> call.await() }
+        val failures = calls.awaitAll()
         failures.first() shouldBeSameInstanceAs failure
         val shared = failures.drop(1).map { waiter -> waiter.shouldBeInstanceOf<CacheLoadException>() }
         shared.forEach { waiter -> waiter.cause shouldBeSameInstanceAs failure }
@@ -261,13 +260,13 @@ class CacheLoadTest : FunSpec({
 
     test("a decorated loader caches its values") {
         val cache = smallCache(testEnvironment(testCoroutineScheduler.timeSource))
-        var calls = 0
+        val calls = mutableListOf<String>()
         val upper = cache.decorate { key ->
-            calls += 1
+            calls += key
             key.uppercase()
         }
         upper(KEY) shouldBe "ALICE"
         upper(KEY) shouldBe "ALICE"
-        calls shouldBe 1
+        calls shouldBe listOf(KEY)
     }
 })

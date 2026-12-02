@@ -21,7 +21,6 @@ import com.davils.kontinuity.cache.fixture.withScope
 import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -33,7 +32,6 @@ import kotlin.time.Duration.Companion.nanoseconds
 private const val DEFAULT_SIZE: Int = 1_000
 private const val VIOLATIONS: Int = 6
 
-@OptIn(ExperimentalKotest::class)
 class CacheConfigTest : FunSpec({
     coroutineTestScope = true
 
@@ -94,7 +92,7 @@ class CacheConfigTest : FunSpec({
                 maximumSize = 0
                 expireAfterWrite = Duration.ZERO
                 expireAfterAccess = CacheConfig.HARD_DURATION + 1.nanoseconds
-                staleOnFailure = -1.nanoseconds
+                staleOnFailure = (-1).nanoseconds
                 reapEvery = 1.milliseconds - 1.nanoseconds
                 weigher { _, _ -> 1 }
             }

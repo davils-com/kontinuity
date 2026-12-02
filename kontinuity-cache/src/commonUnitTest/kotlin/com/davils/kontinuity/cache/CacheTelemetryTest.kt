@@ -36,7 +36,6 @@ import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
@@ -59,7 +58,6 @@ private const val MANY_KEYS: Int = 100
 private const val SHOWN_KEYS: Int = 64
 private val LIFETIME = 10.seconds
 
-@OptIn(ExperimentalKotest::class)
 class CacheTelemetryTest : FunSpec({
     coroutineTestScope = true
 
