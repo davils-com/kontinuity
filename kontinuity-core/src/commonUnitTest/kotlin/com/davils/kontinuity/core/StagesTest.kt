@@ -21,7 +21,6 @@ import com.davils.kontinuity.core.fixture.RefusingStage
 import com.davils.kontinuity.core.fixture.TestRejection
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -36,7 +35,6 @@ private const val ANSWER: Int = 42
 private const val CALLS: Int = 3
 private val ELEMENTS: List<Int> = listOf(ANSWER, ANSWER + 1, ANSWER + CALLS)
 
-@OptIn(ExperimentalKotest::class)
 class StagesTest : FunSpec({
     coroutineTestScope = true
 

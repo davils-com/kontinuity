@@ -22,7 +22,6 @@ import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.fixture.TestRejection
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
@@ -33,16 +32,15 @@ private const val FAILURE: String = "failure"
 private const val RUNTIME: String = "runtime"
 private const val HANDLERS: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class FallbackTest : FunSpec({
     coroutineTestScope = true
 
     test("a successful call needs no fallback") {
-        fallback<String>("user") { otherwise { "fallback" } }.execute { "call" } shouldBe "call"
+        fallback("user") { otherwise { "fallback" } }.execute { "call" } shouldBe "call"
     }
 
     test("the first handler that selects the failure runs") {
-        val fallback = fallback<String>("user") {
+        val fallback = fallback("user") {
             on<IllegalArgumentException> { failure -> "argument ${failure.message.orEmpty()}" }
             on<RuntimeException> { _ -> RUNTIME }
             otherwise { _ -> "otherwise" }
@@ -67,7 +65,7 @@ class FallbackTest : FunSpec({
 
     test("a failure no handler selects is thrown unchanged") {
         val failure = IllegalStateException(FAILURE)
-        val fallback = fallback<String>("user") { on<IllegalArgumentException> { _ -> "argument" } }
+        val fallback = fallback("user") { on<IllegalArgumentException> { _ -> "argument" } }
         shouldThrow<IllegalStateException> { fallback.execute { throw failure } } shouldBeSameInstanceAs failure
     }
 
@@ -90,12 +88,12 @@ class FallbackTest : FunSpec({
     test("a fallback has from 1 to 64 handlers") {
         shouldThrow<ValidationException> { fallback<String>("user") {} }
         shouldThrow<ValidationException> {
-            fallback<String>("user") { repeat(Fallback.HARD_HANDLERS + 1) { otherwise { _ -> "x" } } }
+            fallback("user") { repeat(Fallback.HARD_HANDLERS + 1) { otherwise { _ -> "x" } } }
         }
     }
 
     test("a fallback has a name and a kind and shows them") {
-        val fallback = fallback<String>("user.profile") { otherwise { _ -> "x" } }
+        val fallback = fallback("user.profile") { otherwise { _ -> "x" } }
         fallback.name shouldBe InstanceName.of("user.profile")
         fallback.kind shouldBe ResilienceKind.Fallback
         fallback.toString() shouldBe "Fallback(user.profile, handlers=1)"

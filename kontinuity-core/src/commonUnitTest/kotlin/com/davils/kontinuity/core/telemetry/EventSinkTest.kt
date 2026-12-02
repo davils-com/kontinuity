@@ -24,7 +24,6 @@ import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.core.fixture.ProbeEvent
 import com.davils.kontinuity.core.fixture.withBus
 import com.davils.kore.core.annotation.DavilsInternal
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -33,18 +32,17 @@ import kotlinx.coroutines.launch
 
 private const val THREE: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class EventSinkTest : FunSpec({
     coroutineTestScope = true
 
     test("an event nobody listens to is never built") {
         val sink = EventSink(Environment.Default, ProbeEvent.TOPIC)
-        var built = 0
+        val built = mutableListOf<Int>()
         sink.emit {
             built += 1
             ProbeEvent(1)
         }
-        built shouldBe 0
+        built.size shouldBe 0
         sink.isListened shouldBe false
     }
 

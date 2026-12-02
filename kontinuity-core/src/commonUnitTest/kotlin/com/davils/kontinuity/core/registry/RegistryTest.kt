@@ -27,7 +27,6 @@ import com.davils.kontinuity.core.fixture.ProbeRegistryBuilder
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContainExactly
@@ -45,7 +44,6 @@ private const val VIOLATIONS: Int = 5
 private const val STRICT_LEVEL: Int = 7
 private const val TWO: Int = 2
 
-@OptIn(ExperimentalKotest::class)
 class RegistryTest : FunSpec({
     coroutineTestScope = true
 

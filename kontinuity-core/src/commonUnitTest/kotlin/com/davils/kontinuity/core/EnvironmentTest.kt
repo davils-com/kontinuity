@@ -22,7 +22,6 @@ import com.davils.konfetti.testing.SeededEntropy
 import com.davils.kontinuity.core.fixture.withBus
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -32,7 +31,6 @@ import kotlin.time.TimeSource
 
 private const val CAPACITY: Int = 8
 
-@OptIn(ExperimentalKotest::class)
 class EnvironmentTest : FunSpec({
     coroutineTestScope = true
 

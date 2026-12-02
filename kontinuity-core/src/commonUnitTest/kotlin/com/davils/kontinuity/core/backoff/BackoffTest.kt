@@ -95,14 +95,14 @@ class BackoffTest : FunSpec({
     test("a decorrelated jitter stays between the first delay and three times the previous one") {
         val backoff = exponential(initial = 100.milliseconds, maximum = 10.seconds).jittered(Jitter.Decorrelated)
         val entropy = SeededEntropy(2L)
-        var previous = Duration.ZERO
-        repeat(SAMPLES) { index ->
+        val last = (0 until SAMPLES).fold(Duration.ZERO) { previous, index ->
             val delay = backoff.delayBefore(attempt = index + SECOND_ATTEMPT, previous = previous, entropy = entropy)
             delay shouldBeGreaterThanOrEqualTo 100.milliseconds
             delay shouldBeLessThanOrEqualTo (previous * TRIPLE).coerceAtLeast(100.milliseconds)
             delay shouldBeLessThanOrEqualTo 10.seconds
-            previous = delay
+            delay
         }
+        last shouldBeGreaterThanOrEqualTo 100.milliseconds
     }
 
     test("a failing entropy is replaced by secure randomness") {
