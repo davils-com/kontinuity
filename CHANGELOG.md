@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.1 - 2026-12-02
+
+### Changed
+
+- **kontinuity builds on Kore 2.5.2, Konfetti 1.1.3, Kollect 1.1.2, Kreate 5.6.3 and Gradle 9.9.3**, and its pipeline
+  runs on kotlin-workflow 1.1.4. The new Kore, Konfetti and Kollect releases keep their API; nothing kontinuity
+  permits, refuses or reports changes.
+- **The code and the tests are free of IDE inspection warnings.** The API and the behaviour of every module are
+  unchanged from 1.2.0.
+
 ## 1.2.0 - 2026-11-27
 
 ### Added
