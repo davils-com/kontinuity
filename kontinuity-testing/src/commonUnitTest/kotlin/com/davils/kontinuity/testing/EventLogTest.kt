@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.testing
 
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -25,7 +24,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 private const val FIRST: Int = 1
 private const val TEXT: String = "text"
 
-@OptIn(ExperimentalKotest::class)
 class EventLogTest : FunSpec({
     coroutineTestScope = true
 

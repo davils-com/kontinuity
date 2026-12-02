@@ -17,7 +17,6 @@
 package com.davils.kontinuity.testing
 
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -28,7 +27,6 @@ private const val EVERY: Int = 3
 private const val FIRST: Int = 2
 private val LATENCY = 100.milliseconds
 
-@OptIn(ExperimentalKotest::class)
 class FaultsTest : FunSpec({
     coroutineTestScope = true
 

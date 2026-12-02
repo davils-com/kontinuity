@@ -20,14 +20,12 @@ import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kore.core.failure.attempted
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 
 private const val ANSWER: Int = 42
 private const val BROKEN: String = "broken"
 
-@OptIn(ExperimentalKotest::class)
 class StagesTest : FunSpec({
     coroutineTestScope = true
 
