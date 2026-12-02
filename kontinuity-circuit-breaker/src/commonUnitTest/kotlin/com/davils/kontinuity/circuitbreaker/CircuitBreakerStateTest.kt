@@ -25,7 +25,6 @@ import com.davils.kontinuity.circuitbreaker.fixture.withScope
 import com.davils.kontinuity.core.backoff.exponential
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -37,7 +36,6 @@ private const val HALF: Int = 2
 private const val HALF_RATE: Double = 50.0
 private const val ALL: Double = 100.0
 
-@OptIn(ExperimentalKotest::class)
 class CircuitBreakerStateTest : FunSpec({
     coroutineTestScope = true
 

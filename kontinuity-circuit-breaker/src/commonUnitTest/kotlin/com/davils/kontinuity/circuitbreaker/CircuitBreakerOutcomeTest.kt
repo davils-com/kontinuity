@@ -28,7 +28,6 @@ import com.davils.kontinuity.testing.RefusingStage
 import com.davils.kontinuity.testing.TestRejection
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -45,7 +44,6 @@ private const val OK: Int = 200
 private const val BROKEN: String = "broken"
 private const val CALLS: Long = 4L
 
-@OptIn(ExperimentalKotest::class)
 class CircuitBreakerOutcomeTest : FunSpec({
     coroutineTestScope = true
 

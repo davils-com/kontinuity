@@ -19,7 +19,6 @@ package com.davils.kontinuity.circuitbreaker
 import com.davils.kollect.core.health.HealthStatus
 import com.davils.kontinuity.core.registry.InstanceLimitException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
@@ -31,7 +30,6 @@ private const val STRICT_RATE: Double = 10.0
 private const val DEFAULT_RATE: Double = 40.0
 private const val CUSTOM_RATE: Double = 20.0
 
-@OptIn(ExperimentalKotest::class)
 class CircuitBreakerRegistryTest : FunSpec({
     coroutineTestScope = true
 

@@ -19,10 +19,9 @@ package com.davils.kontinuity.circuitbreaker
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.future.await
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
-import java.util.concurrent.ExecutionException
 
 private const val OK: Int = 200
 private const val BROKEN: String = "broken"
@@ -42,16 +41,15 @@ class CircuitBreakerInteropTest : FunSpec({
     test("a completion stage is recorded when it completes") {
         val breaker = breaker()
         val completed = breaker.executeCompletionStage { CompletableFuture.completedFuture(OK) }
-        completed.toCompletableFuture().get() shouldBe OK
+        completed.await() shouldBe OK
         val failing = breaker.executeCompletionStage<Int> {
             CompletableFuture.supplyAsync { throw IllegalStateException(BROKEN) }
         }
-        shouldThrow<ExecutionException> { failing.toCompletableFuture().get() }
+        shouldThrow<IllegalStateException> { failing.await() }
         val throwing = breaker.executeCompletionStage<Int> { throw IllegalStateException(BROKEN) }
-        shouldThrow<ExecutionException> { throwing.toCompletableFuture().get() }
+        shouldThrow<IllegalStateException> { throwing.await() }
         val refused = breaker.executeCompletionStage { CompletableFuture.completedFuture(OK) }
-        val failure = shouldThrow<ExecutionException> { refused.toCompletableFuture().get() }
-        failure.cause.shouldBeInstanceOf<CallNotPermittedException>()
+        shouldThrow<CallNotPermittedException> { refused.await() }
         breaker.snapshot().totals.failed shouldBe 2L
     }
 
@@ -60,7 +58,7 @@ class CircuitBreakerInteropTest : FunSpec({
         val stage = breaker.executeCompletionStage<Int> {
             CompletableFuture.failedFuture(CompletionException(IllegalArgumentException(BROKEN)))
         }
-        shouldThrow<ExecutionException> { stage.toCompletableFuture().get() }
+        shouldThrow<IllegalArgumentException> { stage.await() }
         breaker.snapshot().totals.ignored shouldBe 1L
     }
 })

@@ -31,7 +31,6 @@ import com.davils.kontinuity.circuitbreaker.fixture.withScope
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
@@ -44,7 +43,6 @@ private const val CALLS: String = "kontinuity.circuit_breaker.calls"
 private const val FAILURE_RATE: Double = 75.0
 private const val HALF: Double = 50.0
 
-@OptIn(ExperimentalKotest::class)
 class CircuitBreakerTelemetryTest : FunSpec({
     coroutineTestScope = true
 
