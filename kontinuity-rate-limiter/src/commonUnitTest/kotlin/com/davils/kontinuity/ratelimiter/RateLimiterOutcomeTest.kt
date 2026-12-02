@@ -27,7 +27,6 @@ import com.davils.kontinuity.testing.TestRejection
 import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.core.outcome.Outcome
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -38,7 +37,6 @@ private const val TOO_MANY: Int = 429
 private const val BROKEN: String = "broken rule"
 private const val QUOTA: String = "quota exceeded"
 
-@OptIn(ExperimentalKotest::class)
 class RateLimiterOutcomeTest : FunSpec({
     coroutineTestScope = true
 
@@ -96,9 +94,9 @@ class RateLimiterOutcomeTest : FunSpec({
 
     test("a refused call never runs") {
         val limiter = smallLimiter(testEnvironment(testCoroutineScheduler.timeSource)) { timeout = PERIOD / 2 }
-        var runs = 0
+        val runs = mutableListOf<Int>()
         repeat(LIMIT + 1) { quietly { limiter.execute { runs += 1 } } }
-        runs shouldBe LIMIT
+        runs.size shouldBe LIMIT
         val refused = limiter.attempt { runs += 1 }
         val failure = (refused as Outcome.Failure).failure
         failure.shouldBeInstanceOf<CallFailure.Rejected>()

@@ -22,7 +22,6 @@ import com.davils.kontinuity.ratelimiter.fixture.smallLimiter
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -39,7 +38,6 @@ private const val WIDER: Int = 5
 private const val THREE: Int = 3
 private val HALF = 500.milliseconds
 
-@OptIn(ExperimentalKotest::class)
 class RateLimiterTest : FunSpec({
     coroutineTestScope = true
 
@@ -199,7 +197,7 @@ class RateLimiterTest : FunSpec({
         limiter.changeTimeout(RateLimiterConfig.HARD_TIMEOUT)
         limiter.timeout shouldBe 1.hours
         shouldThrow<IllegalArgumentException> { limiter.changeTimeout(RateLimiterConfig.HARD_TIMEOUT + 1.nanoseconds) }
-        shouldThrow<IllegalArgumentException> { limiter.changeTimeout(-1.nanoseconds) }
+        shouldThrow<IllegalArgumentException> { limiter.changeTimeout((-1).nanoseconds) }
         limiter.changeTimeout(Duration.ZERO)
         limiter.timeout shouldBe Duration.ZERO
     }
@@ -214,7 +212,7 @@ class RateLimiterTest : FunSpec({
         shouldThrow<IllegalArgumentException> {
             limiter.acquire(permits = 1, timeout = RateLimiterConfig.HARD_TIMEOUT + 1.nanoseconds)
         }
-        shouldThrow<IllegalArgumentException> { limiter.acquire(permits = 1, timeout = -1.nanoseconds) }
+        shouldThrow<IllegalArgumentException> { limiter.acquire(permits = 1, timeout = (-1).nanoseconds) }
         limiter.acquire(permits = LIMIT, timeout = RateLimiterConfig.HARD_TIMEOUT)
         val snapshot = limiter.snapshot()
         snapshot.acquired + snapshot.rejected + snapshot.cancelled shouldBe 1L

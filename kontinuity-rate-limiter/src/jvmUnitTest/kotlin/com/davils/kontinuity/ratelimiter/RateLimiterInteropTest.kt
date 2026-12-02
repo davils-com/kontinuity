@@ -21,6 +21,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -82,9 +83,9 @@ class RateLimiterInteropTest : FunSpec({
             flag.set(Thread.currentThread().isInterrupted)
         }
         waiter.start()
-        while (limiter.waitingCallers == 0) delay(POLL_MILLIS)
+        while (limiter.waitingCallers == 0) delay(POLL_MILLIS.milliseconds)
         waiter.interrupt()
-        waiter.join(JOIN_MILLIS)
+        withTimeout(JOIN_MILLIS.milliseconds) { while (waiter.isAlive) delay(POLL_MILLIS.milliseconds) }
         failure.get().shouldBeInstanceOf<IllegalStateException>()
         failure.get().cause.shouldBeInstanceOf<InterruptedException>()
         flag.get() shouldBe true

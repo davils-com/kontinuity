@@ -70,9 +70,8 @@ class PermitWindowPropertyTest : FunSpec({
             val sliding = SlidingLog(period, QUEUE)
             val reference = ScanningLog(period, QUEUE)
             val live = mutableListOf<Pair<Reservation, Reservation>>()
-            var now = 0L
-            steps.zip(choices).forEach { (gap, pick) ->
-                now += gap
+            steps.zip(choices).fold(0L) { previous, (gap, pick) ->
+                val now = previous + gap
                 val permits = pick % limit + 1
                 val wait = pick * gap % MAX_WAIT
                 val actual = sliding.reserve(permits = permits, nowNanos = now, maxWaitNanos = wait, limit = limit)
@@ -85,6 +84,7 @@ class PermitWindowPropertyTest : FunSpec({
                 if (cancelled != null) cancelled.first.refund(now) shouldBe cancelled.second.refund(now)
                 if (action == DRAIN) sliding.drain(now, limit) shouldBe reference.drain(now, limit)
                 sliding.available(now, limit) shouldBe reference.available(now, limit)
+                now
             }
         }
     }
@@ -138,9 +138,7 @@ class PermitWindowPropertyTest : FunSpec({
     test("every window reports as free exactly the permits a caller could take at once") {
         checkAll(iterations = ITERATIONS, genA = limits, genB = periods, genC = gaps) { limit, period, steps ->
             windowsOf(limit, period).forEach { window ->
-                var now = 0L
-                steps.forEach { gap ->
-                    now += gap
+                steps.runningReduce { previous, gap -> previous + gap }.forEach { now ->
                     val free = window.available(now, limit)
                     if (free < limit) {
                         val more = window.reserve(permits = free + 1, nowNanos = now, maxWaitNanos = 0L, limit = limit)

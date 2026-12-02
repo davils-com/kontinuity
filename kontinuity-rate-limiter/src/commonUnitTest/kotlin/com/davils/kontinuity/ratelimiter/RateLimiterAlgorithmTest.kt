@@ -22,7 +22,6 @@ import com.davils.kontinuity.ratelimiter.fixture.smallLimiter
 import com.davils.kontinuity.ratelimiter.internal.SlidingLog
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -43,7 +42,6 @@ private const val TWO_THIRDS: Long = 666_666_667L
 private val HALF = 500.milliseconds
 private val QUARTER = 250.milliseconds
 
-@OptIn(ExperimentalKotest::class)
 class RateLimiterAlgorithmTest : FunSpec({
     coroutineTestScope = true
 

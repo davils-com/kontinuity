@@ -29,12 +29,12 @@ import com.davils.kontinuity.ratelimiter.fixture.sum
 import com.davils.kontinuity.ratelimiter.fixture.withScope
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,7 +43,6 @@ private const val CALLS: String = "kontinuity.rate_limiter.calls"
 private const val WIDER: Int = 4
 private const val THREE: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class RateLimiterTelemetryTest : FunSpec({
     coroutineTestScope = true
 
@@ -130,7 +129,7 @@ class RateLimiterTelemetryTest : FunSpec({
         }
         testCoroutineScheduler.runCurrent()
         callers[WIDER + 1].cancelAndJoin()
-        callers.forEach { caller -> caller.join() }
+        callers.joinAll()
         limiter.reservePermission()
         val snapshot = limiter.snapshot()
         snapshot.acquired + snapshot.rejected + snapshot.cancelled shouldBe (requests + 1).toLong()

@@ -24,7 +24,6 @@ import com.davils.kontinuity.ratelimiter.fixture.gauge
 import com.davils.kontinuity.ratelimiter.fixture.sum
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.TestScope
 import io.kotest.core.test.testCoroutineScheduler
@@ -57,7 +56,6 @@ private fun TestScope.keyed(
     }
 }
 
-@OptIn(ExperimentalKotest::class)
 class KeyedRateLimiterTest : FunSpec({
     coroutineTestScope = true
 

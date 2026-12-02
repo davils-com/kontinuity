@@ -24,7 +24,6 @@ import com.davils.kontinuity.ratelimiter.fixture.smallLimiter
 import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.testing.HostileFragments
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -40,7 +39,6 @@ private const val DEFAULT_LIMIT: Int = 20
 private const val CUSTOM_LIMIT: Int = 7
 private const val ELEMENTS: Int = 7
 
-@OptIn(ExperimentalKotest::class)
 class RateLimiterRegistryTest : FunSpec({
     coroutineTestScope = true
 

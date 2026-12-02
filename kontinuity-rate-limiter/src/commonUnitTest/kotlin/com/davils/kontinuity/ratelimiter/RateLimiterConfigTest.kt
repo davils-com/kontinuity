@@ -63,7 +63,7 @@ class RateLimiterConfigTest : FunSpec({
             rateLimiterConfig {
                 limitForPeriod = 0
                 limitRefreshPeriod = Duration.ZERO
-                timeout = -1.seconds
+                timeout = (-1).seconds
                 maxWaitingCallers = -1
                 algorithm = tokenBucket(1)
             }
