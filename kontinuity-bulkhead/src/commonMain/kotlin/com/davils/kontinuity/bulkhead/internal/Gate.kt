@@ -123,7 +123,7 @@ internal class Gate(val name: InstanceName, config: BulkheadConfig, environment:
         var isDecided = false
         try {
             withTimeoutOrNull(timeout) {
-                suspendCancellableCoroutine<Unit> { continuation -> park(waiter, continuation) }
+                suspendCancellableCoroutine { continuation -> park(waiter, continuation) }
             }
             isDecided = true
         } finally {
