@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:Suppress("UnstableApiUsage")
-
 import com.davils.kreate.testing.KotestModule
 import com.davils.kreate.testing.LegacyTestPolicy
 
