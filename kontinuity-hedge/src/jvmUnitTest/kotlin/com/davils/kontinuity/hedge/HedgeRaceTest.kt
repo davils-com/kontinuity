@@ -43,25 +43,7 @@ class HedgeRaceTest : FunSpec({
             maxHedgedAttempts = 2
         }
         val entered = AtomicInteger(0)
-        val pool = Executors.newFixedThreadPool(THREADS)
-        pool.asCoroutineDispatcher().use { dispatcher ->
-            runBlocking(dispatcher) {
-                val calls = List(CALLS) { index ->
-                    async {
-                        entered.incrementAndGet()
-                        attempted {
-                            hedge.execute {
-                                if (index % SLOW_EVERY == 0) delay(PAUSE.milliseconds)
-                                check(index % FAILING_EVERY != 0) { "planned failure" }
-                                index
-                            }
-                        }
-                    }
-                }
-                calls.filterIndexed { index, _ -> index % CANCELLED_EVERY == 0 }.forEach { call -> call.cancel() }
-                attempted { calls.awaitAll() }
-            }
-        }
+        raceOnThreads(hedge, entered)
         val snapshot = hedge.snapshot()
         snapshot.calls shouldBe entered.get().toLong()
         (entered.get() > CALLS / 2) shouldBe true
@@ -70,8 +52,32 @@ class HedgeRaceTest : FunSpec({
 
     test("a fatal error of the platform passes through and counts as a failure") {
         val hedge = hedge("fatal")
-        shouldThrow<StackOverflowError> { runBlocking { hedge.execute { throw StackOverflowError("planned") } } }
+        shouldThrow<StackOverflowError> { overflowBlocking(hedge) }
         hedge.snapshot().failed shouldBe 1L
         hedge.snapshot().calls shouldBe 1L
     }
 })
+
+private fun raceOnThreads(hedge: Hedge, entered: AtomicInteger) {
+    val pool = Executors.newFixedThreadPool(THREADS)
+    pool.asCoroutineDispatcher().use { dispatcher ->
+        runBlocking(dispatcher) {
+            val calls = List(CALLS) { index ->
+                async {
+                    entered.incrementAndGet()
+                    attempted {
+                        hedge.execute {
+                            if (index % SLOW_EVERY == 0) delay(PAUSE.milliseconds)
+                            check(index % FAILING_EVERY != 0) { "planned failure" }
+                            index
+                        }
+                    }
+                }
+            }
+            calls.filterIndexed { index, _ -> index % CANCELLED_EVERY == 0 }.forEach { call -> call.cancel() }
+            attempted { calls.awaitAll() }
+        }
+    }
+}
+
+private fun overflowBlocking(hedge: Hedge): Unit = runBlocking { hedge.execute { throw StackOverflowError("planned") } }

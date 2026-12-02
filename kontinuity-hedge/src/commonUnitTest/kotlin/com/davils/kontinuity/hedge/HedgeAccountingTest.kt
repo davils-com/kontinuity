@@ -30,7 +30,6 @@ import com.davils.kontinuity.testing.RefusingStage
 import com.davils.kontinuity.testing.faults
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -49,7 +48,6 @@ private const val ELEMENT: Int = 7
 private const val BROKEN: String = "broken"
 private const val CALLS: String = "kontinuity.hedge.calls"
 
-@OptIn(ExperimentalKotest::class)
 class HedgeAccountingTest : FunSpec({
     coroutineTestScope = true
 

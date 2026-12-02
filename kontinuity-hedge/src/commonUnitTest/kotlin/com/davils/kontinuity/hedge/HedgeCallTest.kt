@@ -21,12 +21,12 @@ import com.davils.kontinuity.hedge.fixture.Script
 import com.davils.kontinuity.hedge.fixture.fail
 import com.davils.kontinuity.hedge.fixture.pass
 import com.davils.kontinuity.hedge.fixture.quickHedge
+import com.davils.kontinuity.testing.CountingStage
 import com.davils.kontinuity.testing.RefusingStage
 import com.davils.kontinuity.testing.TestRejection
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -44,7 +44,6 @@ private const val QUICK: Long = 20L
 private const val SLOWEST: Long = 500L
 private const val BROKEN: String = "broken"
 
-@OptIn(ExperimentalKotest::class)
 class HedgeCallTest : FunSpec({
     coroutineTestScope = true
 
@@ -159,14 +158,9 @@ class HedgeCallTest : FunSpec({
     test("a rejection is never hedged") {
         val hedge = quickHedge(testEnvironment(testCoroutineScheduler.timeSource))
         val refusing = RefusingStage()
-        var copies = 0
-        shouldThrow<TestRejection> {
-            hedge.execute {
-                copies += 1
-                refusing.execute { BROKEN }
-            }
-        }
-        copies shouldBe 1
+        val copies = CountingStage()
+        shouldThrow<TestRejection> { hedge.execute { copies.execute { refusing.execute { BROKEN } } } }
+        copies.calls shouldBe 1
         hedge.snapshot().failed shouldBe 1L
         hedge.snapshot().hedgesStarted shouldBe 0L
     }

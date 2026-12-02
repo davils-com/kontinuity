@@ -68,7 +68,7 @@ class HedgeConfigTest : FunSpec({
         fixedDelay(HedgeDelay.HARD_DELAY).initial shouldBe HedgeDelay.HARD_DELAY
         shouldThrow<ValidationException> { fixedDelay(HedgeDelay.HARD_DELAY + 1.nanoseconds) }
         shouldThrow<ValidationException> { fixedDelay(Duration.ZERO) }
-        shouldThrow<ValidationException> { fixedDelay(-1.seconds) }
+        shouldThrow<ValidationException> { fixedDelay((-1).seconds) }
         shouldThrow<ValidationException> { fixedDelay(Duration.INFINITE) }
     }
 

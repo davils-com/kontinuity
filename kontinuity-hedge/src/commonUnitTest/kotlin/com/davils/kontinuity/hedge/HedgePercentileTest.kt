@@ -22,7 +22,6 @@ import com.davils.kontinuity.hedge.fixture.Script
 import com.davils.kontinuity.hedge.fixture.gauge
 import com.davils.kontinuity.hedge.fixture.pass
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -44,7 +43,6 @@ private const val HOURS: Int = 3
 private const val THIRD_IN_SECONDS: Double = 0.3
 private const val DELAY_GAUGE: String = "kontinuity.hedge.delay"
 
-@OptIn(ExperimentalKotest::class)
 class HedgePercentileTest : FunSpec({
     coroutineTestScope = true
 

@@ -36,7 +36,6 @@ import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.testing.HostileFragments
 import com.davils.kore.testing.isSafeToShow
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
@@ -54,7 +53,6 @@ private const val BROKEN: String = "broken"
 private const val DELAY_IN_SECONDS: Double = 0.1
 private val HOSTILE: String = HostileFragments.all.joinToString(separator = "")
 
-@OptIn(ExperimentalKotest::class)
 class HedgeTelemetryTest : FunSpec({
     coroutineTestScope = true
 
