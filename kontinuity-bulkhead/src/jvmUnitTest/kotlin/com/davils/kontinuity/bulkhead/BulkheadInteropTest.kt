@@ -20,8 +20,9 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.runInterruptible
 import java.util.concurrent.CompletableFuture
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.milliseconds
@@ -81,7 +82,7 @@ class BulkheadInteropTest : FunSpec({
         val waiter = thread { failure.set(runCatching { bulkhead.executeBlocking { OK } }.exceptionOrNull()) }
         awaitWaiting(bulkhead)
         waiter.interrupt()
-        waiter.join()
+        runInterruptible { waiter.join() }
         failure.get().shouldBeInstanceOf<InterruptedException>()
         bulkhead.snapshot().cancelled shouldBe 1L
         bulkhead.snapshot().waitingCalls shouldBe 0
@@ -95,13 +96,11 @@ class BulkheadInteropTest : FunSpec({
         val stage = bulkhead.executeCompletionStage { pending }
         bulkhead.snapshot().concurrentCalls shouldBe 1
         val refused = bulkhead.executeCompletionStage { CompletableFuture.completedFuture(OK) }
-        shouldThrow<ExecutionException> { refused.toCompletableFuture().get() }
-            .cause
-            .shouldBeInstanceOf<BulkheadFullException>()
+        shouldThrow<BulkheadFullException> { refused.await() }
         pending.complete(OK)
-        stage.toCompletableFuture().get() shouldBe OK
+        stage.await() shouldBe OK
         val throwing = bulkhead.executeCompletionStage<Int> { throw IllegalStateException(BROKEN) }
-        shouldThrow<ExecutionException> { throwing.toCompletableFuture().get() }
+        shouldThrow<IllegalStateException> { throwing.await() }
         bulkhead.snapshot().finished shouldBe 2L
         bulkhead.snapshot().availableConcurrentCalls shouldBe 1
     }

@@ -26,7 +26,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -81,7 +81,7 @@ class BulkheadRaceTest : FunSpec({
         }
         val running = AtomicInteger(0)
         val highest = AtomicInteger(0)
-        dispatcher.use { pool -> runBlocking(pool) { race(bulkhead, running, highest) } }
+        dispatcher.use { pool -> withContext(pool) { race(bulkhead, running, highest) } }
         highest.get() shouldBeLessThanOrEqual LIMIT
         val snapshot = bulkhead.snapshot()
         snapshot.permitted + snapshot.rejected + snapshot.cancelled shouldBe COROUTINES.toLong()

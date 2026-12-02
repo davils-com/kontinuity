@@ -19,7 +19,6 @@ package com.davils.kontinuity.bulkhead
 import com.davils.kontinuity.bulkhead.fixture.waitingBulkhead
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.nulls.shouldBeNull
@@ -32,7 +31,6 @@ private const val WAITERS: Int = 3
 private const val WIDE: Int = 4
 private const val NARROW_FROM: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class BulkheadResizeTest : FunSpec({
     coroutineTestScope = true
 

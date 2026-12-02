@@ -21,7 +21,6 @@ import com.davils.kontinuity.bulkhead.fixture.waitingBulkhead
 import com.davils.kontinuity.core.invoke
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.nulls.shouldBeNull
@@ -41,7 +40,6 @@ private const val RESULT: Int = 42
 private val SHORT = 5.seconds
 private val HELD = 2.seconds
 
-@OptIn(ExperimentalKotest::class)
 class BulkheadTest : FunSpec({
     coroutineTestScope = true
 
@@ -65,20 +63,20 @@ class BulkheadTest : FunSpec({
 
     test("never more calls run at once than the bulkhead permits") {
         val bulkhead = waitingBulkhead(testEnvironment(testCoroutineScheduler.timeSource), limit = LIMIT)
-        var running = 0
-        var highest = 0
-        val callers = List(CALLERS) {
+        val running = mutableSetOf<Int>()
+        val levels = mutableListOf<Int>()
+        val callers = List(CALLERS) { index ->
             launch {
                 bulkhead.execute {
-                    running += 1
-                    highest = maxOf(a = highest, b = running)
+                    running += index
+                    levels += running.size
                     delay(1.seconds)
-                    running -= 1
+                    running -= index
                 }
             }
         }
         callers.joinAll()
-        highest shouldBe LIMIT
+        levels.max() shouldBe LIMIT
         bulkhead.snapshot().permitted shouldBe CALLERS.toLong()
         bulkhead.snapshot().finished shouldBe CALLERS.toLong()
     }

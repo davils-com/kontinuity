@@ -29,7 +29,6 @@ import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContainExactly
@@ -50,7 +49,6 @@ private const val SECOND: Int = 2
 private const val THIRD: Int = 3
 private val HELD = 2.seconds
 
-@OptIn(ExperimentalKotest::class)
 class BulkheadTelemetryTest : FunSpec({
     coroutineTestScope = true
 

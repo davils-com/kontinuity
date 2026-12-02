@@ -21,7 +21,6 @@ import com.davils.kontinuity.bulkhead.fixture.decided
 import com.davils.kontinuity.bulkhead.fixture.quietly
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -39,7 +38,6 @@ private const val CALLERS: Int = 12
 private const val RESULT: Int = 7
 private const val NAME: String = "reports"
 
-@OptIn(ExperimentalKotest::class)
 class DispatcherBulkheadTest : FunSpec({
     coroutineTestScope = true
 

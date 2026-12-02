@@ -29,10 +29,10 @@ class SeatsTest : FunSpec({
         val queued = seats.enter(mayWait = true) { }
         queued.shouldBeInstanceOf<Entry.Queued>()
         seats.release().size shouldBe 1
-        var woken = 0
-        val wake = seats.attach(queued.waiter) { woken += 1 }
+        val wakes = mutableListOf<Unit>()
+        val wake = seats.attach(queued.waiter) { wakes += Unit }
         wake()
-        woken shouldBe 1
+        wakes.size shouldBe 1
         seats.finish(queued.waiter) shouldBe true
     }
 
@@ -43,12 +43,12 @@ class SeatsTest : FunSpec({
         seats.enter(mayWait = false) { } shouldBe Entry.Granted
         val queued = seats.enter(mayWait = true) { }
         queued.shouldBeInstanceOf<Entry.Queued>()
-        var woken = 0
-        val nothing = seats.attach(queued.waiter) { woken += 1 }
+        val wakes = mutableListOf<Unit>()
+        val nothing = seats.attach(queued.waiter) { wakes += Unit }
         nothing()
-        woken shouldBe 0
+        wakes.size shouldBe 0
         seats.release().forEach { wake -> wake() }
-        woken shouldBe 1
+        wakes.size shouldBe 1
         seats.isGranted(queued.waiter) shouldBe true
     }
 })

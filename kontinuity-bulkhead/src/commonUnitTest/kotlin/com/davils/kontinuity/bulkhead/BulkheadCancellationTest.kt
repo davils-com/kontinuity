@@ -20,13 +20,13 @@ import com.davils.kontinuity.bulkhead.fixture.decided
 import com.davils.kontinuity.bulkhead.fixture.quietly
 import com.davils.kontinuity.bulkhead.fixture.waitingBulkhead
 import com.davils.kontinuity.testing.testEnvironment
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -42,7 +42,6 @@ private const val CANCELLED_EVERY: Int = 7
 private val WAIT = 3.seconds
 private val CANCEL_AT = 2_500.milliseconds
 
-@OptIn(ExperimentalKotest::class)
 class BulkheadCancellationTest : FunSpec({
     coroutineTestScope = true
 
@@ -63,14 +62,12 @@ class BulkheadCancellationTest : FunSpec({
     test("a permit handed to a waiter cancelled at the same moment goes to the next waiter") {
         val bulkhead = waitingBulkhead(testEnvironment(testCoroutineScheduler.timeSource))
         val holder = bulkhead.acquirePermission()
-        var second: BulkheadPermit? = null
         val first = launch { bulkhead.acquirePermission() }
-        val next = launch { second = bulkhead.acquirePermission() }
+        val next = async { bulkhead.acquirePermission() }
         testCoroutineScheduler.runCurrent()
         holder.release()
         first.cancel()
-        next.join()
-        second.shouldNotBeNull()
+        next.await().isReleased shouldBe false
         val snapshot = bulkhead.snapshot()
         snapshot.cancelled shouldBe 1L
         snapshot.permitted shouldBe 2L
@@ -122,11 +119,11 @@ class BulkheadCancellationTest : FunSpec({
             maxWaitDuration = WAIT
             maxWaitingCalls = WAITING
         }
-        var asked = 0L
+        val asked = mutableListOf<Int>()
         val callers = List(CALLERS) { index ->
             launch {
                 delay((index % ARRIVALS).seconds)
-                asked += 1L
+                asked += index
                 quietly { bulkhead.execute { delay((index % DURATIONS + 1).seconds) } }
             }
         }
@@ -136,7 +133,7 @@ class BulkheadCancellationTest : FunSpec({
         }
         callers.joinAll()
         val snapshot = bulkhead.snapshot()
-        snapshot.decided shouldBe asked
+        snapshot.decided shouldBe asked.size.toLong()
         snapshot.permitted shouldBe snapshot.finished
         snapshot.rejected shouldBeGreaterThan 0L
         snapshot.cancelled shouldBeGreaterThan 0L

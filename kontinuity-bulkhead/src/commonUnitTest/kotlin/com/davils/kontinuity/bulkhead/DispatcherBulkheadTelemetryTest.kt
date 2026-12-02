@@ -28,7 +28,6 @@ import com.davils.kontinuity.core.registry.InstanceLimitException
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContainExactly
@@ -54,7 +53,6 @@ private const val SECOND: Int = 2
 private const val NARROW_CALLS: Int = 2
 private val RUN = 3.seconds
 
-@OptIn(ExperimentalKotest::class)
 class DispatcherBulkheadTelemetryTest : FunSpec({
     coroutineTestScope = true
 
