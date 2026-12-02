@@ -26,7 +26,6 @@ import com.davils.kore.core.failure.contained
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 
 private const val RESULT: String = "result"
@@ -51,7 +50,7 @@ public class CircuitBreakerPermit internal constructor(
     public val state: CircuitState,
 ) {
     private val settled = AtomicBoolean(false)
-    private val start = AtomicReference<ComparableTimeMark>(machine.timeSource.markNow())
+    private val start = AtomicReference(machine.timeSource.markNow())
 
     /**
      * Whether the permit was settled.
