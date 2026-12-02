@@ -24,10 +24,10 @@ import com.davils.kontinuity.retry.fixture.broken
 import com.davils.kontinuity.retry.fixture.quickRetry
 import com.davils.kontinuity.retry.fixture.quietly
 import com.davils.kontinuity.retry.fixture.virtualEnvironment
+import com.davils.kontinuity.testing.CountingStage
 import com.davils.kontinuity.testing.TestRejection
 import com.davils.kontinuity.testing.faults
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -39,7 +39,6 @@ private const val ATTEMPTS: Int = 3
 private const val FAILING: Int = -1
 private const val CALLS: Long = 7L
 
-@OptIn(ExperimentalKotest::class)
 class RetryOutcomeTest : FunSpec({
     coroutineTestScope = true
 
@@ -97,14 +96,9 @@ class RetryOutcomeTest : FunSpec({
 
     test("a rejection of another component is never repeated") {
         val retry = quickRetry(virtualEnvironment())
-        var attempts = 0
-        shouldThrow<TestRejection> {
-            retry.execute {
-                attempts++
-                throw TestRejection()
-            }
-        }
-        attempts shouldBe 1
+        val attempts = CountingStage()
+        shouldThrow<TestRejection> { retry.execute { attempts.execute { throw TestRejection() } } }
+        attempts.calls shouldBe 1
     }
 
     test("a cancellation that does not come from the caller is a failure to repeat") {
@@ -154,7 +148,7 @@ class RetryOutcomeTest : FunSpec({
         exhausted.message shouldBe "The retry payments gave up after 3 attempts, because the result filter failed " +
             "every result (last result: Int)"
         discarded.size shouldBe ATTEMPTS
-        shouldThrow<RetriesExhaustedException> { retry.execute<Any?> { null } }.resultType shouldBe "null"
+        shouldThrow<RetriesExhaustedException> { retry.execute { null } }.resultType shouldBe "null"
         retry.snapshot().failedWithRetry shouldBe 2L
     }
 

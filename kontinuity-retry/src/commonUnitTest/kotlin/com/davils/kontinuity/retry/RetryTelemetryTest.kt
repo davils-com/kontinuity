@@ -36,7 +36,6 @@ import com.davils.kontinuity.testing.faults
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kore.testing.isSafeToShow
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContainExactly
@@ -45,12 +44,12 @@ import io.kotest.matchers.string.shouldNotContain
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val CALLS: String = "kontinuity.retry.calls"
 private const val FAILING: Int = -1
 private const val RETRIES: Long = 6L
 
-@OptIn(ExperimentalKotest::class)
 class RetryTelemetryTest : FunSpec({
     coroutineTestScope = true
 
@@ -111,7 +110,7 @@ class RetryTelemetryTest : FunSpec({
         quietly { retry.execute { throw IllegalArgumentException(BROKEN) } }
         withScope { scope ->
             val job = scope.launch { retry.execute { broken() } }
-            delay(1)
+            delay(1.milliseconds)
             job.cancelAndJoin()
         }
         registry.sum(CALLS, RETRY, "successful_without_retry") shouldBe 1.0

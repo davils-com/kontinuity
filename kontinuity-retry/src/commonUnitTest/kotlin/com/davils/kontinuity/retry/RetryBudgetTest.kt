@@ -21,10 +21,10 @@ import com.davils.kontinuity.retry.fixture.BROKEN
 import com.davils.kontinuity.retry.fixture.broken
 import com.davils.kontinuity.retry.fixture.quickRetry
 import com.davils.kontinuity.retry.fixture.virtualEnvironment
+import com.davils.kontinuity.testing.CountingStage
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -45,7 +45,6 @@ private const val NEGATIVE: Double = -1.0
 private const val FAILING: Int = -1
 private const val ATTEMPTS: Int = 5
 
-@OptIn(ExperimentalKotest::class)
 class RetryBudgetTest : FunSpec({
     coroutineTestScope = true
 
@@ -148,15 +147,10 @@ class RetryBudgetTest : FunSpec({
         }
         val retry = quickRetry(environment) { this.budget = budget }
         val log = recordEvents(retry.events)
-        var attempts = 0
-        val failure = shouldThrow<IllegalStateException> {
-            retry.execute {
-                attempts++
-                broken()
-            }
-        }
+        val attempts = CountingStage()
+        val failure = shouldThrow<IllegalStateException> { retry.execute { attempts.execute { broken() } } }
         failure.message shouldBe BROKEN
-        attempts shouldBe 1
+        attempts.calls shouldBe 1
         testCoroutineScheduler.runCurrent()
         log.stop()
         log.only<RetryEvent.BudgetDenied>().single().attempt shouldBe 2

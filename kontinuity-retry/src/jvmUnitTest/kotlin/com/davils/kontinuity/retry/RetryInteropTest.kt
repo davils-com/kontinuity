@@ -75,15 +75,7 @@ class RetryInteropTest : FunSpec({
         Thread.interrupted() shouldBe true
         shouldThrow<InterruptedException> { retry.executeBlocking<Int> { throw InterruptedException(BROKEN) } }
         Thread.interrupted() shouldBe true
-        val sleeper = Thread.currentThread()
-        val waker = Thread {
-            while (sleeper.state != Thread.State.TIMED_WAITING) Thread.onSpinWait()
-            sleeper.interrupt()
-        }
-        waker.start()
-        shouldThrow<InterruptedException> { retry.executeBlocking { error(BROKEN) } }
-        Thread.interrupted() shouldBe true
-        waker.join()
+        interruptedWhileWaiting(retry) shouldBe true
         retry.snapshot().cancelled shouldBe ATTEMPTS.toLong()
     }
 
@@ -159,6 +151,19 @@ private fun onScope(block: (CoroutineScope) -> Unit) {
             scope.cancel()
         }
     }
+}
+
+private fun interruptedWhileWaiting(retry: Retry): Boolean {
+    val sleeper = Thread.currentThread()
+    val waker = Thread {
+        while (sleeper.state != Thread.State.TIMED_WAITING) Thread.onSpinWait()
+        sleeper.interrupt()
+    }
+    waker.start()
+    shouldThrow<InterruptedException> { retry.executeBlocking { error(BROKEN) } }
+    val isInterrupted = Thread.interrupted()
+    waker.join()
+    return isInterrupted
 }
 
 private fun awaitCancelled(retry: Retry) {

@@ -30,7 +30,6 @@ import com.davils.kontinuity.retry.fixture.quietly
 import com.davils.kontinuity.retry.fixture.virtualEnvironment
 import com.davils.kontinuity.retry.fixture.withScope
 import com.davils.kontinuity.testing.faults
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
@@ -54,7 +53,6 @@ private const val JITTERED_ATTEMPTS: Int = 6
 private val LONG_WAIT = 5.seconds
 private val SHORT_WAIT = 2.seconds
 
-@OptIn(ExperimentalKotest::class)
 class RetryWaitTest : FunSpec({
     coroutineTestScope = true
 

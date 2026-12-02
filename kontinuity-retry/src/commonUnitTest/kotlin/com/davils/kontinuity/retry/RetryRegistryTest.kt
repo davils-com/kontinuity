@@ -24,8 +24,8 @@ import com.davils.kontinuity.retry.fixture.ANSWER
 import com.davils.kontinuity.retry.fixture.BROKEN
 import com.davils.kontinuity.retry.fixture.quickRetry
 import com.davils.kontinuity.retry.fixture.virtualEnvironment
+import com.davils.kontinuity.testing.CountingStage
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
@@ -39,7 +39,6 @@ private const val PATIENT_ATTEMPTS: Int = 7
 private const val DEFAULT_ATTEMPTS: Int = 4
 private const val SECOND: Int = 2
 
-@OptIn(ExperimentalKotest::class)
 class RetryRegistryTest : FunSpec({
     coroutineTestScope = true
 
@@ -75,23 +74,23 @@ class RetryRegistryTest : FunSpec({
 
     test("a flow is collected again from its start, so its elements are emitted again") {
         val retry = quickRetry(virtualEnvironment())
-        var collections = 0
+        val collections = CountingStage()
         val upstream = flow {
-            collections++
+            collections.execute { }
             emit(1)
-            check(collections > 1) { BROKEN }
+            check(collections.calls > 1) { BROKEN }
             emit(SECOND)
         }
         upstream.retry(retry).toList() shouldBe listOf(1, 1, SECOND)
-        collections shouldBe SECOND
+        collections.calls shouldBe SECOND
     }
 
     test("a retry decorates functions and is invoked as an operator") {
         val retry = quickRetry(virtualEnvironment()) { backoff = fixed(Duration.ZERO) }
-        var calls = 0
+        val calls = CountingStage()
         val decorated = retry.decorateFunction { value: Int ->
-            calls++
-            check(calls > 1) { BROKEN }
+            calls.execute { }
+            check(calls.calls > 1) { BROKEN }
             value
         }
         decorated(ANSWER) shouldBe ANSWER

@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalKotest::class)
-
 package com.davils.kontinuity.retry.fixture
 
 import com.davils.kontinuity.core.Environment
@@ -26,7 +24,6 @@ import com.davils.kontinuity.retry.RetryConfigBuilder
 import com.davils.kontinuity.retry.retry
 import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.core.failure.attempted
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.test.TestScope
 import io.kotest.core.test.testCoroutineScheduler
 import kotlinx.coroutines.CoroutineScope
