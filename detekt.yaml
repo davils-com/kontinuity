@@ -58,6 +58,7 @@ comments:
   AbsentOrWrongFileLicense:
     active: true
     licenseTemplateIsRegex: false
+    #noinspection HttpUrlsUsage
     licenseTemplate: |
       /*
        * Copyright 2026 Davils

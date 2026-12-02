@@ -6,8 +6,10 @@ konfetti = "1.1.3"
 kollect = "1.1.2"
 coroutines = "1.11.0"
 
-# classpath patches to fix vulnerabilities
+# classpath patches to fix vulnerabilities, read by kontinuity.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
+#noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
