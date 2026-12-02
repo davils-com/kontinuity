@@ -23,12 +23,12 @@ import com.davils.kontinuity.timelimiter.fixture.TIMEOUT
 import com.davils.kontinuity.timelimiter.fixture.quietly
 import com.davils.kontinuity.timelimiter.fixture.softLimiter
 import com.davils.kontinuity.timelimiter.fixture.withScope
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
@@ -36,7 +36,6 @@ private const val CALLS: Int = 60
 private const val DETACHED: Int = 3
 private const val CANCELLED: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class TimeLimiterAccountingTest : FunSpec({
     coroutineTestScope = true
 
@@ -57,7 +56,7 @@ class TimeLimiterAccountingTest : FunSpec({
                 }
                 delay(TIMEOUT / behaviours.size)
             }
-            callers.forEach { caller -> caller.join() }
+            callers.joinAll()
             delay(LONG)
             val snapshot = limiter.snapshot()
             val counted = snapshot.successful +

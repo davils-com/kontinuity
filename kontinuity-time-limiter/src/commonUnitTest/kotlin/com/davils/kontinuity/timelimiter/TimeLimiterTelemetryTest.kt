@@ -34,7 +34,6 @@ import com.davils.kontinuity.timelimiter.fixture.slow
 import com.davils.kontinuity.timelimiter.fixture.softLimiter
 import com.davils.kontinuity.timelimiter.fixture.sum
 import com.davils.kontinuity.timelimiter.fixture.withScope
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContainExactly
@@ -47,7 +46,6 @@ private const val CALLS: String = "kontinuity.time_limiter.calls"
 private const val DETACHED: String = "kontinuity.time_limiter.detached"
 private const val BROKEN: String = "broken call"
 
-@OptIn(ExperimentalKotest::class)
 class TimeLimiterTelemetryTest : FunSpec({
     coroutineTestScope = true
 

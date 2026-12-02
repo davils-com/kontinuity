@@ -24,7 +24,6 @@ import com.davils.kontinuity.timelimiter.fixture.hardLimiter
 import com.davils.kontinuity.timelimiter.fixture.softLimiter
 import com.davils.kontinuity.timelimiter.fixture.withScope
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -39,7 +38,6 @@ private const val ORDERS: String = "orders"
 private const val SLOW: String = "slow"
 private const val ELEMENTS: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class TimeLimiterRegistryTest : FunSpec({
     coroutineTestScope = true
 

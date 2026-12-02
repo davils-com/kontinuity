@@ -33,13 +33,13 @@ import com.davils.kontinuity.timelimiter.fixture.slow
 import com.davils.kontinuity.timelimiter.fixture.softLimiter
 import com.davils.kontinuity.timelimiter.fixture.withScope
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -57,7 +57,10 @@ private const val BROKEN: String = "broken call"
 private const val CHECKOUT: String = "checkout"
 private const val DETACHED: Int = 2
 
-@OptIn(ExperimentalKotest::class)
+private fun CompletableJob.done() {
+    complete()
+}
+
 class TimeLimiterSoftTest : FunSpec({
     coroutineTestScope = true
 
@@ -74,21 +77,21 @@ class TimeLimiterSoftTest : FunSpec({
     test("a soft timeout cancels the detached call") {
         withScope { scope ->
             val limiter = softLimiter(testEnvironment(testCoroutineScheduler.timeSource, scope))
-            var isFinished = false
-            var isEnded = false
+            val finished = Job()
+            val ended = Job()
             shouldThrow<CallTimeoutException> {
                 limiter.execute {
                     try {
                         delay(LONG)
-                        isFinished = true
+                        finished.done()
                     } finally {
-                        isEnded = true
+                        ended.done()
                     }
                 }
             }
             testCoroutineScheduler.runCurrent()
-            isEnded shouldBe true
-            isFinished shouldBe false
+            ended.isCompleted shouldBe true
+            finished.isCompleted shouldBe false
             limiter.snapshot().detachedInFlight shouldBe 0
             limiter.snapshot().timedOut shouldBe 1L
         }
@@ -117,16 +120,16 @@ class TimeLimiterSoftTest : FunSpec({
                 testEnvironment(testCoroutineScheduler.timeSource, scope),
                 isCancellingOnTimeout = false,
             )
-            var isFinished = false
+            val finished = Job()
             shouldThrow<CallTimeoutException> {
                 limiter.execute {
                     delay(LONG)
-                    isFinished = true
+                    finished.done()
                 }
             }
             limiter.snapshot().detachedInFlight shouldBe 1
             delay(LONG)
-            isFinished shouldBe true
+            finished.isCompleted shouldBe true
             val snapshot = limiter.snapshot()
             snapshot.detachedInFlight shouldBe 0
             snapshot.detachedFailed shouldBe 0L
@@ -211,13 +214,13 @@ class TimeLimiterSoftTest : FunSpec({
     test("the cancellation of the caller of a soft call counts as cancelled and cancels the call") {
         withScope { scope ->
             val limiter = softLimiter(testEnvironment(testCoroutineScheduler.timeSource, scope))
-            var isEnded = false
+            val ended = Job()
             val caller = launch {
                 limiter.execute {
                     try {
                         delay(LONG)
                     } finally {
-                        isEnded = true
+                        ended.done()
                     }
                 }
             }
@@ -225,7 +228,7 @@ class TimeLimiterSoftTest : FunSpec({
             caller.cancel()
             caller.join()
             testCoroutineScheduler.runCurrent()
-            isEnded shouldBe true
+            ended.isCompleted shouldBe true
             limiter.snapshot().cancelled shouldBe 1L
             limiter.snapshot().detachedInFlight shouldBe 0
         }

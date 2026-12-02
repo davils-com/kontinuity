@@ -30,12 +30,12 @@ import com.davils.kontinuity.timelimiter.fixture.quick
 import com.davils.kontinuity.timelimiter.fixture.quietly
 import com.davils.kontinuity.timelimiter.fixture.slow
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
@@ -48,7 +48,6 @@ import kotlin.time.Duration.Companion.days
 private const val FALLBACK: String = "cached"
 private const val BROKEN: String = "broken call"
 
-@OptIn(ExperimentalKotest::class)
 class TimeLimiterTest : FunSpec({
     coroutineTestScope = true
 
@@ -62,15 +61,15 @@ class TimeLimiterTest : FunSpec({
     test("a hard timeout cancels the call and throws once the timeout is over") {
         val limiter = hardLimiter(testEnvironment(testCoroutineScheduler.timeSource))
         val started = testCoroutineScheduler.timeSource.markNow()
-        var isFinished = false
+        val finished = Job()
         val timeout = shouldThrow<CallTimeoutException> {
             limiter.execute {
                 delay(LONG)
-                isFinished = true
+                finished.complete()
             }
         }
         started.elapsedNow() shouldBe TIMEOUT
-        isFinished shouldBe false
+        finished.isCompleted shouldBe false
         timeout.instance.value shouldBe LIMITER
         timeout.timeout shouldBe TIMEOUT
         limiter.snapshot().timedOut shouldBe 1L
@@ -153,16 +152,16 @@ class TimeLimiterTest : FunSpec({
 
     test("a timeout handler replaces the timeout with its value") {
         val limiter = hardLimiter(testEnvironment(testCoroutineScheduler.timeSource))
-        var seen: CallTimeoutException? = null
+        val seen = mutableListOf<CallTimeoutException>()
         val value = limiter.execute(onTimeout = { timeout ->
-            seen = timeout
+            seen += timeout
             FALLBACK
         }) {
             delay(LONG)
             RESULT
         }
         value shouldBe FALLBACK
-        seen?.timeout shouldBe TIMEOUT
+        seen.single().timeout shouldBe TIMEOUT
         limiter.execute(onTimeout = { FALLBACK }) { RESULT } shouldBe RESULT
         limiter.snapshot().timedOut shouldBe 1L
         limiter.snapshot().successful shouldBe 1L

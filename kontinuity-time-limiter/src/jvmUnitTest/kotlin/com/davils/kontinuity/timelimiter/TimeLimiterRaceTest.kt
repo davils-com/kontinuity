@@ -63,7 +63,7 @@ class TimeLimiterRaceTest : FunSpec({
                     }
                 }
             }
-            while (limiter.snapshot().detachedInFlight > 0) delay(POLL_MILLIS)
+            while (limiter.snapshot().detachedInFlight > 0) delay(POLL_MILLIS.milliseconds)
             scope.cancel()
             limiter
         }

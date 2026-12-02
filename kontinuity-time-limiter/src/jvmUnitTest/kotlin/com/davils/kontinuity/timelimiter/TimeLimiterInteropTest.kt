@@ -177,6 +177,6 @@ private suspend fun eventually(condition: () -> Boolean) {
     val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS)
     while (!condition()) {
         check(System.nanoTime() < deadline) { "The condition did not hold in time" }
-        delay(POLL_MILLIS)
+        delay(POLL_MILLIS.milliseconds)
     }
 }
