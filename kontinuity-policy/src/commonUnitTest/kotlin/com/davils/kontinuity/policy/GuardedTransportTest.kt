@@ -25,7 +25,6 @@ import com.davils.kontinuity.policy.fixture.CountingTransport
 import com.davils.kontinuity.ratelimiter.rateLimiter
 import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
@@ -37,7 +36,6 @@ private const val RECEIVER: String = "receiver"
 
 private val payload: Payload = ProbeRenderer().live().body
 
-@OptIn(ExperimentalKotest::class)
 class GuardedTransportTest : FunSpec({
     coroutineTestScope = true
 

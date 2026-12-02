@@ -25,7 +25,6 @@ import com.davils.kontinuity.testing.recordEvents
 import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
@@ -38,7 +37,6 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val ORDERS: String = "orders"
 
-@OptIn(ExperimentalKotest::class)
 class PolicyEdgeTest : FunSpec({
     coroutineTestScope = true
 

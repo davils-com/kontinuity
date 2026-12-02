@@ -46,7 +46,6 @@ import com.davils.kontinuity.testing.testEnvironment
 import com.davils.kontinuity.timelimiter.timeLimiter
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
@@ -74,7 +73,6 @@ private const val RATE: String = "rate"
 private const val PAYMENTS: String = "payments"
 private const val AGAIN: String = "again"
 
-@OptIn(ExperimentalKotest::class)
 class PolicyTest : FunSpec({
     coroutineTestScope = true
 
@@ -186,7 +184,7 @@ class PolicyTest : FunSpec({
         val breaker = circuitBreaker(PAYMENTS, environment)
         breaker.transitionTo(CircuitState.ForcedOpen)
         val policy = resilience(CHECKOUT, environment) { circuitBreaker(breaker) }
-        val answer = fallback<Int>("answer") { on<CallNotPermittedException> { FALLBACK } }
+        val answer = fallback("answer") { on<CallNotPermittedException> { FALLBACK } }
         policy.execute(answer) { ANSWER } shouldBe FALLBACK
     }
 
