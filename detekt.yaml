@@ -88,18 +88,6 @@ libraries:
     active: false
   ForbiddenPublicDataClass:
     active: true
-  # A public class may not be a data class (ForbiddenPublicDataClass), so the public values of kontinuity write equals,
-  # hashCode and toString by hand, which this rule takes for classes without functionality.
-  UseDataClass:
-    active: true
-    excludes:
-      - '**/core/CallFailure.kt'
-      - '**/backoff/Backoff.kt'
-      - '**/backoff/Jitter.kt'
-      - '**/circuitbreaker/SlidingWindow.kt'
-      - '**/*Event.kt'
-      - '**/*Snapshot.kt'
-      - '**/registry/RegistryEvent.kt'
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   LibraryCodeMustSpecifyReturnType:
     active: true
@@ -140,18 +128,11 @@ style:
   # Explicit API mode requires the modifier, which this rule would report as redundant.
   RedundantVisibilityModifier:
     active: false
-  # A public class may not be a data class (ForbiddenPublicDataClass), so the public values of kontinuity write equals,
-  # hashCode and toString by hand, which this rule takes for classes without functionality.
+  # A public class may not be a data class (ForbiddenPublicDataClass), so a holder of values declares them in its
+  # constructor and writes equals, hashCode and toString by hand, which this rule takes for a class without
+  # functionality.
   UseDataClass:
-    active: true
-    excludes:
-      - '**/core/CallFailure.kt'
-      - '**/backoff/Backoff.kt'
-      - '**/backoff/Jitter.kt'
-      - '**/circuitbreaker/SlidingWindow.kt'
-      - '**/*Event.kt'
-      - '**/*Snapshot.kt'
-      - '**/registry/RegistryEvent.kt'
+    active: false
   # The compiler rejects an explicit Unit return type as redundant under warnings as errors.
   OptionalUnit:
     active: false
