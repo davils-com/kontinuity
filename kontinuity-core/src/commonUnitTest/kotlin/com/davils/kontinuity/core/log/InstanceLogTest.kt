@@ -67,6 +67,7 @@ private const val FILTER_RECORDS: Int = 3
 private const val TRACKED_RECORDS: Int = 3
 private const val BEYOND_LIMIT: Int = 4
 private const val SHARED_RECORDS: Int = 3
+private const val CHECKS_OF_TWO_WARNINGS: Long = 4L
 private const val DOUBLINGS: Int = 10
 private const val FILTER_AND_INTERVAL: Int = 4
 private const val NESTED_SKIPS: Long = 4L
@@ -324,5 +325,19 @@ class InstanceLogTest : FunSpec({
         switched.isOn = true
         repeat(2) { log.contained(Callback.Interval, IllegalStateException(BROKEN)) }
         recording.records.size shouldBe 1
+    }
+
+    test("a flush without a note writes nothing and a note after a flush is written by the next one") {
+        val logger = RecordingLogger()
+        val log = logOf(environmentOf(logger))
+        repeat(REPEATED_CALLS) { log.flush() }
+        log.noted(Callback.Entropy, IllegalStateException(BROKEN))
+        log.flush()
+        log.flush()
+        log.noted(Callback.Interval, IllegalStateException(BROKEN))
+        logger.records.size shouldBe 1
+        log.flush()
+        logger.records.map { record -> record.text(CALLBACK) } shouldContainExactly listOf("Entropy", "Interval")
+        logger.checks shouldBe CHECKS_OF_TWO_WARNINGS
     }
 })

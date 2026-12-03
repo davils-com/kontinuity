@@ -34,7 +34,7 @@ internal class Notes {
     }
 
     fun drain(action: (Callback, Throwable) -> Unit) {
-        if (!pending.exchange(false)) return
+        if (!pending.load() || !pending.exchange(false)) return
         Callback.entries.forEach { callback ->
             causes.exchangeAt(index = callback.ordinal, newValue = null)?.let { cause -> action(callback, cause) }
         }

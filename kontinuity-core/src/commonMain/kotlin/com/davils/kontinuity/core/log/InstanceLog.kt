@@ -163,7 +163,7 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
 
     /**
      * Writes what [noted] noted, as a warning per callback; while logging is off it costs nothing, and without a note
-     * one atomic exchange, and it allocates nothing.
+     * one atomic read, and it allocates nothing.
      *
      * @since 1.3.0
      */
