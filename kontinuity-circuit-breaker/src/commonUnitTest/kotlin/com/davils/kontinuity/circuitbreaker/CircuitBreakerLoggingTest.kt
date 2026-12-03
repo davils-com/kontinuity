@@ -46,6 +46,8 @@ private const val FAILURE_RATE: String = "The failure rate of the circuit breake
 private const val SLOW_CALL_RATE: String = "The slow call rate of the circuit breaker reached its threshold"
 private const val ENTROPY_FAILED: String = "The entropy failed and secure randomness took its place"
 private const val OPENING_FAILED: String = "An opening result filter failed and the result did not open the breaker"
+private const val OPENING_FAILURES_FAILED: String =
+    "An opening failure filter failed and the failure opened the breaker"
 private const val FILTER_FAILED: String = "A failure filter failed and the failure counted as recorded"
 private const val FROM: String = "kontinuity.circuit_breaker.from"
 private const val TO: String = "kontinuity.circuit_breaker.to"
@@ -56,6 +58,7 @@ private const val CLOSED: String = "Closed"
 private const val NONE: Double = 0.0
 private const val CALLS: Int = 50
 private const val BROKEN: String = "broken"
+private const val CALLBACK: String = "kontinuity.callback"
 
 private fun TestScope.loggedEnvironment(logger: RecordingLogger, entropy: Entropy? = null): Environment =
     testEnvironment(testCoroutineScheduler.timeSource) {
@@ -154,7 +157,7 @@ class CircuitBreakerLoggingTest : FunSpec({
         repeat(2) { breaker.execute { 1 } shouldBe 1 }
         breaker.fail(2)
         logger.single(OPENING_FAILED).level shouldBe LogLevel.Warn
-        logger.single(FILTER_FAILED).text("kontinuity.callback") shouldBe "FailureFilter"
+        logger.single(FILTER_FAILED).text(CALLBACK) shouldBe "FailureFilter"
         breaker.snapshot().totals.successful shouldBe 2L
         breaker.snapshot().totals.failed shouldBe 2L
     }
@@ -169,5 +172,16 @@ class CircuitBreakerLoggingTest : FunSpec({
         environment.loggingSkipped shouldBe 1L
         environment.loggingFailures shouldBe 0L
         breakers.first().state shouldBe CircuitState.Closed
+    }
+
+    test("a failing opening failure filter and a failing failure filter are logged apart") {
+        val logger = RecordingLogger()
+        val breaker = smallBreaker(loggedEnvironment(logger)) {
+            openOnFailures { recordIf { _ -> error(BROKEN) } }
+            failures { recordIf { _ -> error(BROKEN) } }
+        }
+        breaker.fail(2)
+        logger.single(OPENING_FAILURES_FAILED).text(CALLBACK) shouldBe "OpeningFailures"
+        logger.single(FILTER_FAILED).text(CALLBACK) shouldBe "FailureFilter"
     }
 })

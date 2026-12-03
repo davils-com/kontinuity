@@ -80,24 +80,31 @@ public class FailureFilter internal constructor(builder: FailureFilterBuilder) :
      * @return the verdict.
      * @since 1.0.0
      */
-    public fun verdictOf(failure: Throwable): FailureVerdict = judged(failure, log = null)
+    public fun verdictOf(failure: Throwable): FailureVerdict =
+        judged(failure = failure, log = null, callback = Callback.FailureFilter)
 
     /**
-     * Decides about [failure], as described at [FailureFilter], and logs the first failure of a predicate to [log].
+     * Decides about [failure], as described at [FailureFilter], and logs the first failure of a predicate to [log] as
+     * a failure of [callback].
      *
      * @param failure the failure of a call.
      * @param log the log of the instance that asks; it must not be asked under a lock.
+     * @param callback the role of this filter in the instance; [Callback.FailureFilter] by default.
      * @return the verdict.
      * @since 1.3.0
      */
     @DavilsInternal
-    public fun verdictOf(failure: Throwable, log: InstanceLog): FailureVerdict = judged(failure, log)
+    public fun verdictOf(
+        failure: Throwable,
+        log: InstanceLog,
+        callback: Callback = Callback.FailureFilter,
+    ): FailureVerdict = judged(failure = failure, log = log, callback = callback)
 
-    private fun judged(failure: Throwable, log: InstanceLog?): FailureVerdict {
+    private fun judged(failure: Throwable, log: InstanceLog?, callback: Callback): FailureVerdict {
         val decided = isolated { decide(failure) }
         val problem = decided.exceptionOrNull() ?: return decided.getOrThrow()
         failure.addSuppressed(problem)
-        log?.contained(Callback.FailureFilter, problem)
+        log?.contained(callback, problem)
         return FailureVerdict.Recorded
     }
 

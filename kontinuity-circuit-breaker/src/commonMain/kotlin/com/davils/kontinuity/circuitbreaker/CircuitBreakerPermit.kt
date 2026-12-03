@@ -117,7 +117,8 @@ public class CircuitBreakerPermit internal constructor(
      */
     public fun onFailure(failure: Throwable) {
         settledOrReleased {
-            val isOpening = config.openingFailures?.verdictOf(failure, machine.log) == FailureVerdict.Recorded
+            val opening = config.openingFailures?.verdictOf(failure, machine.log, Callback.OpeningFailures)
+            val isOpening = opening == FailureVerdict.Recorded
             val type = failure::class.simpleName ?: UNNAMED
             when (config.failures.verdictOf(failure, machine.log)) {
                 FailureVerdict.Recorded -> recorded(isFailure = true, isOpening = isOpening, failureType = type)

@@ -38,6 +38,9 @@ internal const val OCCURRENCES_KEY: String = "kontinuity.occurrences"
 private const val CALLBACK_RECORD: String = "callback."
 private const val ENTROPY_FAILED: String = "The entropy failed and secure randomness took its place"
 private const val FILTER_FAILED: String = "A failure filter failed and the failure counted as recorded"
+private const val OPENING_FAILURES_FAILED: String =
+    "An opening failure filter failed and the failure opened the breaker"
+private const val DRAIN_FAILED: String = "A drain filter failed and the failure drained the rate limiter"
 private const val OPENING_FAILED: String = "An opening result filter failed and the result did not open the breaker"
 private const val INTERVAL_FAILED: String = "An interval function failed and the backoff took its place"
 private const val HOOK_FAILED: String = "A discard hook failed and the result was discarded without it"
@@ -204,6 +207,8 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
     private fun messageOf(callback: Callback): String = when (callback) {
         Callback.Entropy -> ENTROPY_FAILED
         Callback.FailureFilter -> FILTER_FAILED
+        Callback.OpeningFailures -> OPENING_FAILURES_FAILED
+        Callback.DrainFailures -> DRAIN_FAILED
         Callback.OpeningResults -> OPENING_FAILED
         Callback.Interval -> INTERVAL_FAILED
         Callback.DiscardHook -> HOOK_FAILED

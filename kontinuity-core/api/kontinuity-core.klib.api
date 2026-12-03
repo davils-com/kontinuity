@@ -20,10 +20,12 @@ final enum class com.davils.kontinuity.core.filter/FailureVerdict : kotlin/Enum<
 
 final enum class com.davils.kontinuity.core.log/Callback : kotlin/Enum<com.davils.kontinuity.core.log/Callback> { // com.davils.kontinuity.core.log/Callback|null[0]
     enum entry DiscardHook // com.davils.kontinuity.core.log/Callback.DiscardHook|null[0]
+    enum entry DrainFailures // com.davils.kontinuity.core.log/Callback.DrainFailures|null[0]
     enum entry Entropy // com.davils.kontinuity.core.log/Callback.Entropy|null[0]
     enum entry FailureFilter // com.davils.kontinuity.core.log/Callback.FailureFilter|null[0]
     enum entry Interval // com.davils.kontinuity.core.log/Callback.Interval|null[0]
     enum entry Lifetime // com.davils.kontinuity.core.log/Callback.Lifetime|null[0]
+    enum entry OpeningFailures // com.davils.kontinuity.core.log/Callback.OpeningFailures|null[0]
     enum entry OpeningResults // com.davils.kontinuity.core.log/Callback.OpeningResults|null[0]
     enum entry Weigher // com.davils.kontinuity.core.log/Callback.Weigher|null[0]
 
@@ -333,7 +335,7 @@ final class com.davils.kontinuity.core.filter/FailureFilter : com.davils.kore.co
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.core.filter/FailureFilter.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun toString(): kotlin/String // com.davils.kontinuity.core.filter/FailureFilter.toString|toString(){}[0]
     final fun verdictOf(kotlin/Throwable): com.davils.kontinuity.core.filter/FailureVerdict // com.davils.kontinuity.core.filter/FailureFilter.verdictOf|verdictOf(kotlin.Throwable){}[0]
-    final fun verdictOf(kotlin/Throwable, com.davils.kontinuity.core.log/InstanceLog): com.davils.kontinuity.core.filter/FailureVerdict // com.davils.kontinuity.core.filter/FailureFilter.verdictOf|verdictOf(kotlin.Throwable;com.davils.kontinuity.core.log.InstanceLog){}[0]
+    final fun verdictOf(kotlin/Throwable, com.davils.kontinuity.core.log/InstanceLog, com.davils.kontinuity.core.log/Callback = ...): com.davils.kontinuity.core.filter/FailureVerdict // com.davils.kontinuity.core.filter/FailureFilter.verdictOf|verdictOf(kotlin.Throwable;com.davils.kontinuity.core.log.InstanceLog;com.davils.kontinuity.core.log.Callback){}[0]
 
     final object Companion { // com.davils.kontinuity.core.filter/FailureFilter.Companion|null[0]
         final const val HARD_RULES // com.davils.kontinuity.core.filter/FailureFilter.Companion.HARD_RULES|{}HARD_RULES[0]

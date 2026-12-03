@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val LIMIT_CHANGED: String = "The limits of the rate limiter changed"
 private const val KEYS_FULL: String = "The keyed rate limiter is full of keys in use and refuses new keys"
-private const val FILTER_FAILED: String = "A failure filter failed and the failure counted as recorded"
+private const val FILTER_FAILED: String = "A drain filter failed and the failure drained the rate limiter"
 private const val CALLS: Int = 20
 private const val KEYED: String = "tenants"
 private const val NEW_LIMIT: Int = 5
@@ -82,6 +82,7 @@ class RateLimiterLoggingTest : FunSpec({
         }
         repeat(2) { quietly { limiter.execute { error("broken call") } } }
         logger.single(FILTER_FAILED).level shouldBe LogLevel.Warn
+        logger.single(FILTER_FAILED).text("kontinuity.callback") shouldBe "DrainFailures"
     }
 
     test("a keyed limiter full of keys logs its refusal of new keys once") {

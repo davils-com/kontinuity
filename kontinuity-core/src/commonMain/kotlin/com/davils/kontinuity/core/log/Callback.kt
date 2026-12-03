@@ -19,7 +19,8 @@ package com.davils.kontinuity.core.log
 import com.davils.kore.core.annotation.DavilsInternal
 
 /**
- * A callback of an instance whose failure kontinuity contains and goes on without, logged once per instance.
+ * A callback of an instance whose failure kontinuity contains and goes on without, logged once per callback, kind
+ * and instance name. Each filter of an instance is a callback of its own, so the failure of one never hides another.
  *
  * @since 1.3.0
  */
@@ -33,11 +34,25 @@ public enum class Callback {
     Entropy,
 
     /**
-     * A predicate of a failure filter; the failure counts as recorded.
+     * A predicate of the failure filter of an instance; the failure counts as recorded.
      *
      * @since 1.3.0
      */
     FailureFilter,
+
+    /**
+     * A predicate of the opening failure filter of a circuit breaker; the failure opens the breaker.
+     *
+     * @since 1.3.0
+     */
+    OpeningFailures,
+
+    /**
+     * A predicate of the filter of the failures that drain a rate limiter; the failure drains it.
+     *
+     * @since 1.3.0
+     */
+    DrainFailures,
 
     /**
      * The opening result filter of a circuit breaker; the result does not open the breaker.

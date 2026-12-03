@@ -20,6 +20,7 @@ package com.davils.kontinuity.ratelimiter.internal
 
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.filter.FailureVerdict
+import com.davils.kontinuity.core.log.Callback
 import com.davils.kontinuity.ratelimiter.RateLimiterAlgorithm
 import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 import com.davils.kontinuity.ratelimiter.RateLimiterSnapshot
@@ -132,7 +133,7 @@ internal class Gate(
 
     fun failed(failure: Throwable): Throwable {
         val filter = config.drainOnFailures ?: return failure
-        if (filter.verdictOf(failure, reporter.log) == FailureVerdict.Recorded) drain()
+        if (filter.verdictOf(failure, reporter.log, Callback.DrainFailures) == FailureVerdict.Recorded) drain()
         return failure
     }
 

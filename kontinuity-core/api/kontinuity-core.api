@@ -251,7 +251,8 @@ public final class com/davils/kontinuity/core/filter/FailureFilter : com/davils/
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 	public final fun verdictOf (Ljava/lang/Throwable;)Lcom/davils/kontinuity/core/filter/FailureVerdict;
-	public final fun verdictOf (Ljava/lang/Throwable;Lcom/davils/kontinuity/core/log/InstanceLog;)Lcom/davils/kontinuity/core/filter/FailureVerdict;
+	public final fun verdictOf (Ljava/lang/Throwable;Lcom/davils/kontinuity/core/log/InstanceLog;Lcom/davils/kontinuity/core/log/Callback;)Lcom/davils/kontinuity/core/filter/FailureVerdict;
+	public static synthetic fun verdictOf$default (Lcom/davils/kontinuity/core/filter/FailureFilter;Ljava/lang/Throwable;Lcom/davils/kontinuity/core/log/InstanceLog;Lcom/davils/kontinuity/core/log/Callback;ILjava/lang/Object;)Lcom/davils/kontinuity/core/filter/FailureVerdict;
 }
 
 public final class com/davils/kontinuity/core/filter/FailureFilter$Companion {
@@ -303,10 +304,12 @@ public final class com/davils/kontinuity/core/filter/ResultFilterBuilder : com/d
 
 public final class com/davils/kontinuity/core/log/Callback : java/lang/Enum {
 	public static final field DiscardHook Lcom/davils/kontinuity/core/log/Callback;
+	public static final field DrainFailures Lcom/davils/kontinuity/core/log/Callback;
 	public static final field Entropy Lcom/davils/kontinuity/core/log/Callback;
 	public static final field FailureFilter Lcom/davils/kontinuity/core/log/Callback;
 	public static final field Interval Lcom/davils/kontinuity/core/log/Callback;
 	public static final field Lifetime Lcom/davils/kontinuity/core/log/Callback;
+	public static final field OpeningFailures Lcom/davils/kontinuity/core/log/Callback;
 	public static final field OpeningResults Lcom/davils/kontinuity/core/log/Callback;
 	public static final field Weigher Lcom/davils/kontinuity/core/log/Callback;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
