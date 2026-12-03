@@ -49,7 +49,9 @@ never a cache key, a value, a result or the message of a failure unless the appl
 record that a caller can cause on every call is logged once per instance or only at the occurrences that are a power of
 two, so an attacker cannot flood the log. The logger runs inside `isolated` of Kore and never under a lock of
 kontinuity: a failure or a cancellation it throws is counted and never changes a call, while a `VirtualMachineError`
-or an `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. A record written while
+or an `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. Such a throwable passes
+to the caller, but whatever kontinuity took for the call before it logged, such as a permit or a half-open trial, is
+given back before it leaves, so no state of an instance depends on the logger. A record written while
 the same thread is inside the logger already is skipped and counted, so a logger that calls back cannot recurse.
 
 ### What the application is responsible for
@@ -76,7 +78,8 @@ the same thread is inside the logger already is skipped and counted, so a logger
 - Every message, event, log record and `toString` shows instance names, numbers and the simple type names of failures
   only, unless the application asks for the full failure in its logging.
 - A logger never changes the outcome of a call, is never called under a lock of kontinuity and cannot recurse into the
-  instance that writes to it.
+  instance that writes to it. A `VirtualMachineError` or an `InterruptedException` of the logger passes to the caller,
+  after the permit or trial the call held is given back.
 
 ## Scope
 

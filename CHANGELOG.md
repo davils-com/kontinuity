@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `toString` of a cache key, a dispatcher asked for a limit and a blocking loader of a cache that throw a
   `CancellationException` fail as that callback, with an `IllegalStateException` whose cause is the cancellation:
   the call is counted as the callback decides, and the caller keeps running instead of being cancelled silently.
+- **`executeCompletionStage` releases its permit when the start of the call fails fatally.** A cancellation or a
+  failure of the platform, such as a `StackOverflowError`, that the block throws before it returns its stage used to
+  keep the permit of the circuit breaker, which left a half-open breaker without that trial.
 
 ## 1.2.1 - 2026-12-02
 

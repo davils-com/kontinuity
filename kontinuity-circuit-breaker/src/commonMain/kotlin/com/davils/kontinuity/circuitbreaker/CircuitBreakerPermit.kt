@@ -40,7 +40,9 @@ private const val UNNAMED: String = "Throwable"
  * A permit is settled exactly once, by [onSuccess], [onResult], [onFailure] or [release]; every later settlement is
  * ignored, so a permit can be released in a `finally` block after it was settled. The duration of the call is measured
  * from the moment the permit was issued, or from the last [restartClock]. A permit that is never settled keeps a trial
- * call of a half-open breaker occupied; settle every permit. A permit is safe to settle from any thread.
+ * call of a half-open breaker occupied; settle every permit. A permit is safe to settle from any thread. A failure of
+ * the platform that the logger of the breaker throws while the permit records the call settles the permit as released
+ * before it passes through.
  *
  * @property state the state of the breaker when it issued the permit.
  * @since 1.0.0
@@ -95,13 +97,15 @@ public class CircuitBreakerPermit internal constructor(
      * @since 1.0.0
      */
     public fun onResult(result: Any?) {
-        val judged = isolated { config.results.isFailure(result) }
-        judged.exceptionOrNull()?.let { problem -> onFailure(problem) }
-        val isFailure = judged.getOrThrow()
-        val opening = isolated { config.openingResults.isFailure(result) }
-        opening.exceptionOrNull()?.let { problem -> machine.log.contained(Callback.OpeningResults, problem) }
-        val isOpening = opening.getOrDefault(false)
-        settle(recorded(isFailure = isFailure, isOpening = isOpening, failureType = RESULT))
+        settledOrReleased {
+            val judged = isolated { config.results.isFailure(result) }
+            judged.exceptionOrNull()?.let { problem -> onFailure(problem) }
+            val isFailure = judged.getOrThrow()
+            val opening = isolated { config.openingResults.isFailure(result) }
+            opening.exceptionOrNull()?.let { problem -> machine.log.contained(Callback.OpeningResults, problem) }
+            val isOpening = opening.getOrDefault(false)
+            recorded(isFailure = isFailure, isOpening = isOpening, failureType = RESULT)
+        }
     }
 
     /**
@@ -112,14 +116,15 @@ public class CircuitBreakerPermit internal constructor(
      * @since 1.0.0
      */
     public fun onFailure(failure: Throwable) {
-        val isOpening = config.openingFailures?.verdictOf(failure, machine.log) == FailureVerdict.Recorded
-        val type = failure::class.simpleName ?: UNNAMED
-        val settlement = when (config.failures.verdictOf(failure, machine.log)) {
-            FailureVerdict.Recorded -> recorded(isFailure = true, isOpening = isOpening, failureType = type)
-            FailureVerdict.Passed -> recorded(isFailure = false, isOpening = isOpening, failureType = type)
-            FailureVerdict.Ignored -> Settlement.Ignored(elapsed)
+        settledOrReleased {
+            val isOpening = config.openingFailures?.verdictOf(failure, machine.log) == FailureVerdict.Recorded
+            val type = failure::class.simpleName ?: UNNAMED
+            when (config.failures.verdictOf(failure, machine.log)) {
+                FailureVerdict.Recorded -> recorded(isFailure = true, isOpening = isOpening, failureType = type)
+                FailureVerdict.Passed -> recorded(isFailure = false, isOpening = isOpening, failureType = type)
+                FailureVerdict.Ignored -> Settlement.Ignored(elapsed)
+            }
         }
-        settle(settlement)
     }
 
     /**
@@ -149,6 +154,15 @@ public class CircuitBreakerPermit internal constructor(
             isOpening = isOpening,
             failureType = failureType,
         )
+    }
+
+    private inline fun settledOrReleased(decide: () -> Settlement) {
+        var settlement: Settlement = Settlement.Released
+        try {
+            settlement = decide()
+        } finally {
+            settle(settlement)
+        }
     }
 
     private fun settle(settlement: Settlement) {

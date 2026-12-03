@@ -57,8 +57,14 @@ internal class StateMachine(
             refresh(changes)
             admit()
         }
-        reporter.changed(changes)
-        if (admission.generation == null) reporter.notPermitted(admission.state)
+        var isReported = false
+        try {
+            reporter.changed(changes)
+            if (admission.generation == null) reporter.notPermitted(admission.state)
+            isReported = true
+        } finally {
+            if (!isReported) admission.generation?.let { token -> settle(token, Settlement.Released) }
+        }
         return admission
     }
 

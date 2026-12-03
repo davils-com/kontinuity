@@ -53,7 +53,8 @@ public fun <T> CircuitBreaker.executeBlocking(block: () -> T): T {
 /**
  * Starts the asynchronous [block] if the breaker permits it and records the outcome of its stage when it completes.
  *
- * A refusal completes the returned stage exceptionally with a [CallNotPermittedException] instead of throwing.
+ * A refusal completes the returned stage exceptionally with a [CallNotPermittedException] instead of throwing. A
+ * cancellation or a fatal error that [block] throws while it starts the call releases the permit and passes through.
  *
  * @receiver the breaker.
  * @param T the type of the result.
@@ -64,11 +65,21 @@ public fun <T> CircuitBreaker.executeBlocking(block: () -> T): T {
 public fun <T> CircuitBreaker.executeCompletionStage(block: () -> CompletionStage<T>): CompletionStage<T> {
     val permit = tryAcquirePermission() ?: return CompletableFuture.failedFuture(CallNotPermittedException(name, state))
     val started = runCatching(block)
-    started.exceptionOrNull()?.rethrowIfFatal()
+    started.exceptionOrNull()?.let { failure -> releasedIfFatal(permit, failure) }
     val stage = started.getOrElse { failure -> CompletableFuture.failedFuture(failure) }
     return stage.whenComplete { value, failure ->
         val cause = (failure as? CompletionException)?.cause ?: failure
         if (cause == null) permit.onResult(value)
         if (cause != null) permit.onFailure(cause)
+    }
+}
+
+private fun releasedIfFatal(permit: CircuitBreakerPermit, failure: Throwable) {
+    var isFatal = true
+    try {
+        failure.rethrowIfFatal()
+        isFatal = false
+    } finally {
+        if (isFatal) permit.release()
     }
 }
