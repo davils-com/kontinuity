@@ -19,9 +19,6 @@
 package com.davils.kontinuity.ratelimiter.internal
 
 import com.davils.kheck.api.LogLevel
-import com.davils.kontinuity.core.Environment
-import com.davils.kontinuity.core.InstanceName
-import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -29,8 +26,7 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 private const val KEYS_FULL: String = "The keyed rate limiter is full of keys in use and refuses new keys"
 
-internal class OverflowLog(environment: Environment, name: InstanceName, private val maxKeys: Int) {
-    private val log: InstanceLog = InstanceLog(environment, ResilienceKind.RateLimiter, name)
+internal class OverflowLog(private val log: InstanceLog, private val maxKeys: Int) {
     private val written: AtomicBoolean = AtomicBoolean(false)
 
     fun overflowed() {

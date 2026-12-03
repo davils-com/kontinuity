@@ -61,18 +61,21 @@ import kotlin.time.Duration
  * @property config the configuration the limiter was created with; [limitForPeriod] and [timeout] hold the values
  *   changed at runtime.
  * @param environment the environment of the limiter.
+ * @param filterLog the log a failing drain rule is written to, or null for the log of the limiter.
  * @since 1.0.0
  */
 public class RateLimiter internal constructor(
     override val name: InstanceName,
     public val config: RateLimiterConfig,
     environment: Environment,
+    filterLog: InstanceLog?,
 ) : Stage {
     private val sink = EventSink(environment, RateLimiterEvent.TOPIC)
     internal val gate: Gate
 
     init {
         val meters = environment.meters?.let { registry -> LimiterMeters(registry, name) }
+        val log = InstanceLog(environment, ResilienceKind.RateLimiter, name)
         gate = Gate(
             name = name,
             config = config,
@@ -80,7 +83,8 @@ public class RateLimiter internal constructor(
                 name = name,
                 sink = sink,
                 meters = meters,
-                log = InstanceLog(environment, ResilienceKind.RateLimiter, name),
+                log = log,
+                filterLog = filterLog ?: log,
             ),
             timeSource = environment.timeSource,
         )
@@ -162,6 +166,10 @@ public class RateLimiter internal constructor(
      */
     public suspend fun <T> execute(permits: Int, block: suspend () -> T): T {
         acquire(permits)
+        return drainedBy(block)
+    }
+
+    internal suspend fun <T> drainedBy(block: suspend () -> T): T {
         val result = attempted { block() }
         val value = result.getOrElse { failure -> throw gate.failed(failure) }
         gate.succeeded(value)

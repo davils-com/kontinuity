@@ -14,12 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `resilience.circuit_breaker`: transitions and resets of a circuit breaker and its rates over their thresholds,
   changed limits of a rate limiter and a bulkhead, a full keyed rate limiter, refused and failed detached calls of a
   time limiter, cleared, swept and failed loads of a cache and stale values it served, additions, removals,
-  replacements and a full limit of a registry, and every contained failure of a callback. Logging is off by default
-  (`Logger.None`), calls that succeed, fail or are refused write nothing, and no record is written under a lock.
-  `FailureLogging.Type` (the default) shows a failure by its simple type name only, `FailureLogging.Full` adds the
-  failure as the cause. Records that can repeat on every call are bounded: once per kind and instance name, or
-  only at the occurrences that are a power of two, counted by the environment for at most
-  `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, so instances made per call stay bounded, too. `Environment.logging`, `Environment.loggingFailures` and
+  replacements and a full limit of a registry, and every contained failure of a callback, those of the limiters of a
+  keyed rate limiter once through the keyed limiter itself. Logging is off by default (`Logger.None`), calls that
+  succeed, fail or are refused write nothing, and no record is written under a lock. `FailureLogging.Type` (the
+  default) shows a failure by its simple type name only, `FailureLogging.Full` adds the failure as the cause. Records
+  that can repeat on every call are bounded: once per kind and instance name, or only at the occurrences that are a
+  power of two, counted by the environment for at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, so
+  instances made per call stay bounded, too. `Environment.logging`, `Environment.loggingFailures` and
   `Environment.loggingSkipped` show the settings, the failures of the logger and the records skipped because a logger
   called back into kontinuity. An environment built from a base keeps the logging of its base.
 - **`RecordingLogger` in `kontinuity-testing`**, a kheck logger that keeps every record as a `LoggedRecord`, can fail
@@ -41,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`executeCompletionStage` releases its permit when the start of the call fails fatally.** A cancellation or a
   failure of the platform, such as a `StackOverflowError`, that the block throws before it returns its stage used to
   keep the permit of the circuit breaker, which left a half-open breaker without that trial.
+- **`KeyedRateLimiter.execute` applies the drain rules of its configuration.** A failure that `drainOnFailures`
+  records or a result that `drainOnResults` accepts used to leave the limit of the key untouched; it now drains the
+  remaining permits of that key for the current period, as `RateLimiter.execute` does.
 
 ## 1.2.1 - 2026-12-02
 

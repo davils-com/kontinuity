@@ -32,7 +32,8 @@ internal class Reporter(
     private val name: InstanceName,
     private val sink: EventSink<RateLimiterEvent>,
     private val meters: LimiterMeters?,
-    val log: InstanceLog,
+    private val log: InstanceLog,
+    val filterLog: InstanceLog,
 ) {
     fun acquired(permits: Int, waited: Duration) {
         meters?.call(LimiterMeters.ACQUIRED)

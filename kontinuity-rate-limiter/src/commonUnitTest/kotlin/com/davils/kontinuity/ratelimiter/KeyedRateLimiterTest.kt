@@ -78,6 +78,21 @@ class KeyedRateLimiterTest : FunSpec({
             limiter.execute(BOB) { BOB } shouldBe BOB
         }
 
+        test("is drained by a failure its drain rule records, and the limits of other keys are kept") {
+            val environment = testEnvironment(testCoroutineScheduler.timeSource)
+            val limiter = keyedRateLimiter<String>(name = NAME, idleTimeout = PERIOD, environment = environment) {
+                limitForPeriod = LIMIT
+                limitRefreshPeriod = PERIOD
+                timeout = Duration.ZERO
+                drainOnFailures { recordIf { failure -> failure is IllegalStateException } }
+            }
+
+            shouldThrow<IllegalStateException> { limiter.execute(ALICE) { error(ALICE) } }
+
+            limiter.tryAcquire(ALICE) shouldBe false
+            limiter.tryAcquire(BOB) shouldBe true
+        }
+
         test("comes back with the next period") {
             val limiter = keyed()
             repeat(LIMIT) { limiter.tryAcquire(ALICE) }

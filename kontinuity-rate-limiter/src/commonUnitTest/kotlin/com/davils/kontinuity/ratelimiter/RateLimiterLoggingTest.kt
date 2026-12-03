@@ -38,6 +38,12 @@ private const val FILTER_FAILED: String = "A drain filter failed and the failure
 private const val CALLS: Int = 20
 private const val KEYED: String = "tenants"
 private const val NEW_LIMIT: Int = 5
+private const val INSTANCE_FIELD: String = "kontinuity.instance"
+private const val CALLBACK_FIELD: String = "kontinuity.callback"
+private const val DRAIN_FAILURES: String = "DrainFailures"
+private const val BROKEN_FILTER: String = "broken filter"
+private const val BROKEN_CALL: String = "broken call"
+private val KEYS: List<String> = listOf("alice", "bob", "carol")
 
 class RateLimiterLoggingTest : FunSpec({
     coroutineTestScope = true
@@ -67,7 +73,7 @@ class RateLimiterLoggingTest : FunSpec({
         changes.forEach { record ->
             record.level shouldBe LogLevel.Info
             record.logger shouldBe "kontinuity.rate_limiter"
-            record.text("kontinuity.instance") shouldBe LIMITER
+            record.text(INSTANCE_FIELD) shouldBe LIMITER
             record.number("kontinuity.rate_limiter.limit_for_period") shouldBe NEW_LIMIT.toLong()
         }
         changes.last().duration("kontinuity.rate_limiter.timeout") shouldBe Duration.ZERO
@@ -78,11 +84,11 @@ class RateLimiterLoggingTest : FunSpec({
         val limiter = smallLimiter(
             testEnvironment(testCoroutineScheduler.timeSource) { logging { this.logger = logger } },
         ) {
-            drainOnFailures { recordIf { _ -> error("broken filter") } }
+            drainOnFailures { recordIf { _ -> error(BROKEN_FILTER) } }
         }
-        repeat(2) { quietly { limiter.execute { error("broken call") } } }
+        repeat(2) { quietly { limiter.execute { error(BROKEN_CALL) } } }
         logger.single(FILTER_FAILED).level shouldBe LogLevel.Warn
-        logger.single(FILTER_FAILED).text("kontinuity.callback") shouldBe "DrainFailures"
+        logger.single(FILTER_FAILED).text(CALLBACK_FIELD) shouldBe DRAIN_FAILURES
     }
 
     test("a keyed limiter full of keys logs its refusal of new keys once") {
@@ -103,7 +109,27 @@ class RateLimiterLoggingTest : FunSpec({
         shouldThrow<RequestNotPermittedException> { limiter.execute("carol") { } }
         val full = logger.single(KEYS_FULL)
         full.level shouldBe LogLevel.Warn
-        full.text("kontinuity.instance") shouldBe KEYED
+        full.text(INSTANCE_FIELD) shouldBe KEYED
         full.number("kontinuity.rate_limiter.max_keys") shouldBe 1L
+    }
+
+    test("a failing drain rule of a keyed limiter is logged once through the keyed limiter, whichever key met it") {
+        val logger = RecordingLogger()
+        val environment = testEnvironment(testCoroutineScheduler.timeSource) { logging { this.logger = logger } }
+        val limiter = keyedRateLimiter<String>(
+            name = KEYED,
+            maxKeys = KEYS.size,
+            idleTimeout = PERIOD,
+            environment = environment,
+        ) {
+            limitForPeriod = LIMIT
+            limitRefreshPeriod = PERIOD
+            drainOnFailures { recordIf { _ -> error(BROKEN_FILTER) } }
+        }
+        KEYS.forEach { key -> quietly { limiter.execute(key) { error(BROKEN_CALL) } } }
+        val failed = logger.single(FILTER_FAILED)
+        failed.text(INSTANCE_FIELD) shouldBe KEYED
+        failed.text(CALLBACK_FIELD) shouldBe DRAIN_FAILURES
+        logger.records.size shouldBe 1
     }
 })

@@ -20,7 +20,9 @@ package com.davils.kontinuity.ratelimiter
 
 import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
+import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.environment
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.ratelimiter.internal.KeyedMeters
 import com.davils.kontinuity.ratelimiter.internal.OverflowLog
 import com.davils.kore.core.annotation.DavilsInternal
@@ -46,7 +48,9 @@ import kotlin.time.Duration.Companion.minutes
  * Its telemetry runs through the environment it was created with: the counter `kontinuity.keyed_rate_limiter.calls`,
  * labelled by `name` and `outcome` (`permitted`, `rejected` or `overflowed`), and the gauge
  * `kontinuity.keyed_rate_limiter.keys`, labelled by `name`. The limiters of the keys report nothing of their own, so
- * the number of time series never grows with the number of keys. The limiter is safe to share between coroutines.
+ * the number of time series never grows with the number of keys. Its log is the one of the keyed limiter alone: a full
+ * limiter and a failing drain rule of [config] are each written once for the name, whichever key met them, and the
+ * limiters of the keys write nothing else. The limiter is safe to share between coroutines.
  *
  * @param K the type of the keys; its order must be total and consistent.
  * @property name the name of the limiter.
@@ -66,7 +70,8 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
     private val timeSource = environment.timeSource
     private val quiet: Environment = quietOf(environment)
     private val meters: KeyedMeters? = environment.meters?.let { registry -> KeyedMeters(registry, name) }
-    private val overflow: OverflowLog = OverflowLog(environment = environment, name = name, maxKeys = maxKeys)
+    private val log: InstanceLog = InstanceLog(environment, ResilienceKind.RateLimiter, name)
+    private val overflow: OverflowLog = OverflowLog(log = log, maxKeys = maxKeys)
     private val guard: Guard = guard()
     private var slots: OrderedMap<K, Slot> = OrderedMap()
     private var nextExpiry: ComparableTimeMark? = null
@@ -87,7 +92,8 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
 
     /**
      * Takes [permits] permits of the limiter of [key], waiting for them up to the timeout of [config], and runs
-     * [block].
+     * [block]; a failure that [RateLimiterConfig.drainOnFailures] records or a result that
+     * [RateLimiterConfig.drainOnResults] accepts drains the remaining permits of [key] for the current period.
      *
      * @param T the type of the result.
      * @param key the key whose permits are spent.
@@ -97,7 +103,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
      * @throws IllegalArgumentException if [permits] is out of its bounds.
      * @throws RequestNotPermittedException if the permits of [key] are not free within the timeout, or if [key] is
      *   new and the limiter is full of keys that are in use.
-     * @throws Throwable what [block] throws.
+     * @throws Throwable what [block] throws, or what a rule of [RateLimiterConfig.drainOnResults] throws.
      * @since 1.1.0
      */
     public suspend fun <T> execute(key: K, permits: Int = 1, block: suspend () -> T): T {
@@ -109,7 +115,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
             throw refused
         }
         meters?.counted(isPermitted = true)
-        return block()
+        return limiter.drainedBy(block)
     }
 
     /**
@@ -161,7 +167,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
     private fun created(key: K, now: ComparableTimeMark): Slot? {
         if (slots.size >= maxKeys) forgetIdle(now)
         if (slots.size >= maxKeys) return overflowed()
-        val created = Slot(RateLimiter(name, config, quiet), now)
+        val created = Slot(RateLimiter(name = name, config = config, environment = quiet, filterLog = log), now)
         slots[key] = created
         meters?.keys(slots.size)
         return created

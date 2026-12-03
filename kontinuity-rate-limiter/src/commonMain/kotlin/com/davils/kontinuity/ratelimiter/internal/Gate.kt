@@ -133,7 +133,7 @@ internal class Gate(
 
     fun failed(failure: Throwable): Throwable {
         val filter = config.drainOnFailures ?: return failure
-        if (filter.verdictOf(failure, reporter.log, Callback.DrainFailures) == FailureVerdict.Recorded) drain()
+        if (filter.verdictOf(failure, reporter.filterLog, Callback.DrainFailures) == FailureVerdict.Recorded) drain()
         return failure
     }
 

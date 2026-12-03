@@ -62,7 +62,12 @@ public fun rateLimiter(
     name: String,
     environment: Environment = Environment.Default,
     configure: RateLimiterConfigBuilder.() -> Unit = {},
-): RateLimiter = RateLimiter(InstanceName.of(name), rateLimiterConfig(configure = configure), environment)
+): RateLimiter = RateLimiter(
+    name = InstanceName.of(name),
+    config = rateLimiterConfig(configure = configure),
+    environment = environment,
+    filterLog = null,
+)
 
 /**
  * Creates a rate limiter from a configuration built before.
@@ -78,7 +83,7 @@ public fun rateLimiter(
     name: String,
     config: RateLimiterConfig,
     environment: Environment = Environment.Default,
-): RateLimiter = RateLimiter(InstanceName.of(name), config, environment)
+): RateLimiter = RateLimiter(name = InstanceName.of(name), config = config, environment = environment, filterLog = null)
 
 /**
  * Creates a rate limiter per key: `keyedRateLimiter<String>("per-principal") { limitForPeriod = 100 }`.
@@ -131,7 +136,7 @@ public fun rateLimiterRegistry(
         kind = ResilienceKind.RateLimiter,
         settings = builder.build(),
         environment = environment,
-    ) { name, config -> RateLimiter(name, config, environment) }
+    ) { name, config -> RateLimiter(name = name, config = config, environment = environment, filterLog = null) }
     return RateLimiterRegistry(instances, environment)
 }
 
