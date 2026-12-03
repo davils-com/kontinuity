@@ -87,6 +87,54 @@ refusal of another as a failure, so a full bulkhead never opens a circuit breake
 `circuitBreakerRegistry { defaults { }; config("strict") { } }` hold named instances with configurations that inherit
 from each other.
 
+## Logging
+
+kontinuity logs through the logger API of [kheck](https://github.com/davils-com/kheck), `kheck-api`, and nothing
+else. Logging is off by default; an application turns it on once, in the `logging { }` block of its environment:
+
+```kotlin
+val environment = environment {
+    logging {
+        logger = engine.logger("resilience")
+        failures = FailureLogging.Type
+    }
+}
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `logger` | `Logger.None` | The logger every instance and registry of the environment writes to |
+| `failures` | `FailureLogging.Type` | `Type` shows a failure as its simple type name in `error.type`; `Full` adds the failure itself as the cause |
+
+Every instance writes to a child of that logger named after its kind, such as `resilience.circuit_breaker` or
+`resilience.rate_limiter`, and registries to `resilience.registry`. A child is made once per environment, at the first
+record of its kind, never per instance; creating an instance asks the logger nothing.
+
+| Level | Record |
+|---|---|
+| `Warn` | A circuit breaker opens or is forced open, its failure or slow call rate reaches its threshold, a keyed rate limiter is full of keys in use, a time limiter refuses a call because its detached calls are at their limit, a detached call fails, a load of a cache fails, a registry is full, a callback fails and is contained |
+| `Info` | A circuit breaker closes, turns half-open or is reset, the limits of a rate limiter or a bulkhead change, a cache is cleared |
+| `Debug` | A sweep removes expired entries of a cache, a cache serves a stale value, an instance is added to, removed from or replaced in a registry |
+
+A successful, failed or refused call writes nothing on its own, so the hot paths ask the logger nothing and allocate
+nothing for it. Records that a caller or a callback can cause on every call are bounded: a failing callback (filter,
+entropy, interval function, discard hook, weigher, lifetime, opening filter) is logged once per instance and
+callback, a full keyed rate limiter and a full registry once each, and a failed load, a stale value, a refusal of
+detached calls and a failed detached call only at their 1st, 2nd, 4th, 8th and later occurrences that are a power of
+two, with the count in `kontinuity.occurrences`.
+
+Every record has a constant sentence as its message and the name of its instance in `kontinuity.instance`; other keys
+start with `kontinuity.` too, such as `kontinuity.circuit_breaker.from`, except `error.type`. A record never shows a
+cache key or value, a result, or the message of a failure; `error.type` is cut to `MAXIMUM_TYPE_LENGTH` characters,
+and only `FailureLogging.Full` hands the failure to the logger, which bounds it as it bounds every cause.
+
+kontinuity never logs under a lock of its own. A logger that throws, even a cancellation, never changes a call and is
+counted in `Environment.loggingFailures`; a record written while the same thread is inside the logger already, such as
+by a logger that calls an instance of the environment, is skipped and counted in `Environment.loggingSkipped`. An
+environment built from a base keeps the logging of its base unless its own block sets one. kheck itself uses
+kontinuity for the resilience of its sinks and keeps the logging of those internal instances off, so that a sink
+never logs about itself.
+
 ## Security
 
 kontinuity assumes that the failures, results and timing of protected calls, the names of instances and the keys of a

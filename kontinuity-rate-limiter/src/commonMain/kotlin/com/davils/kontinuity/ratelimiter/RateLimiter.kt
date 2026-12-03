@@ -22,6 +22,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.ratelimiter.internal.Gate
 import com.davils.kontinuity.ratelimiter.internal.LimiterMeters
@@ -75,7 +76,12 @@ public class RateLimiter internal constructor(
         gate = Gate(
             name = name,
             config = config,
-            reporter = Reporter(name, sink, meters),
+            reporter = Reporter(
+                name = name,
+                sink = sink,
+                meters = meters,
+                log = InstanceLog(environment, ResilienceKind.RateLimiter, name),
+            ),
             timeSource = environment.timeSource,
         )
     }

@@ -22,6 +22,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.ratelimiter.internal.KeyedMeters
+import com.davils.kontinuity.ratelimiter.internal.OverflowLog
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.OrderedMap
 import com.davils.kore.core.concurrency.Guard
@@ -65,6 +66,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
     private val timeSource = environment.timeSource
     private val quiet: Environment = quietOf(environment)
     private val meters: KeyedMeters? = environment.meters?.let { registry -> KeyedMeters(registry, name) }
+    private val overflow: OverflowLog = OverflowLog(environment = environment, name = name, maxKeys = maxKeys)
     private val guard: Guard = guard()
     private var slots: OrderedMap<K, Slot> = OrderedMap()
     private var nextExpiry: ComparableTimeMark? = null
@@ -121,7 +123,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
      * @since 1.1.0
      */
     public fun tryAcquire(key: K, permits: Int = 1): Boolean {
-        val limiter = guard.locked { slotOf(key) }?.limiter ?: return false
+        val limiter = guard.locked { slotOf(key) }?.limiter ?: return refused()
         val isTaken = limiter.tryAcquire(permits)
         meters?.counted(isPermitted = isTaken)
         return isTaken
@@ -137,7 +139,17 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
 
     private fun limiterOf(key: K, permits: Int): RateLimiter {
         val slot = guard.locked { slotOf(key) }
-        return slot?.limiter ?: throw RequestNotPermittedException(name, permits, availableIn())
+        return slot?.limiter ?: throw overflowed(permits)
+    }
+
+    private fun overflowed(permits: Int): RequestNotPermittedException {
+        overflow.overflowed()
+        return RequestNotPermittedException(name, permits, availableIn())
+    }
+
+    private fun refused(): Boolean {
+        overflow.overflowed()
+        return false
     }
 
     private fun slotOf(key: K): Slot? {

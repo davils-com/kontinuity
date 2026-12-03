@@ -18,6 +18,33 @@ final enum class com.davils.kontinuity.core.filter/FailureVerdict : kotlin/Enum<
     final fun values(): kotlin/Array<com.davils.kontinuity.core.filter/FailureVerdict> // com.davils.kontinuity.core.filter/FailureVerdict.values|values#static(){}[0]
 }
 
+final enum class com.davils.kontinuity.core.log/Callback : kotlin/Enum<com.davils.kontinuity.core.log/Callback> { // com.davils.kontinuity.core.log/Callback|null[0]
+    enum entry DiscardHook // com.davils.kontinuity.core.log/Callback.DiscardHook|null[0]
+    enum entry Entropy // com.davils.kontinuity.core.log/Callback.Entropy|null[0]
+    enum entry FailureFilter // com.davils.kontinuity.core.log/Callback.FailureFilter|null[0]
+    enum entry Interval // com.davils.kontinuity.core.log/Callback.Interval|null[0]
+    enum entry Lifetime // com.davils.kontinuity.core.log/Callback.Lifetime|null[0]
+    enum entry OpeningResults // com.davils.kontinuity.core.log/Callback.OpeningResults|null[0]
+    enum entry Weigher // com.davils.kontinuity.core.log/Callback.Weigher|null[0]
+
+    final val entries // com.davils.kontinuity.core.log/Callback.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kontinuity.core.log/Callback> // com.davils.kontinuity.core.log/Callback.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kontinuity.core.log/Callback // com.davils.kontinuity.core.log/Callback.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kontinuity.core.log/Callback> // com.davils.kontinuity.core.log/Callback.values|values#static(){}[0]
+}
+
+final enum class com.davils.kontinuity.core.log/FailureLogging : kotlin/Enum<com.davils.kontinuity.core.log/FailureLogging> { // com.davils.kontinuity.core.log/FailureLogging|null[0]
+    enum entry Full // com.davils.kontinuity.core.log/FailureLogging.Full|null[0]
+    enum entry Type // com.davils.kontinuity.core.log/FailureLogging.Type|null[0]
+
+    final val entries // com.davils.kontinuity.core.log/FailureLogging.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.kontinuity.core.log/FailureLogging> // com.davils.kontinuity.core.log/FailureLogging.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.kontinuity.core.log/FailureLogging // com.davils.kontinuity.core.log/FailureLogging.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.kontinuity.core.log/FailureLogging> // com.davils.kontinuity.core.log/FailureLogging.values|values#static(){}[0]
+}
+
 final enum class com.davils.kontinuity.core/ResilienceKind : kotlin/Enum<com.davils.kontinuity.core/ResilienceKind> { // com.davils.kontinuity.core/ResilienceKind|null[0]
     enum entry Bulkhead // com.davils.kontinuity.core/ResilienceKind.Bulkhead|null[0]
     enum entry Cache // com.davils.kontinuity.core/ResilienceKind.Cache|null[0]
@@ -306,6 +333,7 @@ final class com.davils.kontinuity.core.filter/FailureFilter : com.davils.kore.co
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.core.filter/FailureFilter.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun toString(): kotlin/String // com.davils.kontinuity.core.filter/FailureFilter.toString|toString(){}[0]
     final fun verdictOf(kotlin/Throwable): com.davils.kontinuity.core.filter/FailureVerdict // com.davils.kontinuity.core.filter/FailureFilter.verdictOf|verdictOf(kotlin.Throwable){}[0]
+    final fun verdictOf(kotlin/Throwable, com.davils.kontinuity.core.log/InstanceLog): com.davils.kontinuity.core.filter/FailureVerdict // com.davils.kontinuity.core.filter/FailureFilter.verdictOf|verdictOf(kotlin.Throwable;com.davils.kontinuity.core.log.InstanceLog){}[0]
 
     final object Companion { // com.davils.kontinuity.core.filter/FailureFilter.Companion|null[0]
         final const val HARD_RULES // com.davils.kontinuity.core.filter/FailureFilter.Companion.HARD_RULES|{}HARD_RULES[0]
@@ -349,6 +377,62 @@ final class com.davils.kontinuity.core.filter/ResultFilterBuilder : com.davils.k
     final fun addRule(kotlin.reflect/KClass<*>, kotlin/Function1<kotlin/Any, kotlin/Boolean>) // com.davils.kontinuity.core.filter/ResultFilterBuilder.addRule|addRule(kotlin.reflect.KClass<*>;kotlin.Function1<kotlin.Any,kotlin.Boolean>){}[0]
     final fun failIfNull() // com.davils.kontinuity.core.filter/ResultFilterBuilder.failIfNull|failIfNull(){}[0]
     final inline fun <#A1: reified kotlin/Any> failIf(noinline kotlin/Function1<#A1, kotlin/Boolean>) // com.davils.kontinuity.core.filter/ResultFilterBuilder.failIf|failIf(kotlin.Function1<0:0,kotlin.Boolean>){0§<kotlin.Any>}[0]
+}
+
+final class com.davils.kontinuity.core.log/InstanceLog { // com.davils.kontinuity.core.log/InstanceLog|null[0]
+    constructor <init>(com.davils.kontinuity.core/Environment, com.davils.kontinuity.core/ResilienceKind, com.davils.kontinuity.core/InstanceName) // com.davils.kontinuity.core.log/InstanceLog.<init>|<init>(com.davils.kontinuity.core.Environment;com.davils.kontinuity.core.ResilienceKind;com.davils.kontinuity.core.InstanceName){}[0]
+
+    final val instance // com.davils.kontinuity.core.log/InstanceLog.instance|{}instance[0]
+        final fun <get-instance>(): kotlin/String // com.davils.kontinuity.core.log/InstanceLog.instance.<get-instance>|<get-instance>(){}[0]
+    final val isActive // com.davils.kontinuity.core.log/InstanceLog.isActive|{}isActive[0]
+        final fun <get-isActive>(): kotlin/Boolean // com.davils.kontinuity.core.log/InstanceLog.isActive.<get-isActive>|<get-isActive>(){}[0]
+
+    final fun activeLogger(): com.davils.kheck.api/Logger // com.davils.kontinuity.core.log/InstanceLog.activeLogger|activeLogger(){}[0]
+    final fun contained(com.davils.kontinuity.core.log/Callback, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.contained|contained(com.davils.kontinuity.core.log.Callback;kotlin.Throwable){}[0]
+    final fun entered(): kotlin/Boolean // com.davils.kontinuity.core.log/InstanceLog.entered|entered(){}[0]
+    final fun failed() // com.davils.kontinuity.core.log/InstanceLog.failed|failed(){}[0]
+    final fun failure(com.davils.kheck.api.record/LogEventBuilder, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.failure|failure(com.davils.kheck.api.record.LogEventBuilder;kotlin.Throwable){}[0]
+    final fun flush() // com.davils.kontinuity.core.log/InstanceLog.flush|flush(){}[0]
+    final fun left() // com.davils.kontinuity.core.log/InstanceLog.left|left(){}[0]
+    final fun noted(com.davils.kontinuity.core.log/Callback, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.noted|noted(com.davils.kontinuity.core.log.Callback;kotlin.Throwable){}[0]
+    final inline fun write(com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.write|write(com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
+    final inline fun writeRepeated(com.davils.kontinuity.core.log/Repeats, com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.writeRepeated|writeRepeated(com.davils.kontinuity.core.log.Repeats;com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
+}
+
+final class com.davils.kontinuity.core.log/Repeats { // com.davils.kontinuity.core.log/Repeats|null[0]
+    constructor <init>() // com.davils.kontinuity.core.log/Repeats.<init>|<init>(){}[0]
+
+    final fun next(): kotlin/Long? // com.davils.kontinuity.core.log/Repeats.next|next(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.core.log/Repeats.toString|toString(){}[0]
+}
+
+final class com.davils.kontinuity.core.log/ResilienceLogging : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.core.log/ResilienceLogging|null[0]
+    final val failures // com.davils.kontinuity.core.log/ResilienceLogging.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.kontinuity.core.log/FailureLogging // com.davils.kontinuity.core.log/ResilienceLogging.failures.<get-failures>|<get-failures>(){}[0]
+    final val logger // com.davils.kontinuity.core.log/ResilienceLogging.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.kontinuity.core.log/ResilienceLogging.logger.<get-logger>|<get-logger>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.core.log/ResilienceLogging.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.core.log/ResilienceLogging.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kontinuity.core.log/ResilienceLogging.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.core.log/ResilienceLogging.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kontinuity.core.log/ResilienceLogging.Companion|null[0]
+        final const val MAXIMUM_TYPE_LENGTH // com.davils.kontinuity.core.log/ResilienceLogging.Companion.MAXIMUM_TYPE_LENGTH|{}MAXIMUM_TYPE_LENGTH[0]
+            final fun <get-MAXIMUM_TYPE_LENGTH>(): kotlin/Int // com.davils.kontinuity.core.log/ResilienceLogging.Companion.MAXIMUM_TYPE_LENGTH.<get-MAXIMUM_TYPE_LENGTH>|<get-MAXIMUM_TYPE_LENGTH>(){}[0]
+
+        final val None // com.davils.kontinuity.core.log/ResilienceLogging.Companion.None|{}None[0]
+            final fun <get-None>(): com.davils.kontinuity.core.log/ResilienceLogging // com.davils.kontinuity.core.log/ResilienceLogging.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+final class com.davils.kontinuity.core.log/ResilienceLoggingBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kontinuity.core.log/ResilienceLogging> { // com.davils.kontinuity.core.log/ResilienceLoggingBuilder|null[0]
+    final var failures // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.kontinuity.core.log/FailureLogging // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.failures.<get-failures>|<get-failures>(){}[0]
+        final fun <set-failures>(com.davils.kontinuity.core.log/FailureLogging) // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.failures.<set-failures>|<set-failures>(com.davils.kontinuity.core.log.FailureLogging){}[0]
+    final var logger // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kheck.api/Logger) // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kheck.api.Logger){}[0]
 }
 
 final class com.davils.kontinuity.core.registry/InstanceLimitException : kotlin/IllegalStateException { // com.davils.kontinuity.core.registry/InstanceLimitException|null[0]
@@ -405,6 +489,12 @@ final class com.davils.kontinuity.core/Environment : com.davils.kore.core.valida
         final fun <get-eventCapacity>(): kotlin/Int // com.davils.kontinuity.core/Environment.eventCapacity.<get-eventCapacity>|<get-eventCapacity>(){}[0]
     final val events // com.davils.kontinuity.core/Environment.events|{}events[0]
         final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.kontinuity.core/Environment.events.<get-events>|<get-events>(){}[0]
+    final val logging // com.davils.kontinuity.core/Environment.logging|{}logging[0]
+        final fun <get-logging>(): com.davils.kontinuity.core.log/ResilienceLogging // com.davils.kontinuity.core/Environment.logging.<get-logging>|<get-logging>(){}[0]
+    final val loggingFailures // com.davils.kontinuity.core/Environment.loggingFailures|{}loggingFailures[0]
+        final fun <get-loggingFailures>(): kotlin/Long // com.davils.kontinuity.core/Environment.loggingFailures.<get-loggingFailures>|<get-loggingFailures>(){}[0]
+    final val loggingSkipped // com.davils.kontinuity.core/Environment.loggingSkipped|{}loggingSkipped[0]
+        final fun <get-loggingSkipped>(): kotlin/Long // com.davils.kontinuity.core/Environment.loggingSkipped.<get-loggingSkipped>|<get-loggingSkipped>(){}[0]
     final val meters // com.davils.kontinuity.core/Environment.meters|{}meters[0]
         final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.kontinuity.core/Environment.meters.<get-meters>|<get-meters>(){}[0]
     final val scope // com.davils.kontinuity.core/Environment.scope|{}scope[0]
@@ -441,6 +531,7 @@ final class com.davils.kontinuity.core/EnvironmentBuilder : com.davils.kore.core
         final fun <set-tracer>(com.davils.kollect.core.trace/Tracer) // com.davils.kontinuity.core/EnvironmentBuilder.tracer.<set-tracer>|<set-tracer>(com.davils.kollect.core.trace.Tracer){}[0]
 
     final fun events(com.davils.konfetti.core/EventBus) // com.davils.kontinuity.core/EnvironmentBuilder.events|events(com.davils.konfetti.core.EventBus){}[0]
+    final fun logging(kotlin/Function1<com.davils.kontinuity.core.log/ResilienceLoggingBuilder, kotlin/Unit>) // com.davils.kontinuity.core/EnvironmentBuilder.logging|logging(kotlin.Function1<com.davils.kontinuity.core.log.ResilienceLoggingBuilder,kotlin.Unit>){}[0]
     final fun meters(com.davils.kollect.core/MeterRegistry) // com.davils.kontinuity.core/EnvironmentBuilder.meters|meters(com.davils.kollect.core.MeterRegistry){}[0]
     final fun scope(kotlinx.coroutines/CoroutineScope) // com.davils.kontinuity.core/EnvironmentBuilder.scope|scope(kotlinx.coroutines.CoroutineScope){}[0]
 }
@@ -479,8 +570,15 @@ final object com.davils.kontinuity.core.telemetry/SecureEntropy : com.davils.kon
     final fun nextLong(): kotlin/Long // com.davils.kontinuity.core.telemetry/SecureEntropy.nextLong|nextLong(){}[0]
 }
 
+final const val com.davils.kontinuity.core.log/INSTANCE_KEY // com.davils.kontinuity.core.log/INSTANCE_KEY|{}INSTANCE_KEY[0]
+    final fun <get-INSTANCE_KEY>(): kotlin/String // com.davils.kontinuity.core.log/INSTANCE_KEY.<get-INSTANCE_KEY>|<get-INSTANCE_KEY>(){}[0]
+final const val com.davils.kontinuity.core.log/OCCURRENCES_KEY // com.davils.kontinuity.core.log/OCCURRENCES_KEY|{}OCCURRENCES_KEY[0]
+    final fun <get-OCCURRENCES_KEY>(): kotlin/String // com.davils.kontinuity.core.log/OCCURRENCES_KEY.<get-OCCURRENCES_KEY>|<get-OCCURRENCES_KEY>(){}[0]
+
 final fun (com.davils.konfetti.core.bus/Entropy).com.davils.kontinuity.core.telemetry/nextFraction(): kotlin/Double // com.davils.kontinuity.core.telemetry/nextFraction|nextFraction@com.davils.konfetti.core.bus.Entropy(){}[0]
+final fun (com.davils.konfetti.core.bus/Entropy).com.davils.kontinuity.core.telemetry/nextFraction(com.davils.kontinuity.core.log/InstanceLog): kotlin/Double // com.davils.kontinuity.core.telemetry/nextFraction|nextFraction@com.davils.konfetti.core.bus.Entropy(com.davils.kontinuity.core.log.InstanceLog){}[0]
 final fun (com.davils.kontinuity.core.backoff/Backoff).com.davils.kontinuity.core.backoff/delayBefore(kotlin/Int, kotlin.time/Duration, com.davils.konfetti.core.bus/Entropy): kotlin.time/Duration // com.davils.kontinuity.core.backoff/delayBefore|delayBefore@com.davils.kontinuity.core.backoff.Backoff(kotlin.Int;kotlin.time.Duration;com.davils.konfetti.core.bus.Entropy){}[0]
+final fun (com.davils.kontinuity.core.backoff/Backoff).com.davils.kontinuity.core.backoff/delayBefore(kotlin/Int, kotlin.time/Duration, com.davils.konfetti.core.bus/Entropy, com.davils.kontinuity.core.log/InstanceLog): kotlin.time/Duration // com.davils.kontinuity.core.backoff/delayBefore|delayBefore@com.davils.kontinuity.core.backoff.Backoff(kotlin.Int;kotlin.time.Duration;com.davils.konfetti.core.bus.Entropy;com.davils.kontinuity.core.log.InstanceLog){}[0]
 final fun (com.davils.kontinuity.core.backoff/Backoff).com.davils.kontinuity.core.backoff/jittered(com.davils.kontinuity.core.backoff/Jitter): com.davils.kontinuity.core.backoff/Backoff // com.davils.kontinuity.core.backoff/jittered|jittered@com.davils.kontinuity.core.backoff.Backoff(com.davils.kontinuity.core.backoff.Jitter){}[0]
 final fun (kotlin/Throwable).com.davils.kontinuity.core/causeChain(): kotlin.collections/List<kotlin/Throwable> // com.davils.kontinuity.core/causeChain|causeChain@kotlin.Throwable(){}[0]
 final fun (kotlin/Throwable).com.davils.kontinuity.core/rejectionOrNull(): com.davils.kontinuity.core/CallRejectedException? // com.davils.kontinuity.core/rejectionOrNull|rejectionOrNull@kotlin.Throwable(){}[0]

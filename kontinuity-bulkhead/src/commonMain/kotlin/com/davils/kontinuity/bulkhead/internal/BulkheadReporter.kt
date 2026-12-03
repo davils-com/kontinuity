@@ -18,17 +18,23 @@
 
 package com.davils.kontinuity.bulkhead.internal
 
+import com.davils.kheck.api.LogLevel
+import com.davils.kontinuity.bulkhead.BulkheadConfig
 import com.davils.kontinuity.bulkhead.BulkheadEvent
 import com.davils.kontinuity.core.InstanceName
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
+
+private const val RESIZED: String = "The bulkhead changed its limits"
 
 internal class BulkheadReporter(
     private val name: InstanceName,
     private val sink: EventSink<BulkheadEvent>,
     private val meters: PoolMeters?,
     private val source: LevelSource,
+    private val log: InstanceLog,
 ) {
     fun permitted(waited: Duration) {
         meters?.call(PoolMeters.PERMITTED)
@@ -56,5 +62,14 @@ internal class BulkheadReporter(
 
     fun changed() {
         meters?.publish(source)
+    }
+
+    fun resized(config: BulkheadConfig) {
+        log.write(LogLevel.Info) {
+            field(name = MAX_CONCURRENT_CALLS_KEY, value = config.maxConcurrentCalls)
+            duration(name = MAX_WAIT_DURATION_KEY, value = config.maxWaitDuration)
+            field(name = MAX_WAITING_CALLS_KEY, value = config.maxWaitingCalls)
+            RESIZED
+        }
     }
 }

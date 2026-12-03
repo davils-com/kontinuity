@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalAtomicApi::class)
+@file:OptIn(ExperimentalAtomicApi::class, DavilsInternal::class)
 
 package com.davils.kontinuity.ratelimiter.internal
 
@@ -24,6 +24,7 @@ import com.davils.kontinuity.ratelimiter.RateLimiterAlgorithm
 import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 import com.davils.kontinuity.ratelimiter.RateLimiterSnapshot
 import com.davils.kontinuity.ratelimiter.RequestNotPermittedException
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -131,7 +132,7 @@ internal class Gate(
 
     fun failed(failure: Throwable): Throwable {
         val filter = config.drainOnFailures ?: return failure
-        if (filter.verdictOf(failure) == FailureVerdict.Recorded) drain()
+        if (filter.verdictOf(failure, reporter.log) == FailureVerdict.Recorded) drain()
         return failure
     }
 

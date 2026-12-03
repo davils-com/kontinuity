@@ -14,10 +14,14 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kontinuity.hedge.internal
 
 import com.davils.kontinuity.core.filter.FailureVerdict
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.hedge.HedgeConfig
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancelChildren
@@ -32,6 +36,7 @@ internal class Race<T>(
     private val pause: Duration,
     private val onHedge: (attempt: Int) -> Unit,
     private val block: suspend () -> T,
+    private val log: InstanceLog,
 ) {
     private val copies: Int = config.maxHedgedAttempts + 1
     private val signals: Channel<Signal<T>> = Channel(capacity = copies * 2)
@@ -81,7 +86,7 @@ internal class Race<T>(
     }
 
     private fun failed(scope: CoroutineScope, attempt: Int, failure: Throwable): RaceResult<T>? {
-        val verdict = config.failures.verdictOf(failure)
+        val verdict = config.failures.verdictOf(failure, log)
         if (verdict != FailureVerdict.Recorded) return RaceResult.Lost(failure, started)
         failures += IndexedValue(attempt, failure)
         if (started < copies) start(scope)

@@ -27,6 +27,7 @@ module com.davils.kontinuity.core {
     exports com.davils.kontinuity.core.backoff;
     exports com.davils.kontinuity.core.fallback;
     exports com.davils.kontinuity.core.filter;
+    exports com.davils.kontinuity.core.log;
     exports com.davils.kontinuity.core.registry;
     exports com.davils.kontinuity.core.telemetry;
 }

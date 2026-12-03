@@ -14,14 +14,23 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kontinuity.cache.internal
 
 import com.davils.kontinuity.cache.CacheConfig
 import com.davils.kontinuity.core.InstanceName
+import com.davils.kontinuity.core.log.Callback
+import com.davils.kontinuity.core.log.InstanceLog
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import kotlin.time.Duration
 
-internal class Sizer<K : Any, V : Any>(private val name: InstanceName, private val config: CacheConfig<K, V>) {
+internal class Sizer<K : Any, V : Any>(
+    private val name: InstanceName,
+    private val config: CacheConfig<K, V>,
+    private val log: InstanceLog,
+) {
     fun measured(key: K, value: V): Result<Sizing> {
         val weight = weightOf(key, value)
         val lifetime = minOf(a = config.expireAfterWrite, b = lifetimeOf(key, value))
@@ -32,6 +41,7 @@ internal class Sizer<K : Any, V : Any>(private val name: InstanceName, private v
         val weigher = config.weigher ?: return Result.success(1)
         val weighed = isolated { weigher(key, value) }
         return weighed.fold(onSuccess = ::checked) { failure ->
+            log.contained(Callback.Weigher, failure)
             Result.failure(IllegalArgumentException("The weigher of the cache $name failed", failure))
         }
     }
@@ -43,7 +53,10 @@ internal class Sizer<K : Any, V : Any>(private val name: InstanceName, private v
 
     private fun lifetimeOf(key: K, value: V): Duration {
         val lifetime = config.expireAfter ?: return Duration.INFINITE
-        val computed = isolated { lifetime(key, value) }.getOrElse { Duration.ZERO }
+        val computed = isolated { lifetime(key, value) }.getOrElse { failure ->
+            log.contained(Callback.Lifetime, failure)
+            Duration.ZERO
+        }
         return computed.takeIf { duration -> duration == Duration.INFINITE }
             ?: computed.coerceIn(minimumValue = Duration.ZERO, maximumValue = CacheConfig.HARD_DURATION)
     }

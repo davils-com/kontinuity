@@ -23,6 +23,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.retry.internal.Counts
 import com.davils.kontinuity.retry.internal.Decision
@@ -69,6 +70,7 @@ public class Retry internal constructor(
     private val sink = EventSink(environment, RetryEvent.TOPIC)
     private val entropy: Entropy = environment.entropy
     private val counts: Counts = Counts()
+    private val log: InstanceLog = InstanceLog(environment, ResilienceKind.Retry, name)
     private val reporter: Reporter = Reporter(
         name = name,
         sink = sink,
@@ -123,7 +125,7 @@ public class Retry internal constructor(
      */
     override fun toString(): String = "Retry($name, maxAttempts=${config.maxAttempts})"
 
-    internal fun newRun(): RetryRun = RetryRun(config = config, entropy = entropy, reporter = reporter)
+    internal fun newRun(): RetryRun = RetryRun(config = config, entropy = entropy, reporter = reporter, log = log)
 
     private suspend fun <T> repeatUntilDone(run: RetryRun, block: suspend () -> T): T {
         while (true) {

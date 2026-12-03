@@ -24,6 +24,7 @@ import com.davils.kontinuity.circuitbreaker.CircuitState
 import com.davils.kontinuity.circuitbreaker.TotalsSnapshot
 import com.davils.kontinuity.circuitbreaker.WindowSnapshot
 import com.davils.kontinuity.core.Environment
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.concurrency.Guard
 import com.davils.kore.core.concurrency.guard
@@ -37,7 +38,7 @@ internal class StateMachine(
 ) {
     private val guard: Guard = guard()
     private val counts: Counts = Counts()
-    private val phases: PhaseFactory = PhaseFactory(config, environment)
+    private val phases: PhaseFactory = PhaseFactory(config = config, environment = environment, log = reporter.log)
     private val thresholds: Thresholds = Thresholds(config)
     private val timer: TransitionTimer = TransitionTimer(config, environment)
     private var phase: Phase = phases.closed()
@@ -45,6 +46,8 @@ internal class StateMachine(
     private var isRateExceeded: Boolean = false
 
     val timeSource: TimeSource.WithComparableMarks = environment.timeSource
+
+    val log: InstanceLog get() = reporter.log
 
     val state: CircuitState get() = guard.locked { phase.state }
 
@@ -197,11 +200,18 @@ internal class StateMachine(
 
     private fun moveTo(next: Phase, changes: Changes) {
         val from = phase.state
+        val totals = phase.window?.totals() ?: WindowTotals.EMPTY
+        val minimum = minimumCalls()
+        changes.transition(
+            from = from,
+            to = next.state,
+            failureRate = totals.failureRate(minimum),
+            slowCallRate = totals.slowCallRate(minimum),
+        )
         phase = next
         generation += 1L
         isRateExceeded = false
         timer.reschedule(next, generation, ::wake)
-        changes.transition(from, next.state)
     }
 
     private fun minimumCalls(): Int {

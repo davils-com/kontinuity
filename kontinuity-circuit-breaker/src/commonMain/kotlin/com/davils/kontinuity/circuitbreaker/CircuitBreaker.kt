@@ -25,6 +25,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
@@ -66,7 +67,9 @@ public class CircuitBreaker internal constructor(
             "The circuit breaker $name needs the scope of its environment for its automatic transition"
         }
         val meters = environment.meters?.let { registry -> BreakerMeters(registry, name) }
-        machine = StateMachine(config = config, environment = environment, reporter = Reporter(name, sink, meters))
+        val log = InstanceLog(environment, ResilienceKind.CircuitBreaker, name)
+        val reporter = Reporter(name = name, sink = sink, meters = meters, log = log)
+        machine = StateMachine(config = config, environment = environment, reporter = reporter)
     }
 
     override val kind: ResilienceKind get() = ResilienceKind.CircuitBreaker

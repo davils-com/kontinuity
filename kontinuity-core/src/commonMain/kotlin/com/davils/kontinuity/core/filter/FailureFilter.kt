@@ -14,10 +14,15 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kontinuity.core.filter
 
 import com.davils.kontinuity.core.causeChain
+import com.davils.kontinuity.core.log.Callback
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.rejectionOrNull
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -75,10 +80,24 @@ public class FailureFilter internal constructor(builder: FailureFilterBuilder) :
      * @return the verdict.
      * @since 1.0.0
      */
-    public fun verdictOf(failure: Throwable): FailureVerdict {
+    public fun verdictOf(failure: Throwable): FailureVerdict = judged(failure, log = null)
+
+    /**
+     * Decides about [failure], as described at [FailureFilter], and logs the first failure of a predicate to [log].
+     *
+     * @param failure the failure of a call.
+     * @param log the log of the instance that asks; it must not be asked under a lock.
+     * @return the verdict.
+     * @since 1.3.0
+     */
+    @DavilsInternal
+    public fun verdictOf(failure: Throwable, log: InstanceLog): FailureVerdict = judged(failure, log)
+
+    private fun judged(failure: Throwable, log: InstanceLog?): FailureVerdict {
         val decided = isolated { decide(failure) }
         val problem = decided.exceptionOrNull() ?: return decided.getOrThrow()
         failure.addSuppressed(problem)
+        log?.contained(Callback.FailureFilter, problem)
         return FailureVerdict.Recorded
     }
 

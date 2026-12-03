@@ -22,8 +22,11 @@ import com.davils.konfetti.core.bus.Entropy
 import com.davils.kontinuity.core.backoff.Backoff
 import com.davils.kontinuity.core.backoff.delayBefore
 import com.davils.kontinuity.core.filter.FailureVerdict
+import com.davils.kontinuity.core.log.Callback
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.retry.RetriesExhaustedException
 import com.davils.kontinuity.retry.RetryConfig
+import com.davils.kontinuity.retry.RetryInterval
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import kotlin.time.Duration
@@ -37,6 +40,7 @@ internal class RetryRun(
     private val config: RetryConfig,
     private val entropy: Entropy,
     private val reporter: Reporter,
+    private val log: InstanceLog,
 ) {
     private var attempt: Int = 1
     private var previous: Duration = Duration.ZERO
@@ -56,7 +60,7 @@ internal class RetryRun(
 
     private fun failed(failure: Throwable): Decision {
         val type = failure::class.simpleName ?: UNNAMED_FAILURE
-        val verdict = config.failures.verdictOf(failure)
+        val verdict = config.failures.verdictOf(failure, log)
         if (verdict == FailureVerdict.Recorded) return retriedOrFailed(failure, type)
         conclude()
         reporter.ignored(attempt, type)
@@ -127,15 +131,34 @@ internal class RetryRun(
     }
 
     private fun delayBefore(next: Int, failure: Throwable?, result: Any?): Duration {
-        val interval = config.interval
-        val chosen = interval?.let { choice -> isolated { choice.delayBefore(next, failure, result) }.getOrNull() }
-        val delay = chosen ?: config.backoff.delayBefore(attempt = next, previous = previous, entropy = entropy)
+        val chosen = config.interval?.let { interval ->
+            chosenDelay(
+                interval = interval,
+                next = next,
+                failure = failure,
+                result = result,
+            )
+        }
+        val delay = chosen ?: config.backoff.delayBefore(
+            attempt = next,
+            previous = previous,
+            entropy = entropy,
+            log = log,
+        )
+        log.flush()
         return delay.coerceIn(minimumValue = Duration.ZERO, maximumValue = Backoff.HARD_MAXIMUM_DELAY)
+    }
+
+    private fun chosenDelay(interval: RetryInterval, next: Int, failure: Throwable?, result: Any?): Duration? {
+        val chosen = isolated { interval.delayBefore(next, failure, result) }
+        chosen.exceptionOrNull()?.let { problem -> log.contained(Callback.Interval, problem) }
+        return chosen.getOrNull()
     }
 
     private fun discard(result: Any?) {
         val hook = config.onDiscardedResult ?: return
-        isolated { hook(result) }
+        val discarded = isolated { hook(result) }
+        discarded.exceptionOrNull()?.let { problem -> log.contained(Callback.DiscardHook, problem) }
     }
 
     private fun conclude() {

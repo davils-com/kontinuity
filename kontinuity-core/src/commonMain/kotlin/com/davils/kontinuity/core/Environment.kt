@@ -20,6 +20,8 @@ import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.EventBus
 import com.davils.konfetti.core.bus.Entropy
+import com.davils.kontinuity.core.internal.log.LogWriter
+import com.davils.kontinuity.core.log.ResilienceLogging
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.inRange
@@ -31,11 +33,13 @@ private const val SUBJECT: String = "environment"
 
 /**
  * What the instances of kontinuity take from their surroundings: the time, the randomness, the event bus, the meter
- * registry, the tracer and the scope of background work.
+ * registry, the tracer, the logger and the scope of background work.
  *
- * An environment holds no state of its own, so one environment can serve every instance of an application; a
- * registry hands its environment to every instance it creates. Without an event bus the events of an instance are
- * only a `Flow`; without a meter registry it records no meters.
+ * An environment holds no state of its own but the child loggers of its kinds and the counts of [loggingFailures] and
+ * [loggingSkipped],
+ * so one environment can serve every instance of an application; a registry hands its environment to every instance
+ * it creates. Without an event bus the events of an instance are only a `Flow`; without a meter registry it records
+ * no meters; without a logger it writes no log. An environment is safe to share between threads.
  *
  * @since 1.0.0
  */
@@ -93,6 +97,37 @@ public class Environment internal constructor(builder: EnvironmentBuilder) : Val
      * @since 1.0.0
      */
     public val eventCapacity: Int = builder.eventCapacity
+
+    /**
+     * The logging settings of every instance, from the `logging { }` block of the builder; [ResilienceLogging.None]
+     * by default, which writes nothing. An environment built from a base keeps the settings of its base unless its
+     * block sets its own.
+     *
+     * @since 1.3.0
+     */
+    public val logging: ResilienceLogging = builder.logging
+
+    internal val writer: LogWriter = LogWriter(logging)
+
+    /**
+     * How often the logger of [logging] threw, even a cancellation, while an instance or a registry of this
+     * environment wrote to it or asked it for a child, since the environment was built. Such a failure never changes
+     * a call; it is only counted. Every environment counts on its own, an environment built from a base included.
+     * Reading it changes nothing.
+     *
+     * @since 1.3.0
+     */
+    public val loggingFailures: Long get() = writer.failureCount
+
+    /**
+     * How many records an instance or a registry of this environment skipped since the environment was built,
+     * because the same thread was inside the logger of [logging] already, such as a logger that calls an instance of
+     * this environment while it writes. Skipping them keeps such a logger from recursing; every environment counts
+     * on its own. Reading it changes nothing.
+     *
+     * @since 1.3.0
+     */
+    public val loggingSkipped: Long get() = writer.skipCount
 
     init {
         validateOrThrow(SUBJECT)

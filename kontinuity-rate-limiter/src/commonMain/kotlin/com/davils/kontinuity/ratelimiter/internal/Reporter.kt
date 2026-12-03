@@ -18,16 +18,21 @@
 
 package com.davils.kontinuity.ratelimiter.internal
 
+import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.core.InstanceName
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.ratelimiter.RateLimiterEvent
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
 
+private const val LIMIT_CHANGED: String = "The limits of the rate limiter changed"
+
 internal class Reporter(
     private val name: InstanceName,
     private val sink: EventSink<RateLimiterEvent>,
     private val meters: LimiterMeters?,
+    val log: InstanceLog,
 ) {
     fun acquired(permits: Int, waited: Duration) {
         meters?.call(LimiterMeters.ACQUIRED)
@@ -51,6 +56,11 @@ internal class Reporter(
 
     fun changed(limits: Limits) {
         sink.emit { RateLimiterEvent.LimitChanged(name, limits.limitForPeriod, limits.timeout) }
+        log.write(LogLevel.Info) {
+            field(name = LIMIT_FOR_PERIOD_KEY, value = limits.limitForPeriod)
+            duration(name = TIMEOUT_KEY, value = limits.timeout)
+            LIMIT_CHANGED
+        }
     }
 
     fun levels(availablePermissions: () -> Int, waitingCallers: Int) {

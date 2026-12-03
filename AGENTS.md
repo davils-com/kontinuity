@@ -21,12 +21,12 @@ and correctness first.
 | `kontinuity-cache` | `com.davils:kontinuity-cache` | The bounded in-memory cache with single-flight loading and its registry |
 | `kontinuity-hedge` | `com.davils:kontinuity-hedge` | The hedge and its registry |
 | `kontinuity-policy` | `com.davils:kontinuity-policy` | The `resilience { }` DSL that composes every component in a fixed order |
-| `kontinuity-testing` | `com.davils:kontinuity-testing` | Test support: test environments, fault injection, counting and refusing stages and event logs |
+| `kontinuity-testing` | `com.davils:kontinuity-testing` | Test support: test environments, fault injection, counting and refusing stages, event logs and a recording logger |
 | `kontinuity-bom` | `com.davils:kontinuity-bom` | The bill of materials of every module |
 | `build-logic` | - | One convention plugin per concern, composed by `kontinuity.kotlin-library` for a library module, `kontinuity.bom` for the BOM and `kontinuity.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
-`kontinuity-core` builds on `com.davils:kore-core`, `com.davils:konfetti-core`, `com.davils:kollect-core` and
-`kotlinx-coroutines-core`; every component module builds on `kontinuity-core` alone, and `kontinuity-policy` on every
+`kontinuity-core` builds on `com.davils:kore-core`, `com.davils:konfetti-core`, `com.davils:kollect-core`,
+`com.davils:kheck-api` and `kotlinx-coroutines-core`; every component module builds on `kontinuity-core` alone, and `kontinuity-policy` on every
 component. The code is ported from the resilience library of an internal Davils project and hardened on the way.
 
 The package of a module is `com.davils.kontinuity.<module>` without dashes, such as
@@ -93,8 +93,32 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   API never appears in a public signature.
 - **Nothing global.** No mutable singletons, no static configuration, no global registry, no global caches, no
   generated names from a global counter, no threads or timers of the library's own.
-- **No logging.** kontinuity has no logger and no log types. Telemetry runs only through the events of every instance,
-  the konfetti topics and the meters in kollect; an application maps them to its own logs.
+- **Logging through kheck-api only.** Every instance and registry logs to the kheck `Logger` of the `logging` setting
+  of its environment, a `ResilienceLogging` that defaults to `ResilienceLogging.None`; events and meters stay the
+  telemetry of every call.
+  - kontinuity depends on `kheck-api` alone, never on `kheck-core` or `kheck-testing`: kheck-core builds on
+    kontinuity. Tests use the `RecordingLogger` of `kontinuity-testing`.
+  - `InstanceLog` of `core.log` and the classes of `core.internal.log` are the only callers of the logger. The child
+    logger of a kind is made once per environment, at its first record, never per instance; creating an instance asks
+    the logger nothing.
+  - Every call goes through the inline functions of kheck, so a disabled level never builds a record, and runs inside
+    `isolated` of Kore, which contains and counts the failures of the logger in `Environment.loggingFailures`. A
+    record written while the same thread is inside the logger is skipped and counted in `Environment.loggingSkipped`.
+  - Nothing is logged on a hot path: permits, acquisitions, successful, failed, ignored and refused calls, cache hits
+    and misses only count. Only changes of state or limits, sweeps, failures of loads and detached calls, full
+    structures and contained callbacks are logged.
+  - The logger never runs under a lock. What happens under a lock is noted with `InstanceLog.noted` and written with
+    `flush` once the lock is released, or decided under the lock and logged after it.
+  - A record that a caller or a callback can cause on every call is logged once per instance, such as a failing
+    callback, or through `writeRepeated` only at its occurrences that are a power of two.
+  - Messages are constant sentences and never interpolated. Field keys come from the `LogKeys.kt` of a module and
+    start with `kontinuity.`, except `error.type`; enums are written by name. Text from callers appears only as an
+    instance name, which `InstanceName` bounds; type names are cut to `ResilienceLogging.MAXIMUM_TYPE_LENGTH`.
+  - Cache keys and values, results and the messages of failures are never logged; the failure itself only with
+    `FailureLogging.Full`.
+  - A new record gets a test of its level, logger and fields, and a new hot path a test that it writes nothing.
+  - `LoggingCostTest` keeps the disabled path free of allocations and `PolicyLoggingCostTest` the hot paths free of
+    calls to the logger.
 
 ## Resilience rules
 
@@ -176,7 +200,8 @@ values, the failures and results of the protected calls and the keys of a cache.
   | `kontinuity.bom` | The Java platform of the BOM and its publication |
 
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains, Kore, konfetti and kollect may be
-  added when they are needed; every other dependency needs the approval of a maintainer.
+  added when they are needed, and `kheck-api` is the one logging dependency; every other dependency, `kheck-core` and
+  `kheck-testing` included, needs the approval of a maintainer.
 - Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`.
 - After a dependency changes, refresh the locks and the verification metadata in one run and review what changed:
 
@@ -184,8 +209,8 @@ values, the failures and results of the protected calls and the keys of a cache.
   ./gradlew kreateResolveAndLockAll :build-logic:dependencies --write-locks --write-verification-metadata pgp,sha256 --export-keys --no-configuration-cache
   ```
 
-- kontinuity builds only with released versions of Kreate, Kore, konfetti and kollect, trusted by the Davils release
-  key `36F578E8AD2D4391E0FA6C18154C625FAD370063`; no trust rule for unsigned snapshots is ever added.
+- kontinuity builds only with released versions of Kreate, Kore, konfetti, kollect and kheck, trusted by the Davils
+  release key `36F578E8AD2D4391E0FA6C18154C625FAD370063`; no trust rule for unsigned snapshots is ever added.
 - An `ignore` rule of the assurance gate has a reason, the exact module and an expiry no more than six months ahead.
   CRITICAL and HIGH findings can never be ignored.
 - Every standard kontinuity follows is declared in `build-logic/src/main/kotlin/kontinuity.standards.gradle.kts` and

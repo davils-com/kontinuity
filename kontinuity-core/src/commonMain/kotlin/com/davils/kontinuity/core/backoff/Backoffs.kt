@@ -19,6 +19,7 @@
 package com.davils.kontinuity.core.backoff
 
 import com.davils.konfetti.core.bus.Entropy
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.nextFraction
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.backoff.decorrelatedJitter
@@ -92,32 +93,62 @@ public fun proportional(factor: Double = DEFAULT_FACTOR): Jitter = Jitter.Propor
  * @since 1.0.0
  */
 @DavilsInternal
-public fun Backoff.delayBefore(attempt: Int, previous: Duration, entropy: Entropy): Duration {
-    val delay = rawDelay(attempt = attempt.coerceAtLeast(2), previous = previous, entropy = entropy)
+public fun Backoff.delayBefore(attempt: Int, previous: Duration, entropy: Entropy): Duration =
+    delayOf(attempt = attempt, previous = previous, entropy = entropy, log = null)
+
+/**
+ * Returns the delay before [attempt], as the other `delayBefore` does, and notes the first failure of [entropy] in
+ * [log] without writing it, so that it may be called under a lock; the caller flushes [log] once it holds no lock.
+ *
+ * @receiver the backoff.
+ * @param attempt the attempt that follows the delay, from 2.
+ * @param previous the delay before the previous attempt, or zero before the second attempt.
+ * @param entropy the randomness of the jitter.
+ * @param log the log of the instance that waits.
+ * @return the delay, from zero to the maximum of the backoff.
+ * @since 1.3.0
+ */
+@DavilsInternal
+public fun Backoff.delayBefore(attempt: Int, previous: Duration, entropy: Entropy, log: InstanceLog): Duration =
+    delayOf(attempt = attempt, previous = previous, entropy = entropy, log = log)
+
+private fun Backoff.delayOf(attempt: Int, previous: Duration, entropy: Entropy, log: InstanceLog?): Duration {
+    val delay = rawDelay(attempt = attempt.coerceAtLeast(2), previous = previous, entropy = entropy, log = log)
     return delay.coerceIn(minimumValue = Duration.ZERO, maximumValue = maximum)
 }
 
-private fun Backoff.rawDelay(attempt: Int, previous: Duration, entropy: Entropy): Duration = when (this) {
-    is Backoff.Fixed -> delay
-    is Backoff.Exponential -> exponentialDelay(attempt)
-    is Backoff.Jittered -> jitteredDelay(attempt = attempt, previous = previous, entropy = entropy)
-}
+private fun Backoff.rawDelay(attempt: Int, previous: Duration, entropy: Entropy, log: InstanceLog?): Duration =
+    when (this) {
+        is Backoff.Fixed -> delay
+        is Backoff.Exponential -> exponentialDelay(attempt)
+        is Backoff.Jittered -> jitteredDelay(attempt = attempt, previous = previous, entropy = entropy, log = log)
+    }
 
 private fun Backoff.Exponential.exponentialDelay(attempt: Int): Duration =
     grownDelay(initial = initial, multiplier = multiplier, step = attempt - 2, maximum = maximum)
 
-private fun Backoff.Jittered.jitteredDelay(attempt: Int, previous: Duration, entropy: Entropy): Duration {
-    val delay = base.delayBefore(attempt = attempt, previous = previous, entropy = entropy)
-    val fraction = entropy.nextFraction()
+private fun Backoff.Jittered.jitteredDelay(
+    attempt: Int,
+    previous: Duration,
+    entropy: Entropy,
+    log: InstanceLog?,
+): Duration {
+    val delay = base.delayOf(attempt = attempt, previous = previous, entropy = entropy, log = log)
+    val fraction = log?.let { instanceLog -> entropy.nextFraction(instanceLog) } ?: entropy.nextFraction()
     return when (val spread = jitter) {
         is Jitter.Proportional -> proportionalJitter(delay = delay, factor = spread.factor, fraction = fraction)
         Jitter.Full -> fullJitter(delay = delay, fraction = fraction)
         Jitter.Equal -> equalJitter(delay = delay, fraction = fraction)
-        Jitter.Decorrelated -> decorrelated(previous = previous, fraction = fraction, entropy = entropy)
+        Jitter.Decorrelated -> decorrelated(previous = previous, fraction = fraction, entropy = entropy, log = log)
     }
 }
 
-private fun Backoff.Jittered.decorrelated(previous: Duration, fraction: Double, entropy: Entropy): Duration {
-    val initial = base.delayBefore(attempt = 2, previous = Duration.ZERO, entropy = entropy)
+private fun Backoff.Jittered.decorrelated(
+    previous: Duration,
+    fraction: Double,
+    entropy: Entropy,
+    log: InstanceLog?,
+): Duration {
+    val initial = base.delayOf(attempt = 2, previous = Duration.ZERO, entropy = entropy, log = log)
     return decorrelatedJitter(initial = initial, previous = previous, maximum = base.maximum, fraction = fraction)
 }

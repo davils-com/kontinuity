@@ -33,6 +33,7 @@ an attacker controls:
 - **names** that come from configuration or requests, such as the names of instances and configurations of a registry,
 - the **keys and values** of a cache, when the application caches by request data,
 - the **failures** that predicates, interval functions, fallbacks, loaders, weighers and the entropy throw.
+- the **logger** an application hands to the environment, which may throw, be slow or call back into kontinuity.
 
 The properties that must hold are the availability of the application, the bounds of memory and waiting, the
 correctness of every decision (a breaker that opens when it must, a limiter that never hands out more than its limit,
@@ -43,6 +44,13 @@ kontinuity defends against this attacker with limits that are checked before any
 and queues that are always bounded, names that follow a grammar checked by a `NameRule` of Kore, cause chains walked
 within a bound and safe against cycles, containment of every piece of foreign code, events that show only names, numbers
 and the simple type names of failures, and cache keys that leave the process only when the cache opts in.
+Log records show constant messages, instance names, numbers and the simple type names of failures cut to a limit,
+never a cache key, a value, a result or the message of a failure unless the application asks for the full failure; a
+record that a caller can cause on every call is logged once per instance or only at the occurrences that are a power of
+two, so an attacker cannot flood the log. The logger runs inside `isolated` of Kore and never under a lock of
+kontinuity: a failure or a cancellation it throws is counted and never changes a call, while a `VirtualMachineError`
+or an `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. A record written while
+the same thread is inside the logger already is skipped and counted, so a logger that calls back cannot recurse.
 
 ### What the application is responsible for
 
@@ -65,7 +73,10 @@ and the simple type names of failures, and cache keys that leave the process onl
 - A wait for a permit, a slot or a load always has a timeout, and every queue of waiting callers has a capacity.
 - The cancellation of a caller is passed on at once; its permits and reservations are given back.
 - A failing predicate, interval function, fallback, loader, weigher, listener or entropy never breaks an instance.
-- Every message, event and `toString` shows instance names, numbers and the simple type names of failures only.
+- Every message, event, log record and `toString` shows instance names, numbers and the simple type names of failures
+  only, unless the application asks for the full failure in its logging.
+- A logger never changes the outcome of a call, is never called under a lock of kontinuity and cannot recurse into the
+  instance that writes to it.
 
 ## Scope
 
@@ -76,7 +87,8 @@ The following are **in scope**:
   its limit, a bulkhead that runs more calls at once than allowed, a cache that loads a key twice at once,
 - a call that is counted twice or not at all,
 - a wait or a queue that grows beyond its bound,
-- untrusted text that reaches an event, a meter, a `toString` or an exception message,
+- untrusted text that reaches an event, a meter, a log record, a `toString` or an exception message,
+- a record that a caller can cause on every call and that is logged more often than documented,
 - a structure that grows beyond its limit, or a limit beyond its hard ceiling.
 
 The following are **not** vulnerabilities in kontinuity:

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalAtomicApi::class)
+@file:OptIn(ExperimentalAtomicApi::class, DavilsInternal::class)
 
 package com.davils.kontinuity.circuitbreaker
 
@@ -22,6 +22,8 @@ import com.davils.kontinuity.circuitbreaker.internal.CallOutcome
 import com.davils.kontinuity.circuitbreaker.internal.Settlement
 import com.davils.kontinuity.circuitbreaker.internal.StateMachine
 import com.davils.kontinuity.core.filter.FailureVerdict
+import com.davils.kontinuity.core.log.Callback
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicReference
@@ -96,7 +98,9 @@ public class CircuitBreakerPermit internal constructor(
         val judged = isolated { config.results.isFailure(result) }
         judged.exceptionOrNull()?.let { problem -> onFailure(problem) }
         val isFailure = judged.getOrThrow()
-        val isOpening = isolated { config.openingResults.isFailure(result) }.getOrDefault(false)
+        val opening = isolated { config.openingResults.isFailure(result) }
+        opening.exceptionOrNull()?.let { problem -> machine.log.contained(Callback.OpeningResults, problem) }
+        val isOpening = opening.getOrDefault(false)
         settle(recorded(isFailure = isFailure, isOpening = isOpening, failureType = RESULT))
     }
 
@@ -108,9 +112,9 @@ public class CircuitBreakerPermit internal constructor(
      * @since 1.0.0
      */
     public fun onFailure(failure: Throwable) {
-        val isOpening = config.openingFailures?.verdictOf(failure) == FailureVerdict.Recorded
+        val isOpening = config.openingFailures?.verdictOf(failure, machine.log) == FailureVerdict.Recorded
         val type = failure::class.simpleName ?: UNNAMED
-        val settlement = when (config.failures.verdictOf(failure)) {
+        val settlement = when (config.failures.verdictOf(failure, machine.log)) {
             FailureVerdict.Recorded -> recorded(isFailure = true, isOpening = isOpening, failureType = type)
             FailureVerdict.Passed -> recorded(isFailure = false, isOpening = isOpening, failureType = type)
             FailureVerdict.Ignored -> Settlement.Ignored(elapsed)

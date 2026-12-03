@@ -23,11 +23,16 @@ import com.davils.kontinuity.circuitbreaker.CircuitState
 import com.davils.kontinuity.circuitbreaker.SlidingWindow
 import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.backoff.delayBefore
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 
-internal class PhaseFactory(private val config: CircuitBreakerConfig, private val environment: Environment) {
+internal class PhaseFactory(
+    private val config: CircuitBreakerConfig,
+    private val environment: Environment,
+    private val log: InstanceLog,
+) {
     fun closed(): Phase = Phase.Closed(newWindow())
 
     fun open(openings: Int, previousWait: Duration, window: CallWindow?): Phase.Open {
@@ -35,6 +40,7 @@ internal class PhaseFactory(private val config: CircuitBreakerConfig, private va
             attempt = openings + 1,
             previous = previousWait,
             entropy = environment.entropy,
+            log = log,
         )
         return reopen(openings = openings, wait = wait, window = window)
     }
@@ -75,6 +81,7 @@ internal class PhaseFactory(private val config: CircuitBreakerConfig, private va
         attempt = 2,
         previous = Duration.ZERO,
         entropy = environment.entropy,
+        log = log,
     )
 
     private fun newWindow(): CallWindow = when (val window = config.slidingWindow) {

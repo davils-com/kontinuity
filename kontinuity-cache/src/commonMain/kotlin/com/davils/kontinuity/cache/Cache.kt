@@ -29,6 +29,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.Instance
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.flow.Flow
@@ -69,12 +70,14 @@ public class Cache<K : Any, V : Any> internal constructor(
 ) : Instance {
     private val sink = EventSink(environment, CacheEvent.TOPIC)
     private val store: Store<K, V> = Store(config, environment.timeSource)
-    private val sizer: Sizer<K, V> = Sizer(name, config)
+    private val log: InstanceLog = InstanceLog(environment, ResilienceKind.Cache, name)
+    private val sizer: Sizer<K, V> = Sizer(name = name, config = config, log = log)
     private val reporter: Reporter<K> = Reporter(
         name = name,
         sink = sink,
         meters = environment.meters?.let { registry -> CacheMeters(registry, name) },
         isRecordingKeys = config.isRecordingKeys,
+        log = log,
     )
 
     internal val loads: Loads<K, V> = Loads(
@@ -287,6 +290,7 @@ public class Cache<K : Any, V : Any> internal constructor(
             } finally {
                 store.endSweep(sweep)
             }
+            reporter.swept(removed)
             return removed
         }
     }

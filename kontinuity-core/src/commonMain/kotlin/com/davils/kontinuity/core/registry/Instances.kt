@@ -22,6 +22,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.Instance
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
+import com.davils.kontinuity.core.internal.log.RegistryLog
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.collection.immutableList
 import com.davils.kore.core.concurrency.Guard
@@ -39,8 +40,10 @@ import kotlinx.coroutines.flow.asSharedFlow
  * @param I the type of the instances.
  * @param kind what the registry holds.
  * @param settings the limits and configurations of the registry.
- * @param environment the environment of the registry; its event capacity bounds [events].
- * @param create creates an instance; it runs while the registry is locked and must not call foreign code.
+ * @param environment the environment of the registry; its event capacity bounds [events], and its logger receives
+ *   the additions, removals and replacements at debug level and a refused instance at warning level, always after
+ *   the registry released its lock.
+ * @param create creates an instance; it runs while the registry is locked and must not call foreign code or log.
  * @since 1.0.0
  */
 @DavilsInternal
@@ -52,6 +55,7 @@ public class Instances<C : Any, I : Instance>(
 ) : Registry<C, I> {
     private val guard: Guard = guard()
     private val entries: MutableMap<String, I> = linkedMapOf()
+    private val log: RegistryLog = RegistryLog(environment.writer, kind)
     private val changes = MutableSharedFlow<RegistryEvent<I>>(
         extraBufferCapacity = environment.eventCapacity,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -94,28 +98,31 @@ public class Instances<C : Any, I : Instance>(
         val instanceName = InstanceName.of(name)
         val lookup = guard.locked {
             val existing = entries[name]
-            existing?.let { found -> Lookup(found, isNew = false) } ?: Lookup(added(instanceName, config), isNew = true)
+            existing?.let { found -> Lookup(found, isNew = false) } ?: added(instanceName, config)
         }
-        if (lookup.isNew) changes.tryEmit(RegistryEvent.Added(lookup.instance))
-        return lookup.instance
+        val instance = lookup.instance ?: throw refused()
+        if (lookup.isNew) announceAdded(instance)
+        return instance
     }
 
     override fun remove(name: String): I? {
         val removed = guard.locked { entries.remove(name) } ?: return null
         changes.tryEmit(RegistryEvent.Removed(removed))
+        log.removed(removed.name)
         return removed
     }
 
     override fun replace(instance: I): I? {
         val name = instance.name.value
-        val previous = guard.locked {
+        val lookup = guard.locked {
             val existing = entries[name]
-            if (existing == null) checkRoom()
-            entries[name] = instance
-            existing
-        }
-        val change = previous?.let { replaced -> RegistryEvent.Replaced(replaced, instance) }
-        changes.tryEmit(change ?: RegistryEvent.Added(instance))
+            val isRoomy = existing != null || hasRoom()
+            if (isRoomy) entries[name] = instance
+            Lookup(existing, isNew = existing == null).takeIf { isRoomy }
+        } ?: throw refused()
+        val previous = lookup.instance
+        if (lookup.isNew) announceAdded(instance)
+        previous?.let { replaced -> announceReplaced(replaced, instance) }
         return previous
     }
 
@@ -127,17 +134,30 @@ public class Instances<C : Any, I : Instance>(
      */
     override fun toString(): String = "Registry(${kind.id}, instances=${guard.locked { entries.size }})"
 
-    private fun added(name: InstanceName, config: C): I {
-        checkRoom()
+    private fun added(name: InstanceName, config: C): Lookup<I> {
+        if (!hasRoom()) return Lookup(instance = null, isNew = false)
         val instance = create(name, config)
         entries[name.value] = instance
-        return instance
+        return Lookup(instance, isNew = true)
     }
 
-    private fun checkRoom() {
+    private fun hasRoom(): Boolean = entries.size < settings.limits.maximumInstances
+
+    private fun refused(): InstanceLimitException {
         val maximum = settings.limits.maximumInstances
-        if (entries.size >= maximum) throw InstanceLimitException(kind, maximum)
+        log.limitReached(maximum)
+        return InstanceLimitException(kind, maximum)
     }
 
-    private data class Lookup<I>(val instance: I, val isNew: Boolean)
+    private fun announceAdded(instance: I) {
+        changes.tryEmit(RegistryEvent.Added(instance))
+        log.added(instance.name)
+    }
+
+    private fun announceReplaced(previous: I, instance: I) {
+        changes.tryEmit(RegistryEvent.Replaced(previous, instance))
+        log.replaced(instance.name)
+    }
+
+    private class Lookup<I>(val instance: I?, val isNew: Boolean)
 }

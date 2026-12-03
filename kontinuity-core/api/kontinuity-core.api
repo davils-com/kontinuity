@@ -37,6 +37,9 @@ public final class com/davils/kontinuity/core/Environment : com/davils/kore/core
 	public final fun getEntropy ()Lcom/davils/konfetti/core/bus/Entropy;
 	public final fun getEventCapacity ()I
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getLogging ()Lcom/davils/kontinuity/core/log/ResilienceLogging;
+	public final fun getLoggingFailures ()J
+	public final fun getLoggingSkipped ()J
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getScope ()Lkotlinx/coroutines/CoroutineScope;
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
@@ -56,6 +59,7 @@ public final class com/davils/kontinuity/core/EnvironmentBuilder : com/davils/ko
 	public final fun getEventCapacity ()I
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
+	public final fun logging (Lkotlin/jvm/functions/Function1;)V
 	public final fun meters (Lcom/davils/kollect/core/MeterRegistry;)V
 	public final fun scope (Lkotlinx/coroutines/CoroutineScope;)V
 	public final fun setEntropy (Lcom/davils/konfetti/core/bus/Entropy;)V
@@ -177,6 +181,7 @@ public final class com/davils/kontinuity/core/backoff/Backoff$Jittered : com/dav
 }
 
 public final class com/davils/kontinuity/core/backoff/BackoffsKt {
+	public static final fun delayBefore-1Y68eR8 (Lcom/davils/kontinuity/core/backoff/Backoff;IJLcom/davils/konfetti/core/bus/Entropy;Lcom/davils/kontinuity/core/log/InstanceLog;)J
 	public static final fun delayBefore-exY8QGI (Lcom/davils/kontinuity/core/backoff/Backoff;IJLcom/davils/konfetti/core/bus/Entropy;)J
 	public static final fun exponential-GfyngbY (JDJ)Lcom/davils/kontinuity/core/backoff/Backoff;
 	public static synthetic fun exponential-GfyngbY$default (JDJILjava/lang/Object;)Lcom/davils/kontinuity/core/backoff/Backoff;
@@ -246,6 +251,7 @@ public final class com/davils/kontinuity/core/filter/FailureFilter : com/davils/
 	public fun toString ()Ljava/lang/String;
 	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
 	public final fun verdictOf (Ljava/lang/Throwable;)Lcom/davils/kontinuity/core/filter/FailureVerdict;
+	public final fun verdictOf (Ljava/lang/Throwable;Lcom/davils/kontinuity/core/log/InstanceLog;)Lcom/davils/kontinuity/core/filter/FailureVerdict;
 }
 
 public final class com/davils/kontinuity/core/filter/FailureFilter$Companion {
@@ -293,6 +299,77 @@ public final class com/davils/kontinuity/core/filter/ResultFilterBuilder : com/d
 	public final fun addRule (Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;)V
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun failIfNull ()V
+}
+
+public final class com/davils/kontinuity/core/log/Callback : java/lang/Enum {
+	public static final field DiscardHook Lcom/davils/kontinuity/core/log/Callback;
+	public static final field Entropy Lcom/davils/kontinuity/core/log/Callback;
+	public static final field FailureFilter Lcom/davils/kontinuity/core/log/Callback;
+	public static final field Interval Lcom/davils/kontinuity/core/log/Callback;
+	public static final field Lifetime Lcom/davils/kontinuity/core/log/Callback;
+	public static final field OpeningResults Lcom/davils/kontinuity/core/log/Callback;
+	public static final field Weigher Lcom/davils/kontinuity/core/log/Callback;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kontinuity/core/log/Callback;
+	public static fun values ()[Lcom/davils/kontinuity/core/log/Callback;
+}
+
+public final class com/davils/kontinuity/core/log/FailureLogging : java/lang/Enum {
+	public static final field Full Lcom/davils/kontinuity/core/log/FailureLogging;
+	public static final field Type Lcom/davils/kontinuity/core/log/FailureLogging;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/kontinuity/core/log/FailureLogging;
+	public static fun values ()[Lcom/davils/kontinuity/core/log/FailureLogging;
+}
+
+public final class com/davils/kontinuity/core/log/InstanceLog {
+	public synthetic fun <init> (Lcom/davils/kontinuity/core/Environment;Lcom/davils/kontinuity/core/ResilienceKind;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun activeLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun contained (Lcom/davils/kontinuity/core/log/Callback;Ljava/lang/Throwable;)V
+	public final fun entered ()Z
+	public final fun failed ()V
+	public final fun failure (Lcom/davils/kheck/api/record/LogEventBuilder;Ljava/lang/Throwable;)V
+	public final fun flush ()V
+	public final fun getInstance ()Ljava/lang/String;
+	public final fun isActive ()Z
+	public final fun left ()V
+	public final fun noted (Lcom/davils/kontinuity/core/log/Callback;Ljava/lang/Throwable;)V
+	public final fun write (Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function1;)V
+	public final fun writeRepeated (Lcom/davils/kontinuity/core/log/Repeats;Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class com/davils/kontinuity/core/log/InstanceLogKt {
+	public static final field INSTANCE_KEY Ljava/lang/String;
+	public static final field OCCURRENCES_KEY Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/core/log/Repeats {
+	public fun <init> ()V
+	public final fun next ()Ljava/lang/Long;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/core/log/ResilienceLogging : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kontinuity/core/log/ResilienceLogging$Companion;
+	public static final field MAXIMUM_TYPE_LENGTH I
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFailures ()Lcom/davils/kontinuity/core/log/FailureLogging;
+	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/core/log/ResilienceLogging$Companion {
+	public final fun getNone ()Lcom/davils/kontinuity/core/log/ResilienceLogging;
+}
+
+public final class com/davils/kontinuity/core/log/ResilienceLoggingBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getFailures ()Lcom/davils/kontinuity/core/log/FailureLogging;
+	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun setFailures (Lcom/davils/kontinuity/core/log/FailureLogging;)V
+	public final fun setLogger (Lcom/davils/kheck/api/Logger;)V
 }
 
 public final class com/davils/kontinuity/core/registry/InstanceLimitException : java/lang/IllegalStateException {
@@ -404,6 +481,7 @@ public final class com/davils/kontinuity/core/telemetry/EventSink {
 
 public final class com/davils/kontinuity/core/telemetry/FractionsKt {
 	public static final fun nextFraction (Lcom/davils/konfetti/core/bus/Entropy;)D
+	public static final fun nextFraction (Lcom/davils/konfetti/core/bus/Entropy;Lcom/davils/kontinuity/core/log/InstanceLog;)D
 }
 
 public abstract interface class com/davils/kontinuity/core/telemetry/Guard {

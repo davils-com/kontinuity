@@ -18,16 +18,24 @@
 
 package com.davils.kontinuity.circuitbreaker.internal
 
+import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.circuitbreaker.CircuitBreakerEvent
 import com.davils.kontinuity.circuitbreaker.CircuitState
 import com.davils.kontinuity.core.InstanceName
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
+
+private const val STATE_CHANGED: String = "The circuit breaker changed its state"
+private const val RESET: String = "The circuit breaker was reset"
+private const val FAILURE_RATE_EXCEEDED: String = "The failure rate of the circuit breaker reached its threshold"
+private const val SLOW_CALL_RATE_EXCEEDED: String = "The slow call rate of the circuit breaker reached its threshold"
 
 internal class Reporter(
     private val name: InstanceName,
     private val sink: EventSink<CircuitBreakerEvent>,
     private val meters: BreakerMeters?,
+    val log: InstanceLog,
 ) {
     fun settled(settlement: Settlement) {
         when (settlement) {
@@ -53,17 +61,55 @@ internal class Reporter(
     }
 
     fun changed(changes: Changes) {
-        changes.forEachFailureRate { rate -> sink.emit { CircuitBreakerEvent.FailureRateExceeded(name, rate) } }
-        changes.forEachSlowCallRate { rate -> sink.emit { CircuitBreakerEvent.SlowCallRateExceeded(name, rate) } }
-        changes.forEachTransition { from, to ->
-            meters?.transition(from, to)
-            sink.emit { CircuitBreakerEvent.StateChanged(name, from, to) }
-        }
-        changes.ifReset { sink.emit { CircuitBreakerEvent.Reset(name) } }
+        changes.forEachFailureRate(::failureRateExceeded)
+        changes.forEachSlowCallRate(::slowCallRateExceeded)
+        changes.forEachTransition(::transitioned)
+        changes.ifReset(::reset)
+        log.flush()
     }
 
     fun window(failureRate: Double, slowCallRate: Double, bufferedCalls: Int) {
         meters?.window(failureRate = failureRate, slowCallRate = slowCallRate, bufferedCalls = bufferedCalls)
+    }
+
+    private fun failureRateExceeded(rate: Double) {
+        sink.emit { CircuitBreakerEvent.FailureRateExceeded(name, rate) }
+        log.write(LogLevel.Warn) {
+            field(name = FAILURE_RATE_KEY, value = rate)
+            FAILURE_RATE_EXCEEDED
+        }
+    }
+
+    private fun slowCallRateExceeded(rate: Double) {
+        sink.emit { CircuitBreakerEvent.SlowCallRateExceeded(name, rate) }
+        log.write(LogLevel.Warn) {
+            field(name = SLOW_CALL_RATE_KEY, value = rate)
+            SLOW_CALL_RATE_EXCEEDED
+        }
+    }
+
+    private fun transitioned(transition: Changes.Transition) {
+        val from = transition.from
+        val to = transition.to
+        meters?.transition(from, to)
+        sink.emit { CircuitBreakerEvent.StateChanged(name, from, to) }
+        log.write(levelOf(to)) {
+            field(name = FROM_STATE_KEY, value = from.name)
+            field(name = TO_STATE_KEY, value = to.name)
+            field(name = FAILURE_RATE_KEY, value = transition.failureRate)
+            field(name = SLOW_CALL_RATE_KEY, value = transition.slowCallRate)
+            STATE_CHANGED
+        }
+    }
+
+    private fun reset() {
+        sink.emit { CircuitBreakerEvent.Reset(name) }
+        log.write(LogLevel.Info) { RESET }
+    }
+
+    private fun levelOf(state: CircuitState): LogLevel = when (state) {
+        CircuitState.Open, CircuitState.ForcedOpen -> LogLevel.Warn
+        CircuitState.Closed, CircuitState.HalfOpen, CircuitState.MetricsOnly, CircuitState.Disabled -> LogLevel.Info
     }
 
     private fun recorded(settlement: Settlement.Recorded) {

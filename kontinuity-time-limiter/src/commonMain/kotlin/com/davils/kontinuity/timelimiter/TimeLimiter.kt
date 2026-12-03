@@ -23,6 +23,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.timelimiter.internal.Completion
 import com.davils.kontinuity.timelimiter.internal.Limit
@@ -81,7 +82,12 @@ public class TimeLimiter internal constructor(
 
     init {
         val meters = environment.meters?.let { registry -> LimiterMeters(registry, name) }
-        reporter = Reporter(name, sink, meters)
+        reporter = Reporter(
+            name = name,
+            sink = sink,
+            meters = meters,
+            log = InstanceLog(environment, ResilienceKind.TimeLimiter, name),
+        )
         limit = limitOf(name = name, config = config, environment = environment, reporter = reporter)
         reporter.detached(limit.detachedInFlight)
     }

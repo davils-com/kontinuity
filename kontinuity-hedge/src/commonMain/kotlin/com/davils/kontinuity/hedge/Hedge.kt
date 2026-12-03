@@ -22,6 +22,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.hedge.internal.HedgeMeters
 import com.davils.kontinuity.hedge.internal.Ledger
@@ -79,6 +80,7 @@ public class Hedge internal constructor(
     private val sink = EventSink(environment, HedgeEvent.TOPIC)
     private val timeSource: TimeSource.WithComparableMarks = environment.timeSource
     private val ledger: Ledger = Ledger(config.delay)
+    private val log: InstanceLog = InstanceLog(environment, ResilienceKind.Hedge, name)
     private val reporter: Reporter = Reporter(
         name = name,
         ledger = ledger,
@@ -132,6 +134,7 @@ public class Hedge internal constructor(
             pause = ledger.delay,
             onHedge = { attempt -> hedged(attempt, start) },
             block = block,
+            log = log,
         )
         val result = raced(race, start)
         return settle(result, start.elapsedNow())

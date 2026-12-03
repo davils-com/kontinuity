@@ -22,6 +22,8 @@ import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.core.EventBus
 import com.davils.konfetti.core.bus.Entropy
+import com.davils.kontinuity.core.log.ResilienceLogging
+import com.davils.kontinuity.core.log.ResilienceLoggingBuilder
 import com.davils.kontinuity.core.telemetry.SecureEntropy
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.annotation.DavilsInternal
@@ -91,6 +93,9 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
     internal var scope: CoroutineScope? = null
         private set
 
+    internal var logging: ResilienceLogging = ResilienceLogging.None
+        private set
+
     /**
      * Publishes the events of every instance on the topics of [bus], too; see [Environment.events].
      *
@@ -129,6 +134,21 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
         this.scope = scope
     }
 
+    /**
+     * Logs what happens to every instance and registry to the logger [configure] sets; see [Environment.logging].
+     *
+     * The block may appear once; a second block is reported as a duplicate when the environment is built. Without the
+     * block the environment keeps the logging of its base.
+     *
+     * @param configure sets the logger and how much of failures the log shows.
+     * @throws IllegalStateException if this builder was evaluated already.
+     * @since 1.3.0
+     */
+    public fun logging(configure: ResilienceLoggingBuilder.() -> Unit) {
+        val built = nested(ResilienceLoggingBuilder(), Environment::logging, configure) ?: return
+        logging = built
+    }
+
     internal fun from(base: Environment) {
         timeSource = base.timeSource
         entropy = base.entropy
@@ -137,6 +157,7 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
         events = base.events
         meters = base.meters
         scope = base.scope
+        logging = base.logging
     }
 
     override fun assemble(): Environment = Environment(this)

@@ -49,6 +49,39 @@ public final class com/davils/kontinuity/testing/InjectedFailure : java/lang/Run
 	public final fun getNumber ()I
 }
 
+public final class com/davils/kontinuity/testing/LoggedRecord {
+	public fun <init> (Lcom/davils/kheck/api/LogLevel;Ljava/lang/String;Lcom/davils/kheck/api/record/LogEvent;)V
+	public final fun decimal (Ljava/lang/String;)Ljava/lang/Double;
+	public final fun duration-LV8wdWc (Ljava/lang/String;)Lkotlin/time/Duration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/Throwable;
+	public final fun getEvent ()Lcom/davils/kheck/api/record/LogEvent;
+	public final fun getFields ()Ljava/util/Map;
+	public final fun getLevel ()Lcom/davils/kheck/api/LogLevel;
+	public final fun getLogger ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun number (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun text (Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/testing/RecordingLogger : com/davils/kheck/api/Logger {
+	public fun <init> (Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun child (Ljava/lang/String;)Lcom/davils/kheck/api/Logger;
+	public fun emit (Lcom/davils/kheck/api/LogLevel;Lcom/davils/kheck/api/record/LogEvent;)V
+	public final fun getChecks ()J
+	public final fun getChildren ()J
+	public final fun getMessages ()Ljava/util/List;
+	public fun getName-1ZE8LlY ()Ljava/lang/String;
+	public final fun getRecords ()Ljava/util/List;
+	public fun isEnabled (Lcom/davils/kheck/api/LogLevel;)Z
+	public final fun of (Ljava/lang/String;)Ljava/util/List;
+	public final fun single (Ljava/lang/String;)Lcom/davils/kontinuity/testing/LoggedRecord;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/kontinuity/testing/RefusingStage : com/davils/kontinuity/core/Stage {
 	public fun <init> ()V
 	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

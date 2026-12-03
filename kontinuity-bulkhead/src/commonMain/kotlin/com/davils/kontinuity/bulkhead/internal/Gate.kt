@@ -26,6 +26,7 @@ import com.davils.kontinuity.bulkhead.BulkheadSnapshot
 import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
+import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 import kotlinx.coroutines.CancellableContinuation
@@ -46,6 +47,7 @@ internal class Gate(val name: InstanceName, config: BulkheadConfig, environment:
         sink = sink,
         meters = environment.meters?.let { registry -> PoolMeters(registry, name, MeterScheme.Bulkhead) },
         source = seats,
+        log = InstanceLog(environment, ResilienceKind.Bulkhead, name),
     )
 
     init {
@@ -117,6 +119,7 @@ internal class Gate(val name: InstanceName, config: BulkheadConfig, environment:
     fun resize(config: BulkheadConfig) {
         wake(seats.resize(config))
         reporter.changed()
+        reporter.resized(config)
     }
 
     private suspend fun awaitTurn(waiter: Waiter, timeout: Duration): Boolean {

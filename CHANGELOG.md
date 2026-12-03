@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 1.3.0 - 2026-12-03
 
+### Added
+
+- **Structured logging to a kheck logger.** `environment { logging { logger = engine.logger("resilience") } }` makes
+  every instance and registry of the environment write records through `kheck-api` to a child logger per kind, such as
+  `resilience.circuit_breaker`: transitions and resets of a circuit breaker and its rates over their thresholds,
+  changed limits of a rate limiter and a bulkhead, a full keyed rate limiter, refused and failed detached calls of a
+  time limiter, cleared, swept and failed loads of a cache and stale values it served, additions, removals,
+  replacements and a full limit of a registry, and every contained failure of a callback. Logging is off by default
+  (`Logger.None`), calls that succeed, fail or are refused write nothing, and no record is written under a lock.
+  `FailureLogging.Type` (the default) shows a failure by its simple type name only, `FailureLogging.Full` adds the
+  failure as the cause. Records that can repeat on every call are bounded: once per instance, or only at the
+  occurrences that are a power of two. `Environment.logging`, `Environment.loggingFailures` and
+  `Environment.loggingSkipped` show the settings, the failures of the logger and the records skipped because a logger
+  called back into kontinuity. An environment built from a base keeps the logging of its base.
+- **`RecordingLogger` in `kontinuity-testing`**, a kheck logger that keeps every record as a `LoggedRecord`, can fail
+  on purpose and can call back on every record, to test what an application logs through kontinuity.
+
 ### Changed
 
 - **kontinuity builds on Kore 3.0.0, Konfetti 1.2.0 and Kollect 1.2.0.** Kore 3.0.0 removed `contained`; foreign code
