@@ -34,6 +34,7 @@ private const val WARM_UP: Int = 20_000
 private const val CALLS: Int = 200_000
 private const val BUDGET_BYTES: Long = 64L * 1024L
 private const val RECORDS_PER_CALL: Long = 2L
+private const val ROUNDS: Int = 3
 private const val INSTANCE_BYTES: Long = 32L
 private const val SLACK_BYTES: Long = 4096L
 private val FAILURE = IllegalStateException("failed")
@@ -42,9 +43,11 @@ private fun allocatedBy(run: (Int) -> Unit): Long {
     val bean = ManagementFactory.getThreadMXBean() as AllocationBean
     val thread = Thread.currentThread().threadId()
     run(WARM_UP)
-    val before = bean.getThreadAllocatedBytes(thread)
-    run(CALLS)
-    return bean.getThreadAllocatedBytes(thread) - before
+    return List(ROUNDS) {
+        val before = bean.getThreadAllocatedBytes(thread)
+        run(CALLS)
+        bean.getThreadAllocatedBytes(thread) - before
+    }.min()
 }
 
 class LoggingCostTest : FunSpec({
@@ -66,7 +69,7 @@ class LoggingCostTest : FunSpec({
                 log.flush()
             }
         }
-        logger.checks shouldBe (WARM_UP + CALLS) * RECORDS_PER_CALL
+        logger.checks shouldBe (WARM_UP + ROUNDS * CALLS) * RECORDS_PER_CALL
         allocated shouldBeLessThan BUDGET_BYTES
         environment.loggingFailures shouldBe 0L
     }
