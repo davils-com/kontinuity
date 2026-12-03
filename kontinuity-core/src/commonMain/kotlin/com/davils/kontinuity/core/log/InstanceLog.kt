@@ -171,7 +171,8 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
      * @since 1.3.0
      */
     public fun flush() {
-        notes?.drain(::warnOnce)
+        val pending = notes ?: return
+        if (pending.isPending) pending.drain(::warnOnce)
     }
 
     @PublishedApi

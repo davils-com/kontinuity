@@ -28,13 +28,15 @@ internal class Notes {
     private val causes: AtomicArray<Throwable?> = AtomicArray(Callback.entries.size) { null }
     private val pending: AtomicBoolean = AtomicBoolean(false)
 
+    val isPending: Boolean get() = pending.load()
+
     fun note(callback: Callback, cause: Throwable) {
         val isNew = causes.compareAndSetAt(index = callback.ordinal, expectedValue = null, newValue = cause)
         if (isNew) pending.store(true)
     }
 
     fun drain(action: (Callback, Throwable) -> Unit) {
-        if (!pending.load() || !pending.exchange(false)) return
+        if (!pending.exchange(false)) return
         Callback.entries.forEach { callback ->
             causes.exchangeAt(index = callback.ordinal, newValue = null)?.let { cause -> action(callback, cause) }
         }
