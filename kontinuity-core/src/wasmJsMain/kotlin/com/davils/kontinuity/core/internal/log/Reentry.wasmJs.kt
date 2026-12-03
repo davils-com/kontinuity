@@ -13,18 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.davils.kontinuity.core.internal.log
 
-internal actual fun threadReentry(): Reentry = object : Reentry {
-    private var isInside: Boolean = false
+private var isInside: Boolean = false
 
-    override fun enter(): Boolean {
-        val isFree = !isInside
-        isInside = true
-        return isFree
-    }
+internal actual fun enterLogging(): Boolean {
+    val isFree = !isInside
+    isInside = true
+    return isFree
+}
 
-    override fun leave() {
-        isInside = false
-    }
+internal actual fun leaveLogging() {
+    isInside = false
 }

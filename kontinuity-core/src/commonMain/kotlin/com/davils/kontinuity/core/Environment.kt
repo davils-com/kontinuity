@@ -121,9 +121,10 @@ public class Environment internal constructor(builder: EnvironmentBuilder) : Val
 
     /**
      * How many records an instance or a registry of this environment skipped since the environment was built,
-     * because the same thread was inside the logger of [logging] already, such as a logger that calls an instance of
-     * this environment while it writes. Skipping them keeps such a logger from recursing; every environment counts
-     * on its own. Reading it changes nothing.
+     * because the same thread was inside a logger of kontinuity already, of this or any other environment, such as a
+     * logger that calls an instance while it writes. Skipping them keeps such a logger from recursing; the guard is
+     * one per thread, so a logger that calls back on another thread, such as an asynchronous one, is outside it.
+     * Every environment counts on its own. Reading it changes nothing.
      *
      * @since 1.3.0
      */

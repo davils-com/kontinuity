@@ -257,4 +257,19 @@ class InstanceLogTest : FunSpec({
         repeat(REPEATED_CALLS) { log.writeRepeated(quiet, LogLevel.Warn) { error(BROKEN) } }
         quiet.toString() shouldBe "Repeats(0)"
     }
+
+    test("a logger that calls an instance of another environment from inside a record is skipped, too") {
+        val holder = ArrayDeque<InstanceLog>()
+        val logger = RecordingLogger(onRecord = { _ -> holder.first().write(LogLevel.Warn) { NESTED } })
+        val base = environmentOf(logger)
+        val derived = environment(base) { eventCapacity = 1 }
+        holder.addLast(logOf(derived, ResilienceKind.Cache))
+        logOf(base).write(LogLevel.Info) { MESSAGE }
+        logger.messages shouldContainExactly listOf(MESSAGE)
+        derived.loggingSkipped shouldBe 1L
+        base.loggingSkipped shouldBe 0L
+        holder.first().write(LogLevel.Info) { MESSAGE }
+        logger.messages shouldContainExactly listOf(MESSAGE, MESSAGE)
+        derived.loggingSkipped shouldBe 2L
+    }
 })

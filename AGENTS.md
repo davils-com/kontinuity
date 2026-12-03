@@ -92,7 +92,9 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   Atomics come from `kotlin.concurrent.atomics` through a local `@OptIn(ExperimentalAtomicApi::class)`; experimental
   API never appears in a public signature.
 - **Nothing global.** No mutable singletons, no static configuration, no global registry, no global caches, no
-  generated names from a global counter, no threads or timers of the library's own.
+  generated names from a global counter, no threads or timers of the library's own. The one process-wide state is
+  the flag per thread in `core.internal.log` that tells whether the thread is inside a logger of kontinuity, because
+  a logger that calls back can do so through any environment.
 - **Logging through kheck-api only.** Every instance and registry logs to the kheck `Logger` of the `logging` setting
   of its environment, a `ResilienceLogging` that defaults to `ResilienceLogging.None`; events and meters stay the
   telemetry of every call.
@@ -103,7 +105,8 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
     the logger nothing.
   - Every call goes through the inline functions of kheck, so a disabled level never builds a record, and runs inside
     `isolated` of Kore, which contains and counts the failures of the logger in `Environment.loggingFailures`. A
-    record written while the same thread is inside the logger is skipped and counted in `Environment.loggingSkipped`.
+    record written while the same thread is inside any logger of kontinuity is skipped and counted in
+    `Environment.loggingSkipped`.
   - Nothing is logged on a hot path: permits, acquisitions, successful, failed, ignored and refused calls, cache hits
     and misses only count. Only changes of state or limits, sweeps, failures of loads and detached calls, full
     structures and contained callbacks are logged.

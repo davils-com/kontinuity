@@ -31,7 +31,6 @@ private const val UNDERSCORE: Char = '_'
 internal class LogWriter(val settings: ResilienceLogging) {
     private val failures: Striped = stripedCounter()
     private val skips: Striped = stripedCounter()
-    private val reentry: Reentry = threadReentry()
     private val names: List<String> = ResilienceKind.entries.map { kind ->
         kind.id.replace(oldChar = DASH, newChar = UNDERSCORE)
     } +
@@ -52,13 +51,13 @@ internal class LogWriter(val settings: ResilienceLogging) {
 
     fun enter(): Boolean {
         if (!isActive) return false
-        val isEntered = reentry.enter()
+        val isEntered = enterLogging()
         if (!isEntered) skips.add(1L)
         return isEntered
     }
 
     fun leave() {
-        reentry.leave()
+        leaveLogging()
     }
 
     fun loggerOf(kind: ResilienceKind): Logger = children[kind.ordinal].value

@@ -131,8 +131,10 @@ and only `FailureLogging.Full` hands the failure to the logger, which bounds it 
 kontinuity never logs under a lock of its own. A logger that throws, even a cancellation, never changes a call and is
 counted in `Environment.loggingFailures`; only a `VirtualMachineError` or an `InterruptedException` of the logger
 passes to the caller, as everywhere kontinuity contains foreign code, and the permit or trial the call held is given
-back first; a record written while the same thread is inside the logger already, such as
-by a logger that calls an instance of the environment, is skipped and counted in `Environment.loggingSkipped`. An
+back first; a record written while the same thread is inside a logger of kontinuity already, of
+any environment, such as by a logger that calls an instance, is skipped and counted in `Environment.loggingSkipped`.
+The guard is one per thread: a logger that hands its records to another thread, which then calls an instance, is
+outside it and must not call back into kontinuity synchronously from there. An
 environment built from a base keeps the logging of its base unless its own block sets one. kheck itself uses
 kontinuity for the resilience of its sinks and keeps the logging of those internal instances off, so that a sink
 never logs about itself.

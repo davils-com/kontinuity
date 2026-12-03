@@ -13,12 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.davils.kontinuity.core.internal.log
 
-internal interface Reentry {
-    fun enter(): Boolean
+internal expect fun enterLogging(): Boolean
 
-    fun leave()
-}
-
-internal expect fun threadReentry(): Reentry
+internal expect fun leaveLogging()

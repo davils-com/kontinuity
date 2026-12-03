@@ -41,8 +41,9 @@ public class ResilienceLoggingBuilder internal constructor() : ValidatingBuilder
      * lock of its own. A logger that throws, even a cancellation, is contained, never changes the outcome of a call
      * and is counted in [com.davils.kontinuity.core.Environment.loggingFailures]; a `VirtualMachineError` or an
      * `InterruptedException` of the logger is not contained, as everywhere kontinuity contains foreign code. A record
-     * written while the same thread is inside the logger already is skipped and counted in
-     * [com.davils.kontinuity.core.Environment.loggingSkipped], so a logger that calls an instance cannot recurse.
+     * written while the same thread is inside a logger of kontinuity already, of any environment, is skipped and
+     * counted in [com.davils.kontinuity.core.Environment.loggingSkipped], so a logger that calls an instance cannot
+     * recurse; a logger that calls back on another thread, such as an asynchronous one, is outside that guard.
      *
      * @throws IllegalStateException if this builder was evaluated already.
      * @since 1.3.0

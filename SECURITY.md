@@ -52,7 +52,8 @@ kontinuity: a failure or a cancellation it throws is counted and never changes a
 or an `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. Such a throwable passes
 to the caller, but whatever kontinuity took for the call before it logged, such as a permit or a half-open trial, is
 given back before it leaves, so no state of an instance depends on the logger. A record written while
-the same thread is inside the logger already is skipped and counted, so a logger that calls back cannot recurse.
+the same thread is inside a logger of kontinuity already, of any environment, is skipped and counted, so a logger that
+calls back cannot recurse; an asynchronous logger that calls back from another thread is outside that guard.
 
 ### What the application is responsible for
 

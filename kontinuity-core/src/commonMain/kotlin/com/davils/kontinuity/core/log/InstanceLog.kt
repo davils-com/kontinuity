@@ -56,8 +56,9 @@ private const val LIFETIME_FAILED: String = "A lifetime function failed and the 
  * of that kind. Every write runs inside `isolated` of Kore, so a logger that throws, even a cancellation, never
  * changes a call; its failure is counted in [Environment.loggingFailures]. A `VirtualMachineError` or an
  * `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. A record written while
- * the same thread is already inside the logger of the environment, such as by a logger that calls an instance of its
- * own environment, is skipped and counted in [Environment.loggingSkipped]. A disabled level costs one check of the
+ * the same thread is already inside a logger of kontinuity, of any environment, such as by a logger that calls an
+ * instance, is skipped and counted in [Environment.loggingSkipped]. A logger that hands records to another thread is
+ * outside this guard. A disabled level costs one check of the
  * level and allocates nothing. A log is safe to use from any thread; it never writes under a lock of its own.
  *
  * @param environment the environment whose logger and failure count the log uses.
