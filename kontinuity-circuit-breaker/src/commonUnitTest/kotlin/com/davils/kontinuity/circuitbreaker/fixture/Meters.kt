@@ -20,6 +20,7 @@ import com.davils.kollect.core.MeterRegistry
 import com.davils.kollect.core.name.MetricName
 import com.davils.kollect.core.snapshot.GaugePoint
 import com.davils.kollect.core.snapshot.Point
+import com.davils.kollect.core.snapshot.StateSetPoint
 import com.davils.kollect.core.snapshot.SumPoint
 
 internal fun MeterRegistry.sum(name: String, vararg labels: String): Double {
@@ -30,6 +31,11 @@ internal fun MeterRegistry.sum(name: String, vararg labels: String): Double {
 internal fun MeterRegistry.gauge(name: String, vararg labels: String): Double? {
     val point = pointOf(name, labels.toList()) as? GaugePoint
     return point?.value
+}
+
+internal fun MeterRegistry.activeState(name: String, vararg labels: String): Int? {
+    val point = pointOf(name, labels.toList()) as? StateSetPoint
+    return point?.active
 }
 
 private fun MeterRegistry.pointOf(name: String, labels: List<String>): Point? {

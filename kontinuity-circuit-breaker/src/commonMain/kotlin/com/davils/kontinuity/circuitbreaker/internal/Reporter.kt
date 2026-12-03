@@ -93,11 +93,12 @@ internal class Reporter(
     private fun transitioned(transition: Changes.Transition) {
         val from = transition.from
         val to = transition.to
-        meters?.transition(from, to)
+        meters?.transition(from = from, to = to, generation = transition.generation)
         sink.emit { CircuitBreakerEvent.StateChanged(name, from, to) }
         log.write(levelOf(to)) {
             field(name = FROM_STATE_KEY, value = from.name)
             field(name = TO_STATE_KEY, value = to.name)
+            field(name = GENERATION_KEY, value = transition.generation)
             field(name = FAILURE_RATE_KEY, value = transition.failureRate)
             field(name = SLOW_CALL_RATE_KEY, value = transition.slowCallRate)
             STATE_CHANGED

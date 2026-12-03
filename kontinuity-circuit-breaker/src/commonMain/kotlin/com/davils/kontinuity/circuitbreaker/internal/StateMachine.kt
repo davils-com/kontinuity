@@ -208,14 +208,16 @@ internal class StateMachine(
         val from = phase.state
         val totals = phase.window?.totals() ?: WindowTotals.EMPTY
         val minimum = minimumCalls()
-        changes.transition(
+        generation += 1L
+        val transition = Changes.Transition(
             from = from,
             to = next.state,
+            generation = generation,
             failureRate = totals.failureRate(minimum),
             slowCallRate = totals.slowCallRate(minimum),
         )
+        changes.transition(transition)
         phase = next
-        generation += 1L
         isRateExceeded = false
         timer.reschedule(next, generation, ::wake)
     }

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kontinuity.circuitbreaker.internal
 
 import com.davils.kollect.core.Family
@@ -25,6 +27,9 @@ import com.davils.kollect.core.meter.StateSet
 import com.davils.kollect.core.meter.Timer
 import com.davils.kontinuity.circuitbreaker.CircuitState
 import com.davils.kontinuity.core.InstanceName
+import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.concurrency.Guard
+import com.davils.kore.core.concurrency.guard
 import kotlin.time.Duration
 
 private const val NAME: String = "name"
@@ -49,6 +54,8 @@ internal class BreakerMeters(registry: MeterRegistry, name: InstanceName) {
         text = SLOW_CALL_RATE_TEXT,
     ).with(label)
     private val bufferedCalls: Gauge = bufferedOf(registry).with(label)
+    private val guard: Guard = guard()
+    private var shownGeneration: Long = 0L
 
     fun call(kind: String, duration: Duration?) {
         val counter = calls.with(label, kind)
@@ -58,10 +65,15 @@ internal class BreakerMeters(registry: MeterRegistry, name: InstanceName) {
         timer.record(duration)
     }
 
-    fun transition(from: CircuitState, to: CircuitState) {
+    fun transition(from: CircuitState, to: CircuitState, generation: Long) {
         val counter = transitions.with(label, from.name, to.name)
         counter.increment()
-        state.set(to)
+        guard.locked {
+            if (generation > shownGeneration) {
+                shownGeneration = generation
+                state.set(to)
+            }
+        }
     }
 
     fun window(failureRate: Double, slowCallRate: Double, bufferedCalls: Int) {

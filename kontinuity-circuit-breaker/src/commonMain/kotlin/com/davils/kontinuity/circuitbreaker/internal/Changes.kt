@@ -24,10 +24,8 @@ internal class Changes {
     private val slowCallRates: MutableList<Double> = mutableListOf()
     private var isReset: Boolean = false
 
-    fun transition(from: CircuitState, to: CircuitState, failureRate: Double, slowCallRate: Double) {
-        if (from != to) {
-            transitions += Transition(from = from, to = to, failureRate = failureRate, slowCallRate = slowCallRate)
-        }
+    fun transition(transition: Transition) {
+        if (transition.from != transition.to) transitions += transition
     }
 
     fun failureRateExceeded(rate: Double) {
@@ -58,5 +56,11 @@ internal class Changes {
         if (isReset) action()
     }
 
-    class Transition(val from: CircuitState, val to: CircuitState, val failureRate: Double, val slowCallRate: Double)
+    class Transition(
+        val from: CircuitState,
+        val to: CircuitState,
+        val generation: Long,
+        val failureRate: Double,
+        val slowCallRate: Double,
+    )
 }

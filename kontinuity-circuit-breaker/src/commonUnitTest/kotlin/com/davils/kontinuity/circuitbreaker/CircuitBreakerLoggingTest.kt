@@ -61,6 +61,8 @@ private const val CROSSINGS: Int = 9
 private const val DOUBLINGS: Int = 4
 private const val BROKEN: String = "broken"
 private const val CALLBACK: String = "kontinuity.callback"
+private const val GENERATION: String = "kontinuity.generation"
+private val GENERATIONS: List<Long> = listOf(1L, 2L, 3L, 5L)
 
 private fun TestScope.loggedEnvironment(logger: RecordingLogger, entropy: Entropy? = null): Environment =
     testEnvironment(testCoroutineScheduler.timeSource) {
@@ -121,6 +123,8 @@ class CircuitBreakerLoggingTest : FunSpec({
         closed.text(TO) shouldBe CLOSED
         closed.decimal(RATE_KEY) shouldBe NONE
         records.last().text(TO) shouldBe "ForcedOpen"
+        val generations = logger.of(STATE_CHANGED).map { record -> record.number(GENERATION) }
+        generations shouldContainExactly GENERATIONS
     }
 
     test("a slow call rate over its threshold is logged as a warning") {

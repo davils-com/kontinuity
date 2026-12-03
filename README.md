@@ -130,9 +130,11 @@ records per name; it tracks at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES
 one count per kind and record. With logging off, an instance allocates nothing for logging but its log itself.
 
 Every record has a constant sentence as its message and the name of its instance in `kontinuity.instance`; other keys
-start with `kontinuity.` too, such as `kontinuity.circuit_breaker.from`, except `error.type`. A record never shows a
-cache key or value, a result, or the message of a failure; `error.type` is cut to `MAXIMUM_TYPE_LENGTH` characters,
-and only `FailureLogging.Full` hands the failure to the logger, which bounds it as it bounds every cause.
+start with `kontinuity.` too, such as `kontinuity.circuit_breaker.from`, except `error.type`. A transition of a
+circuit breaker carries its `kontinuity.generation`, which grows with every transition of the breaker, so records that
+two threads wrote out of order can be put back in order. A record never shows a cache key or value, a result, or the
+message of a failure; `error.type` is cut to `MAXIMUM_TYPE_LENGTH` characters, and only `FailureLogging.Full` hands
+the failure to the logger, which bounds it as it bounds every cause.
 
 kontinuity never logs under a lock of its own. A logger that throws, even a cancellation, never changes a call and is
 counted in `Environment.loggingFailures`; only a `VirtualMachineError` or an `InterruptedException` of the logger
