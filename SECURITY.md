@@ -46,8 +46,10 @@ within a bound and safe against cycles, containment of every piece of foreign co
 and the simple type names of failures, and cache keys that leave the process only when the cache opts in.
 Log records show constant messages, instance names, numbers and the simple type names of failures cut to a limit,
 never a cache key, a value, a result or the message of a failure unless the application asks for the full failure; a
-record that a caller can cause on every call is logged once per instance or only at the occurrences that are a power of
-two, so an attacker cannot flood the log. The logger runs inside `isolated` of Kore and never under a lock of
+record that a caller can cause on every call is logged once per kind and instance name or only at the occurrences that
+are a power of two, counted by the environment in at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names plus one
+shared count per kind and record, so an attacker can neither flood the log nor grow the tracking without bound, even
+with instances made per call or with new names. The logger runs inside `isolated` of Kore and never under a lock of
 kontinuity: a failure or a cancellation it throws is counted and never changes a call, while a `VirtualMachineError`
 or an `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. Such a throwable passes
 to the caller, but whatever kontinuity took for the call before it logged, such as a permit or a half-open trial, is

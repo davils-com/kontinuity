@@ -23,13 +23,14 @@ import com.davils.kontinuity.cache.CacheEvent
 import com.davils.kontinuity.cache.EvictionReason
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.log.InstanceLog
-import com.davils.kontinuity.core.log.Repeats
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.text.SafeText
 import kotlin.time.Duration
 
+private const val LOAD_FAILED_RECORD: String = "load_failed"
+private const val STALE_SERVED_RECORD: String = "stale_served"
 private const val LOAD_FAILED: String = "A load of the cache failed"
 private const val STALE_SERVED: String = "The cache served a stale value after a failed load"
 private const val CLEARED: String = "The cache was cleared"
@@ -42,9 +43,6 @@ internal class Reporter<K : Any>(
     private val isRecordingKeys: Boolean,
     private val log: InstanceLog,
 ) {
-    private val loadFailures = Repeats()
-    private val staleServings = Repeats()
-
     fun lookedUp(key: K, isHit: Boolean) {
         meters?.lookedUp(isHit)
         sink.emit { lookupOf(key, isHit) }
@@ -59,7 +57,7 @@ internal class Reporter<K : Any>(
         meters?.loaded(isSuccess = false, elapsed = elapsed)
         val type = failure::class.simpleName ?: UNNAMED
         sink.emit { CacheEvent.LoadFailed(instance = name, key = shown(key), failureType = type) }
-        log.writeRepeated(loadFailures, LogLevel.Warn) {
+        log.writeRepeated(LOAD_FAILED_RECORD, LogLevel.Warn) {
             log.failure(this, failure)
             LOAD_FAILED
         }
@@ -67,7 +65,7 @@ internal class Reporter<K : Any>(
 
     fun staleServed(key: K) {
         sink.emit { CacheEvent.StaleServed(name, shown(key)) }
-        log.writeRepeated(staleServings, LogLevel.Debug) { STALE_SERVED }
+        log.writeRepeated(STALE_SERVED_RECORD, LogLevel.Debug) { STALE_SERVED }
     }
 
     fun changed(changes: Changes<K>) {

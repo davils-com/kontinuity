@@ -58,8 +58,16 @@ private const val MANY: Int = 1_000
 private const val OCCURRENCES: String = "kontinuity.occurrences"
 private const val REPEATED_CALLS: Int = 1_000
 private const val NESTED: String = "A record written from inside the logger"
+private const val OTHER_NAME: String = "orders"
+private const val OTHER_MESSAGE: String = "Something else happened"
+private const val RECORD: String = "something"
+private const val OTHER_RECORD: String = "something_else"
+private const val FILTER_RECORDS: Int = 3
+private const val TRACKED_RECORDS: Int = 3
+private const val BEYOND_LIMIT: Int = 4
+private const val SHARED_RECORDS: Int = 3
 private const val DOUBLINGS: Int = 10
-private const val FILTER_AND_INTERVAL: Int = 3
+private const val FILTER_AND_INTERVAL: Int = 4
 private const val NESTED_SKIPS: Long = 3L
 
 private fun environmentOf(logger: Logger, failures: FailureLogging = FailureLogging.Type): Environment = environment {
@@ -151,15 +159,18 @@ class InstanceLogTest : FunSpec({
         environment.loggingFailures shouldBe 1L
     }
 
-    test("a contained callback is logged once per instance and callback with the type of its failure") {
+    test("a contained callback is logged once per name, kind and callback with the type of its failure") {
         val logger = RecordingLogger()
         val environment = environmentOf(logger)
         val log = logOf(environment)
         repeat(2) { log.contained(Callback.FailureFilter, IllegalArgumentException(BROKEN)) }
         logOf(environment).contained(Callback.FailureFilter, IllegalArgumentException(BROKEN))
+        logOf(environment, ResilienceKind.Retry).contained(Callback.FailureFilter, IllegalArgumentException(BROKEN))
+        InstanceLog(environment, ResilienceKind.CircuitBreaker, InstanceName.of(OTHER_NAME))
+            .contained(Callback.FailureFilter, IllegalArgumentException(BROKEN))
         log.contained(Callback.Interval, IllegalArgumentException(BROKEN))
         val filtered = logger.of(FILTER_FAILED)
-        filtered.size shouldBe 2
+        filtered.size shouldBe FILTER_RECORDS
         val record = filtered.first()
         record.level shouldBe LogLevel.Warn
         record.text(CALLBACK) shouldBe "FailureFilter"
@@ -252,22 +263,40 @@ class InstanceLogTest : FunSpec({
         environment.loggingSkipped shouldBe 0L
     }
 
-    test("a repeated record is written at its occurrences that are a power of two") {
+    test("a repeated record is written at its occurrences that are a power of two, across instances of a name") {
         val logger = RecordingLogger()
-        val log = logOf(environmentOf(logger))
-        val repeats = Repeats()
-        repeat(REPEATED_CALLS) { log.writeRepeated(repeats, LogLevel.Warn) { MESSAGE } }
+        val environment = environmentOf(logger)
+        repeat(REPEATED_CALLS) { logOf(environment).writeRepeated(RECORD, LogLevel.Warn) { MESSAGE } }
         logger.of(MESSAGE).map { record -> record.number(OCCURRENCES) } shouldContainExactly
             List(DOUBLINGS) { exponent -> 1L shl exponent }
         logger.records.first().text(INSTANCE) shouldBe NAME
-        repeats.toString() shouldBe "Repeats(1000)"
+        logOf(environment).writeRepeated(OTHER_RECORD, LogLevel.Warn) { OTHER_MESSAGE }
+        logOf(environment, ResilienceKind.Cache).writeRepeated(RECORD, LogLevel.Warn) { OTHER_MESSAGE }
+        logger.of(OTHER_MESSAGE).size shouldBe 2
+        environment.writer.trackedCount shouldBe TRACKED_RECORDS
     }
 
-    test("a repeated record counts nothing while logging is off") {
-        val quiet = Repeats()
-        val log = logOf(environment { })
-        repeat(REPEATED_CALLS) { log.writeRepeated(quiet, LogLevel.Warn) { error(BROKEN) } }
-        quiet.toString() shouldBe "Repeats(0)"
+    test("names beyond the tracking limit share one count per kind and record") {
+        val logger = RecordingLogger()
+        val environment = environmentOf(logger)
+        val names = ResilienceLogging.MAXIMUM_TRACKED_INSTANCES + BEYOND_LIMIT
+        repeat(names) { index ->
+            InstanceLog(environment, ResilienceKind.Cache, InstanceName.of("cache-$index"))
+                .writeRepeated(RECORD, LogLevel.Warn) { MESSAGE }
+        }
+        logger.records.size shouldBe ResilienceLogging.MAXIMUM_TRACKED_INSTANCES + SHARED_RECORDS
+        environment.writer.trackedCount shouldBe ResilienceLogging.MAXIMUM_TRACKED_INSTANCES + 1
+    }
+
+    test("a repeated record and a contained callback track nothing while logging is off") {
+        val quiet = environment { }
+        val log = logOf(quiet)
+        repeat(REPEATED_CALLS) {
+            log.writeRepeated(RECORD, LogLevel.Warn) { error(BROKEN) }
+            log.noted(Callback.Entropy, IllegalStateException(BROKEN))
+            log.flush()
+        }
+        quiet.writer.trackedCount shouldBe 0
     }
 
     test("a logger that calls an instance of another environment from inside a record is skipped, too") {

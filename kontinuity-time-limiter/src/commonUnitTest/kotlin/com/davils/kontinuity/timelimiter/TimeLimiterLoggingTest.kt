@@ -102,4 +102,20 @@ class TimeLimiterLoggingTest : FunSpec({
             record.number(OCCURRENCES) shouldBe 1L
         }
     }
+
+    test("time limiters made per call under one name continue one count of refusals") {
+        withScope { scope ->
+            val logger = RecordingLogger()
+            val environment = testEnvironment(testCoroutineScheduler.timeSource, scope) {
+                logging { this.logger = logger }
+            }
+            repeat(REFUSALS) {
+                val limiter = softLimiter(environment, isCancellingOnTimeout = false, maxDetached = 1)
+                quietly { limiter.slow() }
+                shouldThrow<DetachedLimitExceededException> { limiter.quick() }
+            }
+            val occurrences = logger.of(REJECTED).map { record -> record.number(OCCURRENCES) }
+            occurrences shouldContainExactly List(DOUBLINGS) { exponent -> 1L shl exponent }
+        }
+    }
 })

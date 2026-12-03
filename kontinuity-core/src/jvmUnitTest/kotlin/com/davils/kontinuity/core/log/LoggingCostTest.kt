@@ -34,6 +34,9 @@ private const val WARM_UP: Int = 20_000
 private const val CALLS: Int = 200_000
 private const val BUDGET_BYTES: Long = 64L * 1024L
 private const val RECORDS_PER_CALL: Long = 2L
+private const val INSTANCE_BYTES: Long = 32L
+private const val SLACK_BYTES: Long = 4096L
+private val FAILURE = IllegalStateException("failed")
 
 private fun allocatedBy(run: (Int) -> Unit): Long {
     val bean = ManagementFactory.getThreadMXBean() as AllocationBean
@@ -66,5 +69,18 @@ class LoggingCostTest : FunSpec({
         logger.checks shouldBe (WARM_UP + CALLS) * RECORDS_PER_CALL
         allocated shouldBeLessThan BUDGET_BYTES
         environment.loggingFailures shouldBe 0L
+    }
+
+    test("an instance log of an environment without logging allocates nothing but itself") {
+        val quiet = environment { }
+        val name = InstanceName.of("payments")
+        val allocated = allocatedBy { calls ->
+            repeat(calls) {
+                val log = InstanceLog(quiet, ResilienceKind.TimeLimiter, name)
+                log.noted(Callback.Interval, FAILURE)
+                log.flush()
+            }
+        }
+        allocated shouldBeLessThan CALLS * INSTANCE_BYTES + SLACK_BYTES
     }
 })

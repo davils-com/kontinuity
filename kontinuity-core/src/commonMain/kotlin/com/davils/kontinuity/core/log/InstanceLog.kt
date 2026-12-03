@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalAtomicApi::class)
-
 package com.davils.kontinuity.core.log
 
 import com.davils.kheck.api.LogLevel
@@ -27,12 +25,9 @@ import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.internal.log.CALLBACK_KEY
 import com.davils.kontinuity.core.internal.log.LogWriter
+import com.davils.kontinuity.core.internal.log.Notes
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.isolated
-import kotlin.concurrent.atomics.AtomicArray
-import kotlin.concurrent.atomics.AtomicBoolean
-import kotlin.concurrent.atomics.AtomicIntArray
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 @PublishedApi
 internal const val INSTANCE_KEY: String = "kontinuity.instance"
@@ -40,6 +35,7 @@ internal const val INSTANCE_KEY: String = "kontinuity.instance"
 @PublishedApi
 internal const val OCCURRENCES_KEY: String = "kontinuity.occurrences"
 
+private const val CALLBACK_RECORD: String = "callback."
 private const val ENTROPY_FAILED: String = "The entropy failed and secure randomness took its place"
 private const val FILTER_FAILED: String = "A failure filter failed and the failure counted as recorded"
 private const val OPENING_FAILED: String = "An opening result filter failed and the result did not open the breaker"
@@ -70,9 +66,7 @@ private const val LIFETIME_FAILED: String = "A lifetime function failed and the 
 @DavilsInternal
 public class InstanceLog(environment: Environment, private val kind: ResilienceKind, name: InstanceName) {
     private val writer: LogWriter = environment.writer
-    private val warned: AtomicIntArray = AtomicIntArray(Callback.entries.size)
-    private val causes: AtomicArray<Throwable?> = AtomicArray(Callback.entries.size) { null }
-    private val pending: AtomicBoolean = AtomicBoolean(false)
+    private val notes: Notes? = writer.notesOrNull()
 
     @PublishedApi
     internal val instance: String = name.value
@@ -107,22 +101,20 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
 
     /**
      * Writes a record of something that may happen on every call, such as a failed load, only at its 1st, 2nd, 4th,
-     * 8th and every later occurrence that is a power of two, counted by [repeats], with the count as the field
-     * `kontinuity.occurrences`; a million occurrences write twenty records. Occurrences are counted only while
-     * logging is enabled.
+     * 8th and every later occurrence that is a power of two, with the count as the field `kontinuity.occurrences`; a
+     * million occurrences write twenty records. Occurrences are counted only while logging is enabled, by the
+     * environment per kind, [record] and name of the instance, so a new instance with the same name continues the
+     * count. The environment tracks at most [ResilienceLogging.MAXIMUM_TRACKED_INSTANCES] such counts; beyond them
+     * every further instance shares one count per kind and record.
      *
-     * @param repeats the count of this kind of record of the instance.
+     * @param record a constant that names the record within its kind.
      * @param level the level of the record.
      * @param event adds the fields and returns the message; it runs only if the record is written.
      * @since 1.3.0
      */
-    public inline fun writeRepeated(
-        repeats: Repeats,
-        level: LogLevel,
-        crossinline event: LogEventBuilder.() -> String,
-    ) {
+    public inline fun writeRepeated(record: String, level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
         if (!isActive) return
-        val count = repeats.next() ?: return
+        val count = dueCount(record) ?: return
         write(level) {
             field(name = OCCURRENCES_KEY, value = count)
             event()
@@ -142,8 +134,8 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
     }
 
     /**
-     * Notes that [callback] failed with [cause] and logs it at once, the first time for this callback of the
-     * instance only; it must not be called under a lock.
+     * Notes that [callback] failed with [cause] and logs it at once, the first time for this callback and name of an
+     * instance of this kind in the environment only; it must not be called under a lock.
      *
      * @param callback the callback that failed.
      * @param cause the failure of the callback.
@@ -155,30 +147,26 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
     }
 
     /**
-     * Notes that [callback] failed with [cause], the first time for this callback of the instance only, without
-     * writing; [flush] writes it once no lock is held. It may be called under a lock.
+     * Notes that [callback] failed with [cause] without writing; [flush] writes it once no lock is held, the first
+     * time for this callback and name of an instance of this kind in the environment only. It may be called under a
+     * lock, and does nothing while logging is off.
      *
      * @param callback the callback that failed.
      * @param cause the failure of the callback.
      * @since 1.3.0
      */
     public fun noted(callback: Callback, cause: Throwable) {
-        if (!writer.isActive || warned.exchangeAt(index = callback.ordinal, newValue = 1) == 1) return
-        causes.storeAt(index = callback.ordinal, newValue = cause)
-        pending.store(true)
+        notes?.note(callback, cause)
     }
 
     /**
-     * Writes what [noted] noted, as a warning per callback; without a note it costs one atomic exchange and
-     * allocates nothing.
+     * Writes what [noted] noted, as a warning per callback; while logging is off it costs nothing, and without a note
+     * one atomic exchange, and it allocates nothing.
      *
      * @since 1.3.0
      */
     public fun flush() {
-        if (!pending.exchange(false)) return
-        Callback.entries.forEach { callback ->
-            causes.exchangeAt(index = callback.ordinal, newValue = null)?.let { cause -> warn(callback, cause) }
-        }
+        notes?.drain(::warnOnce)
     }
 
     @PublishedApi
@@ -186,6 +174,9 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
 
     @PublishedApi
     internal fun entered(): Boolean = writer.enter()
+
+    @PublishedApi
+    internal fun dueCount(record: String): Long? = writer.dueCount(kind = kind, record = record, instance = instance)
 
     @PublishedApi
     internal fun left() {
@@ -197,7 +188,8 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
         writer.failed()
     }
 
-    private fun warn(callback: Callback, cause: Throwable) {
+    private fun warnOnce(callback: Callback, cause: Throwable) {
+        if (!writer.isFirst(kind = kind, record = CALLBACK_RECORD + callback.name, instance = instance)) return
         write(LogLevel.Warn) {
             field(name = CALLBACK_KEY, value = callback.name)
             failure(this, cause)

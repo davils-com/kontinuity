@@ -112,8 +112,10 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
     structures and contained callbacks are logged.
   - The logger never runs under a lock. What happens under a lock is noted with `InstanceLog.noted` and written with
     `flush` once the lock is released, or decided under the lock and logged after it.
-  - A record that a caller or a callback can cause on every call is logged once per instance, such as a failing
-    callback, or through `writeRepeated` only at its occurrences that are a power of two.
+  - A record that a caller or a callback can cause on every call is logged once per kind and instance name, such as a
+    failing callback, or through `writeRepeated` only at its occurrences that are a power of two. The environment
+    keeps these counts, bounded by `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES`, so instances made per call stay
+    bounded; an instance keeps no logging state of its own while logging is off.
   - Messages are constant sentences and never interpolated. Field keys come from the `LogKeys.kt` of a module and
     start with `kontinuity.`, except `error.type`; enums are written by name. Text from callers appears only as an
     instance name, which `InstanceName` bounds; type names are cut to `ResilienceLogging.MAXIMUM_TYPE_LENGTH`.

@@ -17,8 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   replacements and a full limit of a registry, and every contained failure of a callback. Logging is off by default
   (`Logger.None`), calls that succeed, fail or are refused write nothing, and no record is written under a lock.
   `FailureLogging.Type` (the default) shows a failure by its simple type name only, `FailureLogging.Full` adds the
-  failure as the cause. Records that can repeat on every call are bounded: once per instance, or only at the
-  occurrences that are a power of two. `Environment.logging`, `Environment.loggingFailures` and
+  failure as the cause. Records that can repeat on every call are bounded: once per kind and instance name, or
+  only at the occurrences that are a power of two, counted by the environment for at most
+  `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, so instances made per call stay bounded, too. `Environment.logging`, `Environment.loggingFailures` and
   `Environment.loggingSkipped` show the settings, the failures of the logger and the records skipped because a logger
   called back into kontinuity. An environment built from a base keeps the logging of its base.
 - **`RecordingLogger` in `kontinuity-testing`**, a kheck logger that keeps every record as a `LoggedRecord`, can fail

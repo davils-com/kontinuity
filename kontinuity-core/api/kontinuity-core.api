@@ -326,6 +326,7 @@ public final class com/davils/kontinuity/core/log/InstanceLog {
 	public synthetic fun <init> (Lcom/davils/kontinuity/core/Environment;Lcom/davils/kontinuity/core/ResilienceKind;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun activeLogger ()Lcom/davils/kheck/api/Logger;
 	public final fun contained (Lcom/davils/kontinuity/core/log/Callback;Ljava/lang/Throwable;)V
+	public final fun dueCount (Ljava/lang/String;)Ljava/lang/Long;
 	public final fun entered ()Z
 	public final fun failed ()V
 	public final fun failure (Lcom/davils/kheck/api/record/LogEventBuilder;Ljava/lang/Throwable;)V
@@ -335,7 +336,7 @@ public final class com/davils/kontinuity/core/log/InstanceLog {
 	public final fun left ()V
 	public final fun noted (Lcom/davils/kontinuity/core/log/Callback;Ljava/lang/Throwable;)V
 	public final fun write (Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function1;)V
-	public final fun writeRepeated (Lcom/davils/kontinuity/core/log/Repeats;Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function1;)V
+	public final fun writeRepeated (Ljava/lang/String;Lcom/davils/kheck/api/LogLevel;Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/davils/kontinuity/core/log/InstanceLogKt {
@@ -343,14 +344,9 @@ public final class com/davils/kontinuity/core/log/InstanceLogKt {
 	public static final field OCCURRENCES_KEY Ljava/lang/String;
 }
 
-public final class com/davils/kontinuity/core/log/Repeats {
-	public fun <init> ()V
-	public final fun next ()Ljava/lang/Long;
-	public fun toString ()Ljava/lang/String;
-}
-
 public final class com/davils/kontinuity/core/log/ResilienceLogging : com/davils/kore/core/validation/Validatable {
 	public static final field Companion Lcom/davils/kontinuity/core/log/ResilienceLogging$Companion;
+	public static final field MAXIMUM_TRACKED_INSTANCES I
 	public static final field MAXIMUM_TYPE_LENGTH I
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFailures ()Lcom/davils/kontinuity/core/log/FailureLogging;

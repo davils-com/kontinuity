@@ -42,12 +42,15 @@ internal class LogWriter(val settings: ResilienceLogging) {
         REGISTRY
     private val children: List<AtomicReference<Logger?>> = names.map { AtomicReference(null) }
     private val claims: List<AtomicBoolean> = names.map { AtomicBoolean(false) }
+    private val tallies: Tallies = Tallies(ResilienceLogging.MAXIMUM_TRACKED_INSTANCES)
 
     val isActive: Boolean = settings.logger !== Logger.None
 
     val failureCount: Long get() = failures.sum
 
     val skipCount: Long get() = skips.sum
+
+    val trackedCount: Int get() = tallies.size
 
     fun failed() {
         failures.add(1L)
@@ -65,6 +68,19 @@ internal class LogWriter(val settings: ResilienceLogging) {
     }
 
     fun loggerOf(kind: ResilienceKind): Logger? = childAt(kind.ordinal)
+
+    fun notesOrNull(): Notes? {
+        if (!isActive) return null
+        return Notes()
+    }
+
+    fun isFirst(kind: ResilienceKind, record: String, instance: String): Boolean =
+        tallies.next(kind = kind, record = record, instance = instance) == 1L
+
+    fun dueCount(kind: ResilienceKind, record: String, instance: String): Long? {
+        val count = tallies.next(kind = kind, record = record, instance = instance)
+        return count.takeIf { count and count - 1L == 0L }
+    }
 
     fun writeToRegistry(level: LogLevel, event: LogEventBuilder.() -> String) {
         if (!enter()) return

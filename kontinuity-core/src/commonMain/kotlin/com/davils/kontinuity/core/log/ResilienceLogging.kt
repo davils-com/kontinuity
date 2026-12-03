@@ -105,6 +105,16 @@ public class ResilienceLogging internal constructor(
         public const val MAXIMUM_TYPE_LENGTH: Int = 128
 
         /**
+         * The most instance names an environment tracks for the records it writes only once or only at the
+         * occurrences that are a power of two, per kind and record. An instance whose name is not tracked yet once
+         * the limit is reached shares one count per kind and record with every other such instance, so the memory of
+         * the tracking stays bounded however many names callers bring.
+         *
+         * @since 1.3.0
+         */
+        public const val MAXIMUM_TRACKED_INSTANCES: Int = 4_096
+
+        /**
          * The settings that write nothing: [Logger.None] and [FailureLogging.Type].
          *
          * @since 1.3.0

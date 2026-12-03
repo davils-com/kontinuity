@@ -387,8 +387,9 @@ final class com.davils.kontinuity.core.log/InstanceLog { // com.davils.kontinuit
     final val isActive // com.davils.kontinuity.core.log/InstanceLog.isActive|{}isActive[0]
         final fun <get-isActive>(): kotlin/Boolean // com.davils.kontinuity.core.log/InstanceLog.isActive.<get-isActive>|<get-isActive>(){}[0]
 
-    final fun activeLogger(): com.davils.kheck.api/Logger // com.davils.kontinuity.core.log/InstanceLog.activeLogger|activeLogger(){}[0]
+    final fun activeLogger(): com.davils.kheck.api/Logger? // com.davils.kontinuity.core.log/InstanceLog.activeLogger|activeLogger(){}[0]
     final fun contained(com.davils.kontinuity.core.log/Callback, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.contained|contained(com.davils.kontinuity.core.log.Callback;kotlin.Throwable){}[0]
+    final fun dueCount(kotlin/String): kotlin/Long? // com.davils.kontinuity.core.log/InstanceLog.dueCount|dueCount(kotlin.String){}[0]
     final fun entered(): kotlin/Boolean // com.davils.kontinuity.core.log/InstanceLog.entered|entered(){}[0]
     final fun failed() // com.davils.kontinuity.core.log/InstanceLog.failed|failed(){}[0]
     final fun failure(com.davils.kheck.api.record/LogEventBuilder, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.failure|failure(com.davils.kheck.api.record.LogEventBuilder;kotlin.Throwable){}[0]
@@ -396,14 +397,7 @@ final class com.davils.kontinuity.core.log/InstanceLog { // com.davils.kontinuit
     final fun left() // com.davils.kontinuity.core.log/InstanceLog.left|left(){}[0]
     final fun noted(com.davils.kontinuity.core.log/Callback, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.noted|noted(com.davils.kontinuity.core.log.Callback;kotlin.Throwable){}[0]
     final inline fun write(com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.write|write(com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
-    final inline fun writeRepeated(com.davils.kontinuity.core.log/Repeats, com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.writeRepeated|writeRepeated(com.davils.kontinuity.core.log.Repeats;com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
-}
-
-final class com.davils.kontinuity.core.log/Repeats { // com.davils.kontinuity.core.log/Repeats|null[0]
-    constructor <init>() // com.davils.kontinuity.core.log/Repeats.<init>|<init>(){}[0]
-
-    final fun next(): kotlin/Long? // com.davils.kontinuity.core.log/Repeats.next|next(){}[0]
-    final fun toString(): kotlin/String // com.davils.kontinuity.core.log/Repeats.toString|toString(){}[0]
+    final inline fun writeRepeated(kotlin/String, com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.writeRepeated|writeRepeated(kotlin.String;com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
 }
 
 final class com.davils.kontinuity.core.log/ResilienceLogging : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.core.log/ResilienceLogging|null[0]
@@ -418,6 +412,8 @@ final class com.davils.kontinuity.core.log/ResilienceLogging : com.davils.kore.c
     final fun toString(): kotlin/String // com.davils.kontinuity.core.log/ResilienceLogging.toString|toString(){}[0]
 
     final object Companion { // com.davils.kontinuity.core.log/ResilienceLogging.Companion|null[0]
+        final const val MAXIMUM_TRACKED_INSTANCES // com.davils.kontinuity.core.log/ResilienceLogging.Companion.MAXIMUM_TRACKED_INSTANCES|{}MAXIMUM_TRACKED_INSTANCES[0]
+            final fun <get-MAXIMUM_TRACKED_INSTANCES>(): kotlin/Int // com.davils.kontinuity.core.log/ResilienceLogging.Companion.MAXIMUM_TRACKED_INSTANCES.<get-MAXIMUM_TRACKED_INSTANCES>|<get-MAXIMUM_TRACKED_INSTANCES>(){}[0]
         final const val MAXIMUM_TYPE_LENGTH // com.davils.kontinuity.core.log/ResilienceLogging.Companion.MAXIMUM_TYPE_LENGTH|{}MAXIMUM_TYPE_LENGTH[0]
             final fun <get-MAXIMUM_TYPE_LENGTH>(): kotlin/Int // com.davils.kontinuity.core.log/ResilienceLogging.Companion.MAXIMUM_TYPE_LENGTH.<get-MAXIMUM_TYPE_LENGTH>|<get-MAXIMUM_TYPE_LENGTH>(){}[0]
 

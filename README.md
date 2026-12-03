@@ -119,10 +119,13 @@ is asked for again at the next record of its kind, and every failure counts in `
 
 A successful, failed or refused call writes nothing on its own, so the hot paths ask the logger nothing and allocate
 nothing for it. Records that a caller or a callback can cause on every call are bounded: a failing callback (filter,
-entropy, interval function, discard hook, weigher, lifetime, opening filter) is logged once per instance and
-callback, a full keyed rate limiter and a full registry once each, and a failed load, a stale value, a refusal of
+entropy, interval function, discard hook, weigher, lifetime, opening filter) is logged once per callback, kind and
+instance name, a full keyed rate limiter and a full registry once each, and a failed load, a stale value, a refusal of
 detached calls and a failed detached call only at their 1st, 2nd, 4th, 8th and later occurrences that are a power of
-two, with the count in `kontinuity.occurrences`.
+two, with the count in `kontinuity.occurrences`. The environment keeps these counts by kind, record and instance
+name, so an application that makes a new instance per call, such as a time limiter, still gets one bounded series of
+records per name; it tracks at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, and every further name shares
+one count per kind and record. With logging off, an instance allocates nothing for logging but its log itself.
 
 Every record has a constant sentence as its message and the name of its instance in `kontinuity.instance`; other keys
 start with `kontinuity.` too, such as `kontinuity.circuit_breaker.from`, except `error.type`. A record never shows a

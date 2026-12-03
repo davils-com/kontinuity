@@ -21,7 +21,6 @@ package com.davils.kontinuity.timelimiter.internal
 import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.log.InstanceLog
-import com.davils.kontinuity.core.log.Repeats
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.timelimiter.TimeLimiterEvent
 import com.davils.kontinuity.timelimiter.TimeLimiterSnapshot
@@ -29,6 +28,8 @@ import com.davils.kore.core.annotation.DavilsInternal
 import kotlin.time.Duration
 
 private const val UNNAMED: String = "Throwable"
+private const val REJECTED_RECORD: String = "detached_rejected"
+private const val DETACHED_FAILED_RECORD: String = "detached_failed"
 private const val DETACHED_REJECTED: String =
     "The time limiter refused a call because its detached calls are at their limit"
 private const val DETACHED_FAILED: String =
@@ -41,8 +42,6 @@ internal class Reporter(
     private val log: InstanceLog,
 ) {
     private val totals = Totals()
-    private val rejections = Repeats()
-    private val detachedFailures = Repeats()
 
     fun succeeded(elapsed: Duration) {
         counted(CallOutcome.Successful, elapsed)
@@ -66,7 +65,7 @@ internal class Reporter(
     fun rejected(maxDetached: Int) {
         counted(CallOutcome.Rejected, elapsed = null)
         sink.emit { TimeLimiterEvent.DetachedRejected(name, maxDetached) }
-        log.writeRepeated(rejections, LogLevel.Warn) {
+        log.writeRepeated(REJECTED_RECORD, LogLevel.Warn) {
             field(name = MAX_DETACHED_KEY, value = maxDetached)
             DETACHED_REJECTED
         }
@@ -75,7 +74,7 @@ internal class Reporter(
     fun detachedFailed(failure: Throwable) {
         totals.detachedFailed()
         sink.emit { TimeLimiterEvent.DetachedFailed(name, typeOf(failure)) }
-        log.writeRepeated(detachedFailures, LogLevel.Warn) {
+        log.writeRepeated(DETACHED_FAILED_RECORD, LogLevel.Warn) {
             log.failure(this, failure)
             DETACHED_FAILED
         }
