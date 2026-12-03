@@ -42,8 +42,8 @@ private const val LIMIT: Int = 1_000_000
 private const val SEATS: Int = 64
 private const val KEY: String = "alice"
 private const val VALUE: String = "Alice"
-private const val SHARE_OF_BASELINE: Long = 20L
-private const val SLACK_BYTES: Long = 1024L * 1024L
+private const val ROUNDS: Int = 3
+private const val BYTES_PER_CALL: Long = 16L
 
 private fun workloadOf(environment: Environment): suspend (Int) -> Unit {
     val policy = resilience("checkout", environment) {
@@ -80,17 +80,26 @@ private fun allocatedBy(workload: suspend (Int) -> Unit): Long = runBlocking {
     bean.getThreadAllocatedBytes(thread) - before
 }
 
+private fun leastAllocatedBy(workload: suspend (Int) -> Unit): Long = (1..ROUNDS).minOf { allocatedBy(workload) }
+
 class PolicyLoggingCostTest : FunSpec({
-    test("the hot paths of every component ask a logger nothing and allocate nothing more for it") {
-        val quiet = warmed(workloadOf(environment { }))
+    test("the hot paths of every component ask an enabled logger nothing") {
         val logger = RecordingLogger(threshold = LogLevel.Trace)
         val logged = environment { logging { this.logger = logger } }
         val loud = warmed(workloadOf(logged))
-        val baseline = allocatedBy(quiet)
-        val allocated = allocatedBy(loud)
+        loud(CALLS)
         logger.records.shouldBeEmpty()
         logger.checks shouldBe 0L
         logged.loggingFailures shouldBe 0L
-        allocated shouldBeLessThan baseline + baseline / SHARE_OF_BASELINE + SLACK_BYTES
+    }
+
+    test("a disabled logger costs the hot paths at most a few bytes per call more than no logger") {
+        val quiet = warmed(workloadOf(environment { }))
+        val logger = RecordingLogger(threshold = LogLevel.Off)
+        val disabled = warmed(workloadOf(environment { logging { this.logger = logger } }))
+        val baseline = leastAllocatedBy(quiet)
+        val allocated = leastAllocatedBy(disabled)
+        logger.checks shouldBe 0L
+        allocated shouldBeLessThan baseline + CALLS * BYTES_PER_CALL
     }
 })

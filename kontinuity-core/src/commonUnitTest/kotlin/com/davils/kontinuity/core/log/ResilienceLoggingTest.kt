@@ -14,22 +14,31 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kontinuity.core.log
 
+import com.davils.kheck.api.LogLevel
 import com.davils.kheck.api.Logger
 import com.davils.kheck.api.LoggerName
 import com.davils.kontinuity.core.Environment
+import com.davils.kontinuity.core.InstanceName
+import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.testing.RecordingLogger
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.ViolationCode
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 private const val BROKEN: String = "broken"
+private const val INSTANCE: String = "payments"
+private const val MESSAGE: String = "A record"
 
 private fun loggingTo(logger: Logger, failures: FailureLogging = FailureLogging.Type): ResilienceLogging = environment {
     logging {
@@ -93,7 +102,17 @@ class ResilienceLoggingTest : FunSpec({
         val replaced = environment(base) { logging { failures = FailureLogging.Full } }
         replaced.logging.logger shouldBeSameInstanceAs logger
         replaced.logging.failures shouldBe FailureLogging.Full
-        derived.loggingFailures shouldBe 0L
+    }
+
+    test("an environment that shares the logger of its base counts the failures of that logger on its own") {
+        val logger = RecordingLogger(failure = { IllegalStateException(BROKEN) })
+        val base = environment { logging { this.logger = logger } }
+        val derived = environment(base) { eventCapacity = 1 }
+        val log = InstanceLog(derived, ResilienceKind.Retry, InstanceName.of(INSTANCE))
+        repeat(2) { log.write(LogLevel.Warn) { MESSAGE } }
+        derived.loggingFailures shouldBe 2L
+        base.loggingFailures shouldBe 0L
+        logger.records.shouldBeEmpty()
     }
 
     test("a logging block that sets the logger alone keeps how much of failures the base shows") {
