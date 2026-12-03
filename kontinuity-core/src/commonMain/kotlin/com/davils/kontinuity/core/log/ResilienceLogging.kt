@@ -31,10 +31,13 @@ import com.davils.kore.core.validation.ValidationScope
  * is written, never when an instance is created and never under a lock.
  *
  * Only what changes the behaviour of an instance is logged: transitions of a circuit breaker, changed limits and
- * sizes, failed loads, the clearing and sweeping of a cache, failed or refused detached work, registry changes and
- * the first failure of every callback of an instance that kontinuity contains and goes on without. Nothing is logged
- * per call on a path a call takes when it is permitted, rejected, hit, retried or succeeds; the events and meters of
- * an instance carry those. Keys of a cache, results and the messages of failures are never logged unless [failures]
+ * sizes, failed loads, the clearing and sweeping of a cache, failed or refused detached work, a new key that a full
+ * keyed rate limiter refuses, registry changes and the first failure of every callback of an instance that
+ * kontinuity contains and goes on without. Nothing is logged per call on a path a call takes when it is permitted,
+ * hit, retried or succeeds, or when a breaker, a limit or a bulkhead rejects it; the events and meters of an instance
+ * carry those. The two refusals that are logged, a call that a time limiter refuses because its detached calls are
+ * at their limit and a new key of a full keyed rate limiter, are bounded: the first at its occurrences that are a
+ * power of two, the second once. Keys of a cache, results and the messages of failures are never logged unless [failures]
  * is [FailureLogging.Full], which shows the failures; cache keys are never logged at all.
  *
  * Settings are immutable and safe to share between threads.

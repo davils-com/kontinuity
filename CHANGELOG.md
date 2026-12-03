@@ -16,14 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and failed detached calls of a time limiter, cleared, swept and failed loads of a cache and stale values it served,
   additions, removals, replacements and a full limit of a registry, and every contained failure of a callback, those
   of the limiters of a keyed rate limiter once through the keyed limiter itself. Logging is off by default
-  (`Logger.None`), calls that succeed, fail or are refused write nothing, and no record is written under a lock.
-  `FailureLogging.Type` (the default) shows a failure by its simple type name only, `FailureLogging.Full` adds the
-  failure as the cause. Records that can repeat on every call are bounded: once per kind and instance name, or only at
-  the occurrences that are a power of two, counted by the environment for at most
-  `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, so instances made per call stay bounded, too.
-  `Environment.logging`, `Environment.loggingFailures` and `Environment.loggingSkipped` show the settings, the
-  failures of the logger and the records skipped because a logger called back into kontinuity. An environment built
-  from a base keeps the logging of its base, and a `logging` block of its own changes only what it sets.
+  (`Logger.None`), calls that succeed or fail and calls that a breaker, a limit or a bulkhead refuses write nothing,
+  except the bounded records of a call that a time limiter refuses because its detached calls are at their limit and
+  of a new key that a full keyed rate limiter refuses, and no record is written under a lock. `FailureLogging.Type`
+  (the default) shows a failure by its simple type name only, `FailureLogging.Full` adds the failure as the cause.
+  Records that can repeat on every call are bounded: once per kind and instance name, or only at the occurrences that
+  are a power of two, counted by the environment for at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, so
+  instances made per call stay bounded, too. `Environment.logging`, `Environment.loggingFailures` and
+  `Environment.loggingSkipped` show the settings, the failures of the logger and the records skipped because a logger
+  called back into kontinuity. An environment built from a base keeps the logging of its base, and a `logging` block
+  of its own changes only what it sets.
 - **`RecordingLogger` in `kontinuity-testing`**, a kheck logger that keeps every record as a `LoggedRecord`, can fail
   on purpose and can call back on every record, to test what an application logs through kontinuity.
 
@@ -32,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **kontinuity builds on Kore 3.0.0, Konfetti 1.2.0 and Kollect 1.2.0.** Kore 3.0.0 removed `contained`; foreign code
   that cannot suspend, such as a filter, an interval function, a weigher, a lifetime, a discard hook, the entropy or
   the `toString` of a cache key, now runs inside `isolated` of Kore.
+- **`kheck-api` becomes an `api` dependency of `kontinuity-core`, and Kore 3.0.0 arrives transitively.** Every
+  consumer of kontinuity now sees `kheck-api` on its compile class path, and a build that resolved Kore 2.x through
+  kontinuity resolves Kore 3.0.0, which removed `contained`. Code compiled against Kore 2.x that inlined `contained`
+  still links on the JVM, because the `containedFailure` it calls stays in Kore 3.0.0; source that calls `contained`
+  moves to `isolated` or `attempted` when it is compiled again.
 
 ### Fixed
 

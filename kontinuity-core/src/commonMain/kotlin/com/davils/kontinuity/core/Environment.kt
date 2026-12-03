@@ -100,8 +100,8 @@ public class Environment internal constructor(builder: EnvironmentBuilder) : Val
 
     /**
      * The logging settings of every instance, from the `logging { }` block of the builder; [ResilienceLogging.None]
-     * by default, which writes nothing. An environment built from a base keeps the settings of its base unless its
-     * block sets its own.
+     * by default, which writes nothing. An environment built from a base keeps the settings of its base; its own
+     * block starts from them and changes only what it sets.
      *
      * @since 1.3.0
      */
