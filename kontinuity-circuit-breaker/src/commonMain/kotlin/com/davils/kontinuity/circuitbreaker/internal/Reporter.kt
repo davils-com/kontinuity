@@ -26,6 +26,8 @@ import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 
+private const val FAILURE_RATE_RECORD: String = "failure_rate_exceeded"
+private const val SLOW_CALL_RATE_RECORD: String = "slow_call_rate_exceeded"
 private const val STATE_CHANGED: String = "The circuit breaker changed its state"
 private const val RESET: String = "The circuit breaker was reset"
 private const val FAILURE_RATE_EXCEEDED: String = "The failure rate of the circuit breaker reached its threshold"
@@ -74,7 +76,7 @@ internal class Reporter(
 
     private fun failureRateExceeded(rate: Double) {
         sink.emit { CircuitBreakerEvent.FailureRateExceeded(name, rate) }
-        log.write(LogLevel.Warn) {
+        log.writeRepeated(FAILURE_RATE_RECORD, LogLevel.Warn) {
             field(name = FAILURE_RATE_KEY, value = rate)
             FAILURE_RATE_EXCEEDED
         }
@@ -82,7 +84,7 @@ internal class Reporter(
 
     private fun slowCallRateExceeded(rate: Double) {
         sink.emit { CircuitBreakerEvent.SlowCallRateExceeded(name, rate) }
-        log.write(LogLevel.Warn) {
+        log.writeRepeated(SLOW_CALL_RATE_RECORD, LogLevel.Warn) {
             field(name = SLOW_CALL_RATE_KEY, value = rate)
             SLOW_CALL_RATE_EXCEEDED
         }

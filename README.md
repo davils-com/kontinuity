@@ -120,9 +120,11 @@ is asked for again at the next record of its kind, and every failure counts in `
 A successful, failed or refused call writes nothing on its own, so the hot paths ask the logger nothing and allocate
 nothing for it. Records that a caller or a callback can cause on every call are bounded: a failing callback (filter,
 entropy, interval function, discard hook, weigher, lifetime, opening filter) is logged once per callback, kind and
-instance name, a full keyed rate limiter and a full registry once each, and a failed load, a stale value, a refusal of
-detached calls and a failed detached call only at their 1st, 2nd, 4th, 8th and later occurrences that are a power of
-two, with the count in `kontinuity.occurrences`. The environment keeps these counts by kind, record and instance
+instance name, a full keyed rate limiter and a full registry once each, and a failure or slow call rate of a circuit
+breaker over its threshold, a failed load, a stale value, a refusal of detached calls and a failed detached call only
+at their 1st, 2nd, 4th, 8th and later occurrences that are a power of two, with the count in
+`kontinuity.occurrences`. A transition of a circuit breaker is logged each time, because the breaker bounds its own
+transitions: it leaves the open state only after `waitInOpenState`, so callers cannot make it flap faster than that. The environment keeps these counts by kind, record and instance
 name, so an application that makes a new instance per call, such as a time limiter, still gets one bounded series of
 records per name; it tracks at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, and every further name shares
 one count per kind and record. With logging off, an instance allocates nothing for logging but its log itself.

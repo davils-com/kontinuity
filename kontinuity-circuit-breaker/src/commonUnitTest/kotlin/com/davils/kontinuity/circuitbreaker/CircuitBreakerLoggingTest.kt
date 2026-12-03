@@ -57,6 +57,8 @@ private const val ALL: Double = 100.0
 private const val CLOSED: String = "Closed"
 private const val NONE: Double = 0.0
 private const val CALLS: Int = 50
+private const val CROSSINGS: Int = 9
+private const val DOUBLINGS: Int = 4
 private const val BROKEN: String = "broken"
 private const val CALLBACK: String = "kontinuity.callback"
 
@@ -183,5 +185,18 @@ class CircuitBreakerLoggingTest : FunSpec({
         breaker.fail(2)
         logger.single(OPENING_FAILURES_FAILED).text(CALLBACK) shouldBe "OpeningFailures"
         logger.single(FILTER_FAILED).text(CALLBACK) shouldBe "FailureFilter"
+    }
+
+    test("rates that cross their thresholds again and again are logged at the crossings that are a power of two") {
+        val logger = RecordingLogger()
+        val breaker = smallBreaker(loggedEnvironment(logger))
+        breaker.transitionTo(CircuitState.MetricsOnly)
+        repeat(CROSSINGS) {
+            breaker.fail(WINDOW)
+            breaker.succeed(WINDOW)
+        }
+        val occurrences = logger.of(FAILURE_RATE).map { record -> record.number("kontinuity.occurrences") }
+        occurrences shouldContainExactly List(DOUBLINGS) { exponent -> 1L shl exponent }
+        breaker.state shouldBe CircuitState.MetricsOnly
     }
 })
