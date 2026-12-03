@@ -35,10 +35,12 @@ import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.comparables.shouldBeLessThanOrEqualTo
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -105,6 +107,14 @@ class RetryWaitTest : FunSpec({
         }
         elapsedOf(testCoroutineScheduler.timeSource, endless) { broken() } shouldBe Backoff.HARD_MAXIMUM_DELAY
         Backoff.HARD_MAXIMUM_DELAY shouldBe 1.days
+    }
+
+    test("an interval that throws a cancellation falls back to the backoff") {
+        val cancelling = quickRetry(virtualEnvironment()) {
+            interval { _, _, _ -> throw CancellationException(BROKEN) }
+        }
+        elapsedOf(testCoroutineScheduler.timeSource, cancelling) { broken() } shouldBe WAIT * (ATTEMPTS - 1)
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("the jitter follows the entropy of the environment") {

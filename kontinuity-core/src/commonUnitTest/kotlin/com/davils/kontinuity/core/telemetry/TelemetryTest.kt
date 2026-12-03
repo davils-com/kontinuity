@@ -27,6 +27,9 @@ import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlin.coroutines.cancellation.CancellationException
 
 private const val SAMPLES: Int = 1_000
 private const val ANSWER: Int = 42
@@ -57,6 +60,14 @@ class TelemetryTest : FunSpec({
         val fraction = failing.nextFraction()
         fraction shouldBeGreaterThanOrEqual 0.0
         fraction shouldBeLessThan 1.0
+    }
+
+    test("an entropy that throws a cancellation falls back to secure randomness and leaves the caller running") {
+        val cancelling = Entropy { throw CancellationException("cancelled entropy") }
+        val fraction = cancelling.nextFraction()
+        fraction shouldBeGreaterThanOrEqual 0.0
+        fraction shouldBeLessThan 1.0
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("secure entropy does not repeat itself") {

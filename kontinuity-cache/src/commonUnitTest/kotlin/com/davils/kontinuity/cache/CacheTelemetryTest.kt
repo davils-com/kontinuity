@@ -41,8 +41,11 @@ import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlin.time.Duration.Companion.seconds
 
 private const val NAME: String = "users"
@@ -116,6 +119,19 @@ class CacheTelemetryTest : FunSpec({
         evicted.size shouldBe HostileFragments.all.size
         evicted.forEach { event -> event.keys.size shouldBe 1 }
         evicted.forEach { event -> isSafeToShow(event.keys.single()) shouldBe true }
+    }
+
+    test("a key whose toString throws a cancellation is shown as unshowable") {
+        val cache = cache<Any, String>(NAME, testEnvironment(testCoroutineScheduler.timeSource)) {
+            maximumSize = 1
+            isRecordingKeys = true
+        }
+        val log = recordEvents(cache.events)
+        cache[Probe(1) { throw CancellationException("cancelled toString") }]
+        testCoroutineScheduler.runCurrent()
+        log.stop()
+        log.events.map(CacheEvent::toString) shouldContain "Miss(users, key=<unshowable>)"
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("a failure without a simple name is shown as a throwable") {

@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that cannot suspend, such as a filter, an interval function, a weigher, a lifetime, a discard hook, the entropy or
   the `toString` of a cache key, now runs inside `isolated` of Kore.
 
+### Fixed
+
+- **A cancellation that a callback throws no longer ends the calling coroutine.** A failure filter, a result filter,
+  an opening filter, a drain rule, an interval function, a discard hook, a weigher, a lifetime, the entropy, the
+  `toString` of a cache key, a dispatcher asked for a limit and a blocking loader of a cache that throw a
+  `CancellationException` fail as that callback, with an `IllegalStateException` whose cause is the cancellation:
+  the call is counted as the callback decides, and the caller keeps running instead of being cancelled silently.
+
 ## 1.2.1 - 2026-12-02
 
 ### Changed

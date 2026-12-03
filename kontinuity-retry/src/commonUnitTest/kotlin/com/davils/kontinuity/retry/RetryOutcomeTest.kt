@@ -31,8 +31,11 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 
 private const val FIRST_FAILURES: Int = 2
 private const val ATTEMPTS: Int = 3
@@ -170,6 +173,23 @@ class RetryOutcomeTest : FunSpec({
         }
         val values = ArrayDeque(listOf(FAILING, ANSWER))
         retry.execute { values.removeFirst() } shouldBe ANSWER
+    }
+
+    test("a result filter or a discard hook that throws a cancellation is contained as its failure") {
+        val judged = quickRetry(virtualEnvironment()) {
+            results { failIf<Int> { _ -> throw CancellationException(BROKEN) } }
+        }
+        val failure = shouldThrow<IllegalStateException> { judged.execute { ANSWER } }
+        failure.cause.shouldBeInstanceOf<CancellationException>()
+        judged.snapshot().failedWithoutRetry shouldBe 1L
+        val hooked = quickRetry(virtualEnvironment()) {
+            results { failIf<Int> { value -> value < 0 } }
+            onDiscardedResult = { _ -> throw CancellationException(BROKEN) }
+        }
+        val values = ArrayDeque(listOf(FAILING, ANSWER))
+        hooked.execute { values.removeFirst() } shouldBe ANSWER
+        hooked.snapshot().successfulWithRetry shouldBe 1L
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("every call is counted exactly once") {

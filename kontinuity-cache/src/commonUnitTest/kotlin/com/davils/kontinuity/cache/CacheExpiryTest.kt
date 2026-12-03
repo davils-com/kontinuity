@@ -27,7 +27,10 @@ import com.davils.kontinuity.testing.testEnvironment
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -136,6 +139,17 @@ class CacheExpiryTest : FunSpec({
         delay(1.minutes)
         cache[LONG] shouldBe null
         cache[ENDLESS] shouldBe null
+    }
+
+    test("a variable lifetime that throws a cancellation expires the entry at once") {
+        val cache = smallCache(testEnvironment(testCoroutineScheduler.timeSource)) {
+            expireAfter { _, _ -> throw CancellationException("no lifetime") }
+        }
+        cache.put(key = KEY, value = VALUE)
+        cache[KEY] shouldBe null
+        cache.size shouldBe 0
+        cache.snapshot().expirations shouldBe 1L
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("an endless variable lifetime and a clamped one keep entries without a fixed expiry") {

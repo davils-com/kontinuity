@@ -16,6 +16,7 @@
 
 package com.davils.kontinuity.bulkhead
 
+import com.davils.kontinuity.bulkhead.fixture.CancellingDispatcher
 import com.davils.kontinuity.bulkhead.fixture.UnlimitedDispatcher
 import com.davils.kontinuity.bulkhead.fixture.decided
 import com.davils.kontinuity.bulkhead.fixture.quietly
@@ -25,7 +26,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -131,5 +134,11 @@ class DispatcherBulkheadTest : FunSpec({
     test("a dispatcher that cannot limit its parallelism is refused") {
         val environment = testEnvironment(testCoroutineScheduler.timeSource)
         shouldThrow<IllegalArgumentException> { dispatcherBulkhead(NAME, UnlimitedDispatcher, environment) }
+    }
+
+    test("a dispatcher that throws a cancellation when asked for a limit is refused") {
+        val environment = testEnvironment(testCoroutineScheduler.timeSource)
+        shouldThrow<IllegalArgumentException> { dispatcherBulkhead(NAME, CancellingDispatcher, environment) }
+        currentCoroutineContext().isActive shouldBe true
     }
 })

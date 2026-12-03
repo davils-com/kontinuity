@@ -31,11 +31,14 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.yield
 import kotlin.time.Duration.Companion.seconds
 
@@ -84,6 +87,22 @@ class CircuitBreakerOutcomeTest : FunSpec({
         }
         shouldThrow<UnsupportedOperationException> { breaker.execute { OK } }
         breaker.snapshot().totals.failed shouldBe 1L
+    }
+
+    test("a result filter or an opening filter that throws a cancellation fails only as that filter") {
+        val judged = smallBreaker(testEnvironment(testCoroutineScheduler.timeSource)) {
+            results { failIf<Int> { _ -> throw CancellationException(BROKEN) } }
+        }
+        val failure = shouldThrow<IllegalStateException> { judged.execute { OK } }
+        failure.cause.shouldBeInstanceOf<CancellationException>()
+        judged.snapshot().totals.failed shouldBe 1L
+        val opening = smallBreaker(testEnvironment(testCoroutineScheduler.timeSource)) {
+            openOnResults { failIf<Int> { _ -> throw CancellationException(BROKEN) } }
+        }
+        opening.execute { OK } shouldBe OK
+        opening.state shouldBe CircuitState.Closed
+        opening.snapshot().totals.successful shouldBe 1L
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("opening failures and results open the breaker at once") {

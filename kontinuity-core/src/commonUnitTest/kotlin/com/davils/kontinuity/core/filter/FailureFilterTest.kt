@@ -23,6 +23,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlin.coroutines.cancellation.CancellationException
 
 private const val FAILURE: String = "failure"
 
@@ -77,6 +80,15 @@ class FailureFilterTest : FunSpec({
         filter.verdictOf(failure) shouldBe FailureVerdict.Recorded
         failure.suppressedExceptions shouldHaveSize 1
         failure.suppressedExceptions.single().shouldBeInstanceOf<IllegalStateException>()
+    }
+
+    test("a predicate that throws a cancellation records the failure and leaves the caller running") {
+        val filter = failures { ignoreIf { _ -> throw CancellationException(FAILURE) } }
+        val failure = IllegalArgumentException(FAILURE)
+        filter.verdictOf(failure) shouldBe FailureVerdict.Recorded
+        val problem = failure.suppressedExceptions.single().shouldBeInstanceOf<IllegalStateException>()
+        problem.cause.shouldBeInstanceOf<CancellationException>()
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("a filter has at most 64 rules") {

@@ -23,6 +23,10 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 
 private const val KEYS: Int = 12
 private const val FIRST: Int = 1
@@ -150,5 +154,17 @@ class CacheEvictionTest : FunSpec({
         (failed.cause is IllegalStateException) shouldBe true
         shouldThrow<IllegalArgumentException> { cache.put(key = "a", value = LIGHT) }
         cache.size shouldBe 0
+    }
+
+    test("a weigher that throws a cancellation fails the write as a failing weigher") {
+        val cache = cache<String, Int>("weigher") {
+            maximumWeight = WEIGHT_BOUND
+            weigher { _, _ -> throw CancellationException("unweighable") }
+        }
+        val failed = shouldThrow<IllegalArgumentException> { cache.put(key = "a", value = LIGHT) }
+        val contained = failed.cause.shouldBeInstanceOf<IllegalStateException>()
+        contained.cause.shouldBeInstanceOf<CancellationException>()
+        cache.size shouldBe 0
+        currentCoroutineContext().isActive shouldBe true
     }
 })

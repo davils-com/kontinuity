@@ -31,6 +31,9 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 
 private const val OK: Int = 200
 private const val TOO_MANY: Int = 429
@@ -90,6 +93,16 @@ class RateLimiterOutcomeTest : FunSpec({
         }
         shouldThrow<IllegalStateException> { drained.execute { OK } }
         drained.availablePermissions shouldBe 0
+    }
+
+    test("a drain rule that throws a cancellation fails the call with it as the cause") {
+        val limiter = smallLimiter(testEnvironment(testCoroutineScheduler.timeSource)) {
+            drainOnResults { failIf<Int> { _ -> throw CancellationException(BROKEN) } }
+        }
+        val failure = shouldThrow<IllegalStateException> { limiter.execute { OK } }
+        failure.cause.shouldBeInstanceOf<CancellationException>()
+        limiter.availablePermissions shouldBe LIMIT - 1
+        currentCoroutineContext().isActive shouldBe true
     }
 
     test("a refused call never runs") {

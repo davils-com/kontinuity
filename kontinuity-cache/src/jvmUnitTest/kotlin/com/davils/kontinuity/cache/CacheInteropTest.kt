@@ -21,6 +21,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldBeSameInstanceAs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runInterruptible
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -44,6 +45,15 @@ class CacheInteropTest : FunSpec({
         } shouldBe "ALICE"
         cache.getOrLoadBlocking(KEY) { error(NEVER) } shouldBe "ALICE"
         calls.get() shouldBe 1
+    }
+
+    test("a blocking loader that throws a cancellation fails its load and lets the next lookup load") {
+        val cache = cache<String, String>("cancelled")
+        val failure = shouldThrow<IllegalStateException> {
+            cache.getOrLoadBlocking(KEY) { throw CancellationException(NEVER) }
+        }
+        failure.cause.shouldBeInstanceOf<CancellationException>()
+        cache.getOrLoadBlocking(KEY) { VALUE } shouldBe VALUE
     }
 
     test("a blocking waiter receives the shared value and an exception of its own for a shared failure") {
