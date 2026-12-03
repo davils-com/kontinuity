@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@SuppressWarnings({"module", "requires-automatic", "requires-transitive-automatic"})
+@SuppressWarnings({"requires-automatic", "requires-transitive-automatic"})
 module com.davils.kontinuity.core {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
