@@ -111,7 +111,8 @@ public class Environment internal constructor(builder: EnvironmentBuilder) : Val
 
     /**
      * How often the logger of [logging] threw, even a cancellation, while an instance or a registry of this
-     * environment wrote to it or asked it for a child, since the environment was built. Such a failure never changes
+     * environment wrote to it or asked it for a child, since the environment was built. A child the logger failed to
+     * make is asked for again at the next record of its kind, so every such record counts. Such a failure never changes
      * a call; it is only counted. Every environment counts on its own, an environment built from a base included.
      * Reading it changes nothing.
      *

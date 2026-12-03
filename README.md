@@ -108,7 +108,8 @@ val environment = environment {
 
 Every instance writes to a child of that logger named after its kind, such as `resilience.circuit_breaker` or
 `resilience.rate_limiter`, and registries to `resilience.registry`. A child is made once per environment, at the first
-record of its kind, never per instance; creating an instance asks the logger nothing.
+record of its kind, never per instance; creating an instance asks the logger nothing. A child the logger fails to make
+is asked for again at the next record of its kind, and every failure counts in `Environment.loggingFailures`.
 
 | Level | Record |
 |---|---|

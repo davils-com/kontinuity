@@ -31,6 +31,7 @@ import com.davils.kontinuity.core.backoff.jittered
 import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.core.filter.FailureVerdict
 import com.davils.kontinuity.core.filter.failures
+import com.davils.kontinuity.core.fixture.FirstChildRefusingLogger
 import com.davils.kontinuity.core.telemetry.nextFraction
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kore.core.annotation.DavilsInternal
@@ -128,15 +129,26 @@ class InstanceLogTest : FunSpec({
         }
     }
 
-    test("a logger whose children cannot be made is counted once and writes nothing more") {
+    test("a logger whose children cannot be made is asked again at every record and counted each time") {
         val logger = RecordingLogger(childFailure = { CancellationException(BROKEN) })
         val environment = environmentOf(logger)
         val log = logOf(environment)
         log.write(LogLevel.Warn) { MESSAGE }
         log.write(LogLevel.Warn) { MESSAGE }
-        environment.loggingFailures shouldBe 1L
-        logger.children shouldBe 1L
+        environment.loggingFailures shouldBe 2L
+        logger.children shouldBe 2L
         logger.records.shouldBeEmpty()
+    }
+
+    test("a child that failed once is made at the next record and kept") {
+        val recording = RecordingLogger()
+        val environment = environmentOf(FirstChildRefusingLogger(recording))
+        val log = logOf(environment)
+        repeat(2) { log.write(LogLevel.Warn) { MESSAGE } }
+        logOf(environment).write(LogLevel.Info) { MESSAGE }
+        recording.records.size shouldBe 2
+        recording.children shouldBe 1L
+        environment.loggingFailures shouldBe 1L
     }
 
     test("a contained callback is logged once per instance and callback with the type of its failure") {

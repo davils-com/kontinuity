@@ -52,14 +52,15 @@ private const val LIFETIME_FAILED: String = "A lifetime function failed and the 
  * The log of one instance: it writes to the child of the logger of its environment named after the kind of the
  * instance, with the name of the instance as the field `kontinuity.instance`.
  *
- * Creating a log asks the logger for nothing: the child of a kind is made once per environment, at the first record
- * of that kind. Every write runs inside `isolated` of Kore, so a logger that throws, even a cancellation, never
- * changes a call; its failure is counted in [Environment.loggingFailures]. A `VirtualMachineError` or an
- * `InterruptedException` of the logger is not contained, as everywhere `isolated` is used. A record written while
- * the same thread is already inside a logger of kontinuity, of any environment, such as by a logger that calls an
- * instance, is skipped and counted in [Environment.loggingSkipped]. A logger that hands records to another thread is
- * outside this guard. A disabled level costs one check of the
- * level and allocates nothing. A log is safe to use from any thread; it never writes under a lock of its own.
+ * Creating a log asks the logger for nothing: the child of a kind is made once per environment, at the first record of
+ * that kind, by one thread while records of that kind on other threads are skipped. A child the logger fails to make is
+ * asked for again at the next record of its kind, and every failure is counted. Every write runs inside `isolated` of
+ * Kore, so a logger that throws, even a cancellation, never changes a call; its failure is counted in
+ * [Environment.loggingFailures]. A `VirtualMachineError` or an `InterruptedException` of the logger is not contained,
+ * as everywhere `isolated` is used. A record written while the same thread is already inside a logger of kontinuity, of
+ * any environment, such as by a logger that calls an instance, is skipped and counted in [Environment.loggingSkipped].
+ * A logger that hands records to another thread is outside this guard. A disabled level costs one check of the level
+ * and allocates nothing. A log is safe to use from any thread; it never writes under a lock of its own.
  *
  * @param environment the environment whose logger and failure count the log uses.
  * @param kind the kind of the instance, which names the child logger.
@@ -90,7 +91,7 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
     public inline fun write(level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
         if (!entered()) return
         try {
-            val logger = activeLogger()
+            val logger = activeLogger() ?: return
             val name = instance
             val written = isolated {
                 logger.log(level) {
@@ -181,7 +182,7 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
     }
 
     @PublishedApi
-    internal fun activeLogger(): Logger = writer.loggerOf(kind)
+    internal fun activeLogger(): Logger? = writer.loggerOf(kind)
 
     @PublishedApi
     internal fun entered(): Boolean = writer.enter()

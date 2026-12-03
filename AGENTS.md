@@ -101,8 +101,8 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   - kontinuity depends on `kheck-api` alone, never on `kheck-core` or `kheck-testing`: kheck-core builds on
     kontinuity. Tests use the `RecordingLogger` of `kontinuity-testing`.
   - `InstanceLog` of `core.log` and the classes of `core.internal.log` are the only callers of the logger. The child
-    logger of a kind is made once per environment, at its first record, never per instance; creating an instance asks
-    the logger nothing.
+    logger of a kind is made once per environment, at its first record, by one thread, never per instance, and asked
+    for again after a failure; creating an instance asks the logger nothing.
   - Every call goes through the inline functions of kheck, so a disabled level never builds a record, and runs inside
     `isolated` of Kore, which contains and counts the failures of the logger in `Environment.loggingFailures`. A
     record written while the same thread is inside any logger of kontinuity is skipped and counted in

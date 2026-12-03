@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:OptIn(ExperimentalAtomicApi::class)
+
 package com.davils.kontinuity.core.internal.log
 
 import com.davils.kheck.api.LogLevel
@@ -23,6 +25,9 @@ import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.log.FailureLogging
 import com.davils.kontinuity.core.log.ResilienceLogging
 import com.davils.kore.core.failure.isolated
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicReference
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 private const val REGISTRY: String = "registry"
 private const val DASH: Char = '-'
@@ -35,9 +40,8 @@ internal class LogWriter(val settings: ResilienceLogging) {
         kind.id.replace(oldChar = DASH, newChar = UNDERSCORE)
     } +
         REGISTRY
-    private val children: List<Lazy<Logger>> = names.map { name ->
-        lazy(LazyThreadSafetyMode.PUBLICATION) { created(name) }
-    }
+    private val children: List<AtomicReference<Logger?>> = names.map { AtomicReference(null) }
+    private val claims: List<AtomicBoolean> = names.map { AtomicBoolean(false) }
 
     val isActive: Boolean = settings.logger !== Logger.None
 
@@ -60,12 +64,12 @@ internal class LogWriter(val settings: ResilienceLogging) {
         leaveLogging()
     }
 
-    fun loggerOf(kind: ResilienceKind): Logger = children[kind.ordinal].value
+    fun loggerOf(kind: ResilienceKind): Logger? = childAt(kind.ordinal)
 
     fun writeToRegistry(level: LogLevel, event: LogEventBuilder.() -> String) {
         if (!enter()) return
         try {
-            val logger = children[ResilienceKind.entries.size].value
+            val logger = childAt(ResilienceKind.entries.size) ?: return
             val written = isolated { logger.log(level, event) }
             if (written.isFailure) failed()
         } finally {
@@ -78,9 +82,21 @@ internal class LogWriter(val settings: ResilienceLogging) {
         if (settings.failures == FailureLogging.Full) event.cause(cause)
     }
 
-    private fun created(name: String): Logger {
-        val made = isolated { settings.logger.child(name) }
+    private fun childAt(index: Int): Logger? = children[index].load() ?: claimedChild(index)
+
+    private fun claimedChild(index: Int): Logger? {
+        val claim = claims[index]
+        if (!claim.compareAndSet(expectedValue = false, newValue = true)) return contended()
+        val made = isolated { settings.logger.child(names[index]) }
         made.onFailure { failed() }
-        return made.getOrDefault(Logger.None)
+        val child = made.getOrNull()
+        child?.let { logger -> children[index].store(logger) }
+        claim.store(child != null)
+        return child
+    }
+
+    private fun contended(): Logger? {
+        skips.add(1L)
+        return null
     }
 }
