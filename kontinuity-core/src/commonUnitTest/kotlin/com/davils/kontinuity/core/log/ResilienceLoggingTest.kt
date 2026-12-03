@@ -85,15 +85,23 @@ class ResilienceLoggingTest : FunSpec({
             .code shouldBe ViolationCode.DUPLICATE
     }
 
-    test("an environment keeps the logging of its base and counts its failures on its own") {
+    test("an environment keeps the logging of its base, a logging block changes only what it sets") {
         val logger = RecordingLogger()
         val base = environment { logging { this.logger = logger } }
         val derived = environment(base) { eventCapacity = 1 }
         derived.logging shouldBeSameInstanceAs base.logging
         val replaced = environment(base) { logging { failures = FailureLogging.Full } }
-        replaced.logging.logger shouldBeSameInstanceAs Logger.None
+        replaced.logging.logger shouldBeSameInstanceAs logger
         replaced.logging.failures shouldBe FailureLogging.Full
         derived.loggingFailures shouldBe 0L
+    }
+
+    test("a logging block that sets the logger alone keeps how much of failures the base shows") {
+        val base = environment { logging { failures = FailureLogging.Full } }
+        val logger = RecordingLogger()
+        val derived = environment(base) { logging { this.logger = logger } }
+        derived.logging.logger shouldBeSameInstanceAs logger
+        derived.logging.failures shouldBe FailureLogging.Full
     }
 
     test("a closed logging builder refuses every change") {

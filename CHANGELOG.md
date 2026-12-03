@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   power of two, counted by the environment for at most `ResilienceLogging.MAXIMUM_TRACKED_INSTANCES` names, so
   instances made per call stay bounded, too. `Environment.logging`, `Environment.loggingFailures` and
   `Environment.loggingSkipped` show the settings, the failures of the logger and the records skipped because a logger
-  called back into kontinuity. An environment built from a base keeps the logging of its base.
+  called back into kontinuity. An environment built from a base keeps the logging of its base, and a `logging` block
+  of its own changes only what it sets.
 - **`RecordingLogger` in `kontinuity-testing`**, a kheck logger that keeps every record as a `LoggedRecord`, can fail
   on purpose and can call back on every record, to test what an application logs through kontinuity.
 

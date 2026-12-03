@@ -137,15 +137,16 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
     /**
      * Logs what happens to every instance and registry to the logger [configure] sets; see [Environment.logging].
      *
-     * The block may appear once; a second block is reported as a duplicate when the environment is built. Without the
-     * block the environment keeps the logging of its base.
+     * The block may appear once; a second block is reported as a duplicate when the environment is built. The block
+     * starts from the logging of the base and changes only what it sets; without the block the environment keeps the
+     * logging of its base.
      *
      * @param configure sets the logger and how much of failures the log shows.
      * @throws IllegalStateException if this builder was evaluated already.
      * @since 1.3.0
      */
     public fun logging(configure: ResilienceLoggingBuilder.() -> Unit) {
-        val built = nested(ResilienceLoggingBuilder(), Environment::logging, configure) ?: return
+        val built = nested(ResilienceLoggingBuilder(logging), Environment::logging, configure) ?: return
         logging = built
     }
 
