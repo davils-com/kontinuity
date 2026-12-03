@@ -32,6 +32,7 @@ import com.davils.kontinuity.core.environment
 import com.davils.kontinuity.core.filter.FailureVerdict
 import com.davils.kontinuity.core.filter.failures
 import com.davils.kontinuity.core.fixture.FirstChildRefusingLogger
+import com.davils.kontinuity.core.fixture.SwitchedLogger
 import com.davils.kontinuity.core.telemetry.nextFraction
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kore.core.annotation.DavilsInternal
@@ -68,7 +69,7 @@ private const val BEYOND_LIMIT: Int = 4
 private const val SHARED_RECORDS: Int = 3
 private const val DOUBLINGS: Int = 10
 private const val FILTER_AND_INTERVAL: Int = 4
-private const val NESTED_SKIPS: Long = 3L
+private const val NESTED_SKIPS: Long = 4L
 
 private fun environmentOf(logger: Logger, failures: FailureLogging = FailureLogging.Type): Environment = environment {
     logging {
@@ -312,5 +313,16 @@ class InstanceLogTest : FunSpec({
         holder.first().write(LogLevel.Info) { MESSAGE }
         logger.messages shouldContainExactly listOf(MESSAGE, MESSAGE)
         derived.loggingSkipped shouldBe 2L
+    }
+
+    test("a callback that fails while warnings are disabled is logged once they are enabled") {
+        val recording = RecordingLogger()
+        val switched = SwitchedLogger(recording)
+        val log = logOf(environmentOf(switched))
+        log.contained(Callback.Interval, IllegalStateException(BROKEN))
+        recording.records.shouldBeEmpty()
+        switched.isOn = true
+        repeat(2) { log.contained(Callback.Interval, IllegalStateException(BROKEN)) }
+        recording.records.size shouldBe 1
     }
 })

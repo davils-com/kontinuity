@@ -135,7 +135,9 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
 
     /**
      * Notes that [callback] failed with [cause] and logs it at once, the first time for this callback and name of an
-     * instance of this kind in the environment only; it must not be called under a lock.
+     * instance of this kind in the environment only; it must not be called under a lock. A failure is marked as
+     * logged only when its warning is enabled; one noted while warnings are disabled, or while the thread is inside
+     * a logger already, is logged at the next failure of the callback.
      *
      * @param callback the callback that failed.
      * @param cause the failure of the callback.
@@ -189,7 +191,9 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
     }
 
     private fun warnOnce(callback: Callback, cause: Throwable) {
-        if (!writer.isFirst(kind = kind, record = CALLBACK_RECORD + callback.name, instance = instance)) return
+        val record = CALLBACK_RECORD + callback.name
+        val isEnabled = writer.isEnabled(kind, LogLevel.Warn)
+        if (!isEnabled || !writer.isFirst(kind = kind, record = record, instance = instance)) return
         write(LogLevel.Warn) {
             field(name = CALLBACK_KEY, value = callback.name)
             failure(this, cause)

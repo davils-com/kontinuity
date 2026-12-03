@@ -69,6 +69,15 @@ internal class LogWriter(val settings: ResilienceLogging) {
 
     fun loggerOf(kind: ResilienceKind): Logger? = childAt(kind.ordinal)
 
+    fun isEnabled(kind: ResilienceKind, level: LogLevel): Boolean {
+        if (!enter()) return false
+        try {
+            return isChildEnabled(kind, level)
+        } finally {
+            leave()
+        }
+    }
+
     fun notesOrNull(): Notes? {
         if (!isActive) return null
         return Notes()
@@ -96,6 +105,13 @@ internal class LogWriter(val settings: ResilienceLogging) {
     fun failure(event: LogEventBuilder, cause: Throwable) {
         event.field(name = FAILURE_TYPE_KEY, value = boundedType(cause::class.simpleName))
         if (settings.failures == FailureLogging.Full) event.cause(cause)
+    }
+
+    private fun isChildEnabled(kind: ResilienceKind, level: LogLevel): Boolean {
+        val logger = childAt(kind.ordinal) ?: return false
+        val enabled = isolated { logger.isEnabled(level) }
+        enabled.onFailure { failed() }
+        return enabled.getOrDefault(false)
     }
 
     private fun childAt(index: Int): Logger? = children[index].load() ?: claimedChild(index)
