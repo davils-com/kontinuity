@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **kontinuity builds on Kore 3.0.0, Konfetti 1.2.0 and Kollect 1.2.0.** Kore 3.0.0 removed `contained`; foreign code
+- **kontinuity builds on Kore 3.0.0, Konfetti 1.2.1 and Kollect 1.2.1.** Kore 3.0.0 removed `contained`; foreign code
   that cannot suspend, such as a filter, an interval function, a weigher, a lifetime, a discard hook, the entropy or
   the `toString` of a cache key, now runs inside `isolated` of Kore.
 - **`kheck-api` becomes an `api` dependency of `kontinuity-core`, and Kore 3.0.0 arrives transitively.** Every
