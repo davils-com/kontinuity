@@ -14,10 +14,12 @@
  * limitations under the License.
  */
 
+@SuppressWarnings({"module", "requires-automatic", "requires-transitive-automatic"})
 module com.davils.kontinuity.core {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
     requires transitive com.davils.konfetti.core;
+    requires transitive com.davils.kheck.api;
     requires transitive com.davils.kollect.core;
     requires transitive kotlinx.coroutines.core;
 

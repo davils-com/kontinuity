@@ -23,7 +23,7 @@ import com.davils.kontinuity.cache.EvictionReason
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.text.SafeText
 import kotlin.time.Duration
 
@@ -85,7 +85,7 @@ internal class Reporter<K : Any>(
     private fun shown(key: K): String? = key.takeIf { isRecordingKeys }?.let(::textOf)
 
     private fun textOf(key: K): String {
-        val text = contained { key.toString() }.getOrElse { UNSHOWABLE }
+        val text = isolated { key.toString() }.getOrElse { UNSHOWABLE }
         return SafeText.text(text)
     }
 

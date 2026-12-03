@@ -16,7 +16,7 @@
 
 package com.davils.kontinuity.cache.internal
 
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import java.util.concurrent.CompletableFuture
 
 internal fun <K : Any, V : Any> Loads<K, V>.loadBlocking(key: K, loader: (K) -> V): V {
@@ -28,12 +28,12 @@ internal fun <K : Any, V : Any> Loads<K, V>.loadBlocking(key: K, loader: (K) -> 
 private fun <K : Any, V : Any> Loads<K, V>.attemptBlocking(key: K, loader: (K) -> V, isFirst: Boolean): V? =
     when (val lookup = lookup(key, isFirst)) {
         is Lookup.Hit -> lookup.value
-        is Lookup.Lead -> lead(key, lookup.flight) { contained { loader(key) } }
+        is Lookup.Lead -> lead(key, lookup.flight) { isolated { loader(key) } }
         is Lookup.Join -> joined(key, lookup.flight.awaitBlocking())
     }
 
 private fun <V : Any> Flight<V>.awaitBlocking(): Settled<V> {
     val future = CompletableFuture<Settled<V>>()
     whenSettled { settled -> future.complete(settled) }
-    return contained { future.get() }.getOrThrow()
+    return isolated { future.get() }.getOrThrow()
 }

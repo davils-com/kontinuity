@@ -17,7 +17,7 @@ package com.davils.kontinuity.core.telemetry
 
 import com.davils.konfetti.core.bus.Entropy
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.random.SecureEntropy as PlatformEntropy
 import com.davils.kore.core.random.nextFraction as fractionOf
 
@@ -33,5 +33,5 @@ import com.davils.kore.core.random.nextFraction as fractionOf
 @DavilsInternal
 public fun Entropy.nextFraction(): Double {
     val entropy = this
-    return contained { entropy.fractionOf() }.getOrElse { PlatformEntropy.fractionOf() }
+    return isolated { entropy.fractionOf() }.getOrElse { PlatformEntropy.fractionOf() }
 }

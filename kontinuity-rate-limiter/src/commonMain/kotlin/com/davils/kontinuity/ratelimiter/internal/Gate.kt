@@ -24,7 +24,7 @@ import com.davils.kontinuity.ratelimiter.RateLimiterAlgorithm
 import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 import com.davils.kontinuity.ratelimiter.RateLimiterSnapshot
 import com.davils.kontinuity.ratelimiter.RequestNotPermittedException
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -138,7 +138,7 @@ internal class Gate(
     fun succeeded(value: Any?) {
         val filter = config.drainOnResults
         if (filter.isEmpty) return
-        val judged = contained { filter.isFailure(value) }
+        val judged = isolated { filter.isFailure(value) }
         val problem = judged.exceptionOrNull()
         if (problem != null) throw failed(problem)
         if (judged.getOrThrow()) drain()

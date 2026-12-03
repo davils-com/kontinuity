@@ -28,7 +28,7 @@ import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -155,7 +155,7 @@ public class DispatcherBulkhead internal constructor(
     }
 
     private fun laneOf(dispatcher: CoroutineDispatcher): CoroutineDispatcher {
-        val limited = contained { dispatcher.limitedParallelism(config.maxConcurrentCalls) }
+        val limited = isolated { dispatcher.limitedParallelism(config.maxConcurrentCalls) }
         return requireNotNull(limited.getOrNull()) {
             "The dispatcher bulkhead $name needs a dispatcher that can limit its parallelism"
         }

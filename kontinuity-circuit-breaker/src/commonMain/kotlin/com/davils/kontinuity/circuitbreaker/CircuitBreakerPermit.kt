@@ -22,7 +22,7 @@ import com.davils.kontinuity.circuitbreaker.internal.CallOutcome
 import com.davils.kontinuity.circuitbreaker.internal.Settlement
 import com.davils.kontinuity.circuitbreaker.internal.StateMachine
 import com.davils.kontinuity.core.filter.FailureVerdict
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -93,10 +93,10 @@ public class CircuitBreakerPermit internal constructor(
      * @since 1.0.0
      */
     public fun onResult(result: Any?) {
-        val judged = contained { config.results.isFailure(result) }
+        val judged = isolated { config.results.isFailure(result) }
         judged.exceptionOrNull()?.let { problem -> onFailure(problem) }
         val isFailure = judged.getOrThrow()
-        val isOpening = contained { config.openingResults.isFailure(result) }.getOrDefault(false)
+        val isOpening = isolated { config.openingResults.isFailure(result) }.getOrDefault(false)
         settle(recorded(isFailure = isFailure, isOpening = isOpening, failureType = RESULT))
     }
 

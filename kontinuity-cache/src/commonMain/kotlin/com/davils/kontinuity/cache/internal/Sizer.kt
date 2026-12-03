@@ -18,7 +18,7 @@ package com.davils.kontinuity.cache.internal
 
 import com.davils.kontinuity.cache.CacheConfig
 import com.davils.kontinuity.core.InstanceName
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlin.time.Duration
 
 internal class Sizer<K : Any, V : Any>(private val name: InstanceName, private val config: CacheConfig<K, V>) {
@@ -30,7 +30,7 @@ internal class Sizer<K : Any, V : Any>(private val name: InstanceName, private v
 
     private fun weightOf(key: K, value: V): Result<Int> {
         val weigher = config.weigher ?: return Result.success(1)
-        val weighed = contained { weigher(key, value) }
+        val weighed = isolated { weigher(key, value) }
         return weighed.fold(onSuccess = ::checked) { failure ->
             Result.failure(IllegalArgumentException("The weigher of the cache $name failed", failure))
         }
@@ -43,7 +43,7 @@ internal class Sizer<K : Any, V : Any>(private val name: InstanceName, private v
 
     private fun lifetimeOf(key: K, value: V): Duration {
         val lifetime = config.expireAfter ?: return Duration.INFINITE
-        val computed = contained { lifetime(key, value) }.getOrElse { Duration.ZERO }
+        val computed = isolated { lifetime(key, value) }.getOrElse { Duration.ZERO }
         return computed.takeIf { duration -> duration == Duration.INFINITE }
             ?: computed.coerceIn(minimumValue = Duration.ZERO, maximumValue = CacheConfig.HARD_DURATION)
     }

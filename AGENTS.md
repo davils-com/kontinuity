@@ -128,8 +128,9 @@ values, the failures and results of the protected calls and the keys of a cache.
 - **Escape untrusted text exactly once, at the sink.** Every `toString` and exception message that shows text from a
   caller writes it through `SafeText` of Kore. Cache keys appear in events only when the cache opts in.
 - **Foreign code is contained.** Predicates, fallbacks, interval functions, loaders, weighers and the entropy run
-  inside `contained` or `attempted` of Kore. Their failure becomes a counted failure of the call, never a broken
-  component.
+  inside `isolated` of Kore when they cannot suspend, which contains every cancellation they throw, and inside
+  `attempted` when they suspend, which passes on only the cancellation of the caller. Their failure becomes a counted
+  failure of the call, never a broken component or a silently cancelled caller.
 - **Randomness is secure by default.** The jitter of retries and waits comes from the `Entropy` of konfetti, an
   entropy of Kore since konfetti 1.1.0, which defaults to `SecureEntropy` of Kore; the arithmetic of the backoffs and
   their jitter is the one of Kore, never a copy of its own.

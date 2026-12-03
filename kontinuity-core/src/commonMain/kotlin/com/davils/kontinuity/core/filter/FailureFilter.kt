@@ -18,7 +18,7 @@ package com.davils.kontinuity.core.filter
 
 import com.davils.kontinuity.core.causeChain
 import com.davils.kontinuity.core.rejectionOrNull
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.atMost
@@ -76,7 +76,7 @@ public class FailureFilter internal constructor(builder: FailureFilterBuilder) :
      * @since 1.0.0
      */
     public fun verdictOf(failure: Throwable): FailureVerdict {
-        val decided = contained { decide(failure) }
+        val decided = isolated { decide(failure) }
         val problem = decided.exceptionOrNull() ?: return decided.getOrThrow()
         failure.addSuppressed(problem)
         return FailureVerdict.Recorded

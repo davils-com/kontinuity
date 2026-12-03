@@ -25,7 +25,7 @@ import com.davils.kontinuity.core.filter.FailureVerdict
 import com.davils.kontinuity.retry.RetriesExhaustedException
 import com.davils.kontinuity.retry.RetryConfig
 import com.davils.kore.core.annotation.DavilsInternal
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlin.time.Duration
 
 private const val RESULT: String = "result"
@@ -71,7 +71,7 @@ internal class RetryRun(
     }
 
     private fun judged(result: Any?): Decision {
-        val judgement = contained { config.results.isFailure(result) }
+        val judgement = isolated { config.results.isFailure(result) }
         val problem = judgement.exceptionOrNull() ?: return verdictOn(result, judgement.getOrThrow())
         discard(result)
         conclude()
@@ -128,14 +128,14 @@ internal class RetryRun(
 
     private fun delayBefore(next: Int, failure: Throwable?, result: Any?): Duration {
         val interval = config.interval
-        val chosen = interval?.let { choice -> contained { choice.delayBefore(next, failure, result) }.getOrNull() }
+        val chosen = interval?.let { choice -> isolated { choice.delayBefore(next, failure, result) }.getOrNull() }
         val delay = chosen ?: config.backoff.delayBefore(attempt = next, previous = previous, entropy = entropy)
         return delay.coerceIn(minimumValue = Duration.ZERO, maximumValue = Backoff.HARD_MAXIMUM_DELAY)
     }
 
     private fun discard(result: Any?) {
         val hook = config.onDiscardedResult ?: return
-        contained { hook(result) }
+        isolated { hook(result) }
     }
 
     private fun conclude() {

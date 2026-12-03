@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.3.0 - Unreleased
+
+### Changed
+
+- **kontinuity builds on Kore 3.0.0, Konfetti 1.2.0 and Kollect 1.2.0.** Kore 3.0.0 removed `contained`; foreign code
+  that cannot suspend, such as a filter, an interval function, a weigher, a lifetime, a discard hook, the entropy or
+  the `toString` of a cache key, now runs inside `isolated` of Kore.
+
 ## 1.2.1 - 2026-12-02
 
 ### Changed
