@@ -528,6 +528,7 @@ final class com.davils.kontinuity.core/EnvironmentBuilder : com.davils.kore.core
         final fun <get-tracer>(): com.davils.kollect.core.trace/Tracer // com.davils.kontinuity.core/EnvironmentBuilder.tracer.<get-tracer>|<get-tracer>(){}[0]
         final fun <set-tracer>(com.davils.kollect.core.trace/Tracer) // com.davils.kontinuity.core/EnvironmentBuilder.tracer.<set-tracer>|<set-tracer>(com.davils.kollect.core.trace.Tracer){}[0]
 
+    final fun entropy(com.davils.kore.core.random/Entropy) // com.davils.kontinuity.core/EnvironmentBuilder.entropy|entropy(com.davils.kore.core.random.Entropy){}[0]
     final fun events(com.davils.konfetti.core/EventBus) // com.davils.kontinuity.core/EnvironmentBuilder.events|events(com.davils.konfetti.core.EventBus){}[0]
     final fun logging(kotlin/Function1<com.davils.kontinuity.core.log/ResilienceLoggingBuilder, kotlin/Unit>) // com.davils.kontinuity.core/EnvironmentBuilder.logging|logging(kotlin.Function1<com.davils.kontinuity.core.log.ResilienceLoggingBuilder,kotlin.Unit>){}[0]
     final fun meters(com.davils.kollect.core/MeterRegistry) // com.davils.kontinuity.core/EnvironmentBuilder.meters|meters(com.davils.kollect.core.MeterRegistry){}[0]

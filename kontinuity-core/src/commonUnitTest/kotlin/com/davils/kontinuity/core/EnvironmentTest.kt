@@ -14,12 +14,16 @@
  * limitations under the License.
  */
 
+@file:OptIn(DavilsInternal::class)
+
 package com.davils.kontinuity.core
 
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.trace.Tracer
 import com.davils.konfetti.testing.SeededEntropy
 import com.davils.kontinuity.core.fixture.withBus
+import com.davils.kontinuity.core.telemetry.SecureEntropy
+import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -28,8 +32,11 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.TimeSource
+import com.davils.kore.core.random.Entropy as KoreEntropy
+import com.davils.kore.core.random.SecureEntropy as KoreSecureEntropy
 
 private const val CAPACITY: Int = 8
+private const val BITS: Long = 0x5DEECE66DL
 
 class EnvironmentTest : FunSpec({
     coroutineTestScope = true
@@ -75,6 +82,19 @@ class EnvironmentTest : FunSpec({
             Environment.HARD_EVENT_CAPACITY
         shouldThrow<ValidationException> { environment { eventCapacity = 0 } }
         shouldThrow<ValidationException> { environment { eventCapacity = Environment.HARD_EVENT_CAPACITY + 1 } }
+    }
+
+    test("an entropy of Kore is taken as it is, as the secure default or wrapped") {
+        val seeded = SeededEntropy(1L)
+        environment { entropy(seeded) }.entropy shouldBeSameInstanceAs seeded
+        environment { entropy(KoreSecureEntropy) }.entropy shouldBeSameInstanceAs SecureEntropy
+        val wrapped = environment { entropy(KoreEntropy { BITS }) }.entropy
+        wrapped.nextLong() shouldBe BITS
+        shouldThrow<IllegalStateException> {
+            val builder = EnvironmentBuilder()
+            builder.build()
+            builder.entropy(seeded)
+        }
     }
 
     test("a builder cannot change after it was evaluated") {

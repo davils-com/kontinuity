@@ -30,6 +30,8 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.TimeSource
+import com.davils.kore.core.random.Entropy as KoreEntropy
+import com.davils.kore.core.random.SecureEntropy as KoreSecureEntropy
 
 /**
  * Builds an [Environment]; every property starts from the environment [environment] starts from.
@@ -97,6 +99,21 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
         private set
 
     /**
+     * Sets [entropy] from an entropy of Kore, such as the one an application shares with every Davils library.
+     *
+     * An entropy of konfetti, which is an entropy of Kore as well, is taken as it is, and `SecureEntropy` of Kore
+     * becomes the default secure randomness; any other source is wrapped and asked for its 64 random bits. The source
+     * is foreign code and runs contained, as [Environment.entropy] describes.
+     *
+     * @param source the source of the randomness of jitter, hedging and throttling.
+     * @throws IllegalStateException if this builder was evaluated already.
+     * @since 1.4.0
+     */
+    public fun entropy(source: KoreEntropy) {
+        entropy = adopted(source)
+    }
+
+    /**
      * Publishes the events of every instance on the topics of [bus], too; see [Environment.events].
      *
      * The topic of a kind of instance is declared on the bus when the first instance of that kind is created.
@@ -162,4 +179,9 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
     }
 
     override fun assemble(): Environment = Environment(this)
+
+    private fun adopted(source: KoreEntropy): Entropy {
+        if (source is Entropy) return source
+        return SecureEntropy.takeIf { source === KoreSecureEntropy } ?: Entropy(source::nextLong)
+    }
 }

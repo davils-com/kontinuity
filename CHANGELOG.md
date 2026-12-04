@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 1.4.0 - 2026-12-04
 
+### Added
+
+- **`EnvironmentBuilder.entropy(source)` takes an `Entropy` of Kore**, such as one an application shares with every
+  Davils library: an entropy of konfetti is taken as it is, `SecureEntropy` of Kore becomes the default and any other
+  source is wrapped.
 ### Changed
 
 - **kontinuity builds on Kore 3.1.0.**

@@ -54,6 +54,7 @@ public final class com/davils/kontinuity/core/Environment$Companion {
 
 public final class com/davils/kontinuity/core/EnvironmentBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun entropy (Lcom/davils/kore/core/random/Entropy;)V
 	public final fun events (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun getEntropy ()Lcom/davils/konfetti/core/bus/Entropy;
 	public final fun getEventCapacity ()I
