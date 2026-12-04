@@ -23,6 +23,7 @@ import com.davils.kontinuity.core.filter.ResultFilter
 import com.davils.kontinuity.core.filter.ResultFilterBuilder
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import kotlin.time.Duration
 import com.davils.kontinuity.core.filter.failures as failureFilter
 import com.davils.kontinuity.core.filter.results as resultFilter
 
@@ -124,6 +125,17 @@ public class RetryConfigBuilder internal constructor() : ValidatingBuilder<Retry
         }
 
     /**
+     * See [RetryConfig.remaining].
+     *
+     * @since 1.4.0
+     */
+    public var remaining: (suspend () -> Duration?)? = null
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
      * Sets [failures] from a block: `failures { record<IOException>(); ignore<BusinessException>() }`.
      *
      * @param configure declares the rules.
@@ -167,6 +179,7 @@ public class RetryConfigBuilder internal constructor() : ValidatingBuilder<Retry
         isFailingAfterMaxAttempts = base.isFailingAfterMaxAttempts
         onDiscardedResult = base.onDiscardedResult
         budget = base.budget
+        remaining = base.remaining
     }
 
     override fun assemble(): RetryConfig = RetryConfig(this)

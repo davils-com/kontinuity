@@ -60,9 +60,9 @@ class RetryConfigTest : FunSpec({
         derived.budget shouldBe budget
         derived.isFailingAfterMaxAttempts shouldBe true
         derived.toString() shouldBe "RetryConfig(maxAttempts=5, backoff=Fixed(500ms), " +
-            "failingAfterMaxAttempts=true, interval=true, budget=true)"
+            "failingAfterMaxAttempts=true, interval=true, budget=true, remaining=false)"
         RetryConfig.Default.toString() shouldBe "RetryConfig(maxAttempts=3, backoff=Fixed(500ms), " +
-            "failingAfterMaxAttempts=false, interval=false, budget=false)"
+            "failingAfterMaxAttempts=false, interval=false, budget=false, remaining=false)"
     }
 
     test("the attempts are bounded by their hard ceiling") {

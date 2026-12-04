@@ -35,7 +35,7 @@ internal class BlockingRetry<T>(private val run: RetryRun, private val block: ()
         while (true) {
             val outcome = runCatching(block)
             outcome.exceptionOrNull()?.let(::stopOnFatal)
-            when (val decision = run.decide(outcome)) {
+            when (val decision = run.decideWithoutDeadline(outcome)) {
                 is Decision.Again -> pause(decision.delay)
                 Decision.Return -> return outcome.getOrThrow()
                 is Decision.Fail -> throw decision.failure

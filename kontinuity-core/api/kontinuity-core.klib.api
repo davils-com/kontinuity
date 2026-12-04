@@ -27,6 +27,7 @@ final enum class com.davils.kontinuity.core.log/Callback : kotlin/Enum<com.davil
     enum entry Lifetime // com.davils.kontinuity.core.log/Callback.Lifetime|null[0]
     enum entry OpeningFailures // com.davils.kontinuity.core.log/Callback.OpeningFailures|null[0]
     enum entry OpeningResults // com.davils.kontinuity.core.log/Callback.OpeningResults|null[0]
+    enum entry Remaining // com.davils.kontinuity.core.log/Callback.Remaining|null[0]
     enum entry Weigher // com.davils.kontinuity.core.log/Callback.Weigher|null[0]
 
     final val entries // com.davils.kontinuity.core.log/Callback.entries|#static{}entries[0]

@@ -23,6 +23,7 @@ import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.Stage
+import com.davils.kontinuity.core.log.Callback
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.retry.internal.Counts
@@ -50,7 +51,8 @@ import kotlin.time.Duration
  * the call at once. A result that the result filter fails is repeated; when the attempts run out, the call returns the
  * last result or, with [RetryConfig.isFailingAfterMaxAttempts], throws a [RetriesExhaustedException]. When the
  * attempts of a failing call run out, the failure of the last attempt is rethrown as it is. A [RetryBudget] may deny a
- * retry, which ends the call the same way.
+ * retry, which ends the call the same way, and so does a retry whose wait would reach past the time
+ * [RetryConfig.remaining] reports.
  *
  * Every call is counted exactly once in [snapshot]. The cancellation of the caller stops the call at once, during an
  * attempt or a wait, and counts as cancelled; a cancellation that does not come from the caller, such as the timeout
@@ -131,12 +133,24 @@ public class Retry internal constructor(
         while (true) {
             val outcome = attempted { block() }
             currentCoroutineContext().ensureActive()
-            when (val decision = run.decide(outcome)) {
+            when (val decision = confirmed(run, run.decide(outcome))) {
                 is Decision.Again -> pause(decision.delay)
                 Decision.Return -> return outcome.getOrThrow()
                 is Decision.Fail -> throw decision.failure
             }
         }
+    }
+
+    private suspend fun confirmed(run: RetryRun, decision: Decision): Decision {
+        if (decision !is Decision.Again) return decision
+        return run.proceed(remaining())
+    }
+
+    private suspend fun remaining(): Duration? {
+        val supplier = config.remaining ?: return null
+        val asked = attempted { supplier() }
+        asked.exceptionOrNull()?.let { problem -> log.contained(Callback.Remaining, problem) }
+        return asked.getOrNull()
     }
 
     private suspend fun pause(delay: Duration) {

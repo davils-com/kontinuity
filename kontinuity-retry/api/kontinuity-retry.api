@@ -63,6 +63,7 @@ public final class com/davils/kontinuity/retry/RetryConfig : com/davils/kore/cor
 	public final fun getInterval ()Lcom/davils/kontinuity/retry/RetryInterval;
 	public final fun getMaxAttempts ()I
 	public final fun getOnDiscardedResult ()Lkotlin/jvm/functions/Function1;
+	public final fun getRemaining ()Lkotlin/jvm/functions/Function1;
 	public final fun getResults ()Lcom/davils/kontinuity/core/filter/ResultFilter;
 	public final fun isFailingAfterMaxAttempts ()Z
 	public fun toString ()Ljava/lang/String;
@@ -82,6 +83,7 @@ public final class com/davils/kontinuity/retry/RetryConfigBuilder : com/davils/k
 	public final fun getInterval ()Lcom/davils/kontinuity/retry/RetryInterval;
 	public final fun getMaxAttempts ()I
 	public final fun getOnDiscardedResult ()Lkotlin/jvm/functions/Function1;
+	public final fun getRemaining ()Lkotlin/jvm/functions/Function1;
 	public final fun getResults ()Lcom/davils/kontinuity/core/filter/ResultFilter;
 	public final fun interval (Lcom/davils/kontinuity/retry/RetryInterval;)V
 	public final fun isFailingAfterMaxAttempts ()Z
@@ -93,12 +95,20 @@ public final class com/davils/kontinuity/retry/RetryConfigBuilder : com/davils/k
 	public final fun setInterval (Lcom/davils/kontinuity/retry/RetryInterval;)V
 	public final fun setMaxAttempts (I)V
 	public final fun setOnDiscardedResult (Lkotlin/jvm/functions/Function1;)V
+	public final fun setRemaining (Lkotlin/jvm/functions/Function1;)V
 	public final fun setResults (Lcom/davils/kontinuity/core/filter/ResultFilter;)V
 }
 
 public abstract interface class com/davils/kontinuity/retry/RetryEvent : com/davils/kontinuity/core/ResilienceEvent {
 	public static final field Companion Lcom/davils/kontinuity/retry/RetryEvent$Companion;
 	public fun getKind ()Lcom/davils/kontinuity/core/ResilienceKind;
+}
+
+public final class com/davils/kontinuity/retry/RetryEvent$Abandoned : com/davils/kontinuity/retry/RetryEvent {
+	public final fun getAttempt ()I
+	public final fun getDelay-UwyO8pc ()J
+	public fun getInstance-KZg1Yg0 ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/kontinuity/retry/RetryEvent$BudgetDenied : com/davils/kontinuity/retry/RetryEvent {

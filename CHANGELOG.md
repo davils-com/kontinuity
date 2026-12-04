@@ -11,12 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`ResilienceKind.ConcurrencyLimiter` and `ResilienceKind.Throttle`**, with their child loggers
   `concurrency_limiter` and `throttle`.
+- **`RetryConfig.remaining`.** A supplier of the time that remains for the whole call, such as the time left to its
+  deadline: a retry whose wait reaches it is not made, a `RetryEvent.Abandoned` is emitted and the call ends with its
+  last failure or result, without spending the retry budget. A supplier that answers null lets the retry go on; a
+  failing one is contained and logged once as `Callback.Remaining`. `executeBlocking` never asks it.
 - **`EnvironmentBuilder.entropy(source)` takes an `Entropy` of Kore**, such as one an application shares with every
   Davils library: an entropy of konfetti is taken as it is, `SecureEntropy` of Kore becomes the default and any other
   source is wrapped.
 ### Changed
 
 - **kontinuity builds on Kore 3.1.0.**
+- **A retry now computes the wait before the next attempt before it asks its budget**, so an interval function also
+  runs for a retry the budget then denies; the outcome of the call is unchanged.
 
 ## 1.3.0 - 2026-12-03
 

@@ -23,7 +23,8 @@ import com.davils.kontinuity.core.ResilienceKind
 import kotlin.time.Duration
 
 /**
- * An event of a [Retry]: a planned retry, the end of a call or a retry the budget denied.
+ * An event of a [Retry]: a planned retry, the end of a call, a retry the budget denied or a retry that would outlive
+ * the remaining time.
  *
  * Events name the types of failures and results by their simple names and never carry their messages or values, so
  * that no data of a call reaches a listener.
@@ -140,6 +141,29 @@ public sealed interface RetryEvent : ResilienceEvent {
          * @since 1.0.0
          */
         override fun toString(): String = "BudgetDenied($instance, attempt=$attempt)"
+    }
+
+    /**
+     * The retry gave up a planned attempt because its wait would reach past the remaining time of the call, see
+     * [RetryConfig.remaining]; the call ends with its last failure or its last result.
+     *
+     * @property instance the name of the retry.
+     * @property attempt the number of the attempt that was given up.
+     * @property delay the wait the attempt would have needed.
+     * @since 1.4.0
+     */
+    public class Abandoned internal constructor(
+        override val instance: InstanceName,
+        public val attempt: Int,
+        public val delay: Duration,
+    ) : RetryEvent {
+        /**
+         * Shows the retry, the attempt that was given up and its wait.
+         *
+         * @return the event as text.
+         * @since 1.4.0
+         */
+        override fun toString(): String = "Abandoned($instance, attempt=$attempt, $delay)"
     }
 
     /**

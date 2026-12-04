@@ -36,6 +36,10 @@ internal class Reporter(
         sink.emit { RetryEvent.Retrying(instance = name, attempt = attempt, delay = delay, reasonType = reasonType) }
     }
 
+    fun outlived(attempt: Int, delay: Duration) {
+        sink.emit { RetryEvent.Abandoned(instance = name, attempt = attempt, delay = delay) }
+    }
+
     fun budgetDenied(attempt: Int) {
         sink.emit { RetryEvent.BudgetDenied(name, attempt) }
     }

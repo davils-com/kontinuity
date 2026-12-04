@@ -14,6 +14,17 @@ sealed interface com.davils.kontinuity.retry/RetryEvent : com.davils.kontinuity.
     open val kind // com.davils.kontinuity.retry/RetryEvent.kind|{}kind[0]
         open fun <get-kind>(): com.davils.kontinuity.core/ResilienceKind // com.davils.kontinuity.retry/RetryEvent.kind.<get-kind>|<get-kind>(){}[0]
 
+    final class Abandoned : com.davils.kontinuity.retry/RetryEvent { // com.davils.kontinuity.retry/RetryEvent.Abandoned|null[0]
+        final val attempt // com.davils.kontinuity.retry/RetryEvent.Abandoned.attempt|{}attempt[0]
+            final fun <get-attempt>(): kotlin/Int // com.davils.kontinuity.retry/RetryEvent.Abandoned.attempt.<get-attempt>|<get-attempt>(){}[0]
+        final val delay // com.davils.kontinuity.retry/RetryEvent.Abandoned.delay|{}delay[0]
+            final fun <get-delay>(): kotlin.time/Duration // com.davils.kontinuity.retry/RetryEvent.Abandoned.delay.<get-delay>|<get-delay>(){}[0]
+        final val instance // com.davils.kontinuity.retry/RetryEvent.Abandoned.instance|{}instance[0]
+            final fun <get-instance>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.retry/RetryEvent.Abandoned.instance.<get-instance>|<get-instance>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kontinuity.retry/RetryEvent.Abandoned.toString|toString(){}[0]
+    }
+
     final class BudgetDenied : com.davils.kontinuity.retry/RetryEvent { // com.davils.kontinuity.retry/RetryEvent.BudgetDenied|null[0]
         final val attempt // com.davils.kontinuity.retry/RetryEvent.BudgetDenied.attempt|{}attempt[0]
             final fun <get-attempt>(): kotlin/Int // com.davils.kontinuity.retry/RetryEvent.BudgetDenied.attempt.<get-attempt>|<get-attempt>(){}[0]
@@ -146,6 +157,8 @@ final class com.davils.kontinuity.retry/RetryConfig : com.davils.kore.core.valid
         final fun <get-maxAttempts>(): kotlin/Int // com.davils.kontinuity.retry/RetryConfig.maxAttempts.<get-maxAttempts>|<get-maxAttempts>(){}[0]
     final val onDiscardedResult // com.davils.kontinuity.retry/RetryConfig.onDiscardedResult|{}onDiscardedResult[0]
         final fun <get-onDiscardedResult>(): kotlin/Function1<kotlin/Any?, kotlin/Unit>? // com.davils.kontinuity.retry/RetryConfig.onDiscardedResult.<get-onDiscardedResult>|<get-onDiscardedResult>(){}[0]
+    final val remaining // com.davils.kontinuity.retry/RetryConfig.remaining|{}remaining[0]
+        final fun <get-remaining>(): kotlin.coroutines/SuspendFunction0<kotlin.time/Duration?>? // com.davils.kontinuity.retry/RetryConfig.remaining.<get-remaining>|<get-remaining>(){}[0]
     final val results // com.davils.kontinuity.retry/RetryConfig.results|{}results[0]
         final fun <get-results>(): com.davils.kontinuity.core.filter/ResultFilter // com.davils.kontinuity.retry/RetryConfig.results.<get-results>|<get-results>(){}[0]
 
@@ -183,6 +196,9 @@ final class com.davils.kontinuity.retry/RetryConfigBuilder : com.davils.kore.cor
     final var onDiscardedResult // com.davils.kontinuity.retry/RetryConfigBuilder.onDiscardedResult|{}onDiscardedResult[0]
         final fun <get-onDiscardedResult>(): kotlin/Function1<kotlin/Any?, kotlin/Unit>? // com.davils.kontinuity.retry/RetryConfigBuilder.onDiscardedResult.<get-onDiscardedResult>|<get-onDiscardedResult>(){}[0]
         final fun <set-onDiscardedResult>(kotlin/Function1<kotlin/Any?, kotlin/Unit>?) // com.davils.kontinuity.retry/RetryConfigBuilder.onDiscardedResult.<set-onDiscardedResult>|<set-onDiscardedResult>(kotlin.Function1<kotlin.Any?,kotlin.Unit>?){}[0]
+    final var remaining // com.davils.kontinuity.retry/RetryConfigBuilder.remaining|{}remaining[0]
+        final fun <get-remaining>(): kotlin.coroutines/SuspendFunction0<kotlin.time/Duration?>? // com.davils.kontinuity.retry/RetryConfigBuilder.remaining.<get-remaining>|<get-remaining>(){}[0]
+        final fun <set-remaining>(kotlin.coroutines/SuspendFunction0<kotlin.time/Duration?>?) // com.davils.kontinuity.retry/RetryConfigBuilder.remaining.<set-remaining>|<set-remaining>(kotlin.coroutines.SuspendFunction0<kotlin.time.Duration?>?){}[0]
     final var results // com.davils.kontinuity.retry/RetryConfigBuilder.results|{}results[0]
         final fun <get-results>(): com.davils.kontinuity.core.filter/ResultFilter // com.davils.kontinuity.retry/RetryConfigBuilder.results.<get-results>|<get-results>(){}[0]
         final fun <set-results>(com.davils.kontinuity.core.filter/ResultFilter) // com.davils.kontinuity.retry/RetryConfigBuilder.results.<set-results>|<set-results>(com.davils.kontinuity.core.filter.ResultFilter){}[0]

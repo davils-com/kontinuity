@@ -24,7 +24,7 @@ import java.util.concurrent.CompletionStage
 
 /**
  * Runs the blocking [block] and repeats it as the configuration asks, for Java and blocking code; it waits the
- * backoff with `Thread.sleep` on the calling thread.
+ * backoff with `Thread.sleep` on the calling thread. It never asks [RetryConfig.remaining], which may suspend.
  *
  * An interrupt of the calling thread, during an attempt or a wait, stops the call at once: the interrupt flag is set
  * again, the [InterruptedException] is thrown and the call counts as cancelled. Other fatal errors pass through.

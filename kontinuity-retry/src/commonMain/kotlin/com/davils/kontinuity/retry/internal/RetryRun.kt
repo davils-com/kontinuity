@@ -45,12 +45,27 @@ internal class RetryRun(
     private var attempt: Int = 1
     private var previous: Duration = Duration.ZERO
     private var isConcluded: Boolean = false
+    private var pending: PlannedRetry? = null
 
     init {
         config.budget?.deposit()
     }
 
     fun decide(outcome: Result<Any?>): Decision = outcome.fold(onSuccess = ::judged, onFailure = ::failed)
+
+    fun decideWithoutDeadline(outcome: Result<Any?>): Decision {
+        val decision = decide(outcome)
+        if (decision !is Decision.Again) return decision
+        return proceed(remaining = null)
+    }
+
+    fun proceed(remaining: Duration?): Decision {
+        val plan = checkNotNull(pending) { "The retry planned no attempt" }
+        pending = null
+        val permission = permissionFor(plan, remaining)
+        if (permission == Permission.Granted) return committed(plan)
+        return stopped(plan, permission)
+    }
 
     fun settleOpen(isCancelled: Boolean) {
         if (isConcluded) return
@@ -68,7 +83,7 @@ internal class RetryRun(
     }
 
     private fun retriedOrFailed(failure: Throwable, type: String): Decision {
-        if (permission() == Permission.Granted) return again(failure = failure, result = null, reasonType = type)
+        if (attempt < config.maxAttempts) return planned(failure = failure, result = null, reasonType = type)
         conclude()
         reporter.exhausted(attempt, type)
         return Decision.Fail(failure)
@@ -91,15 +106,10 @@ internal class RetryRun(
     }
 
     private fun retriedOrReturned(result: Any?): Decision {
-        val permission = permission()
-        if (permission == Permission.Granted) {
-            val decision = again(failure = null, result = result, reasonType = RESULT)
-            discard(result)
-            return decision
-        }
+        if (attempt < config.maxAttempts) return planned(failure = null, result = result, reasonType = RESULT)
         conclude()
         reporter.exhausted(attempt, RESULT)
-        return givenUp(result, permission)
+        return givenUp(result, Permission.Exhausted)
     }
 
     private fun givenUp(result: Any?, permission: Permission): Decision {
@@ -114,20 +124,37 @@ internal class RetryRun(
         return Decision.Fail(exhaustion)
     }
 
-    private fun permission(): Permission {
-        if (attempt >= config.maxAttempts) return Permission.Exhausted
+    private fun planned(failure: Throwable?, result: Any?, reasonType: String): Decision {
+        val delay = delayBefore(attempt + 1, failure, result)
+        pending = PlannedRetry(failure = failure, result = result, reasonType = reasonType, delay = delay)
+        return Decision.Again(delay)
+    }
+
+    private fun permissionFor(plan: PlannedRetry, remaining: Duration?): Permission {
+        val isOutlived = remaining != null && plan.delay >= remaining
+        if (isOutlived) {
+            reporter.outlived(attempt = attempt + 1, delay = plan.delay)
+            return Permission.Abandoned
+        }
         val isGranted = config.budget?.tryWithdraw() != false
         if (!isGranted) reporter.budgetDenied(attempt + 1)
         return Permission.Granted.takeIf { isGranted } ?: Permission.Denied
     }
 
-    private fun again(failure: Throwable?, result: Any?, reasonType: String): Decision {
+    private fun committed(plan: PlannedRetry): Decision {
         val next = attempt + 1
-        val delay = delayBefore(next, failure, result)
-        reporter.retrying(attempt = next, delay = delay, reasonType = reasonType)
+        reporter.retrying(attempt = next, delay = plan.delay, reasonType = plan.reasonType)
+        if (plan.failure == null) discard(plan.result)
         attempt = next
-        previous = delay
-        return Decision.Again(delay)
+        previous = plan.delay
+        return Decision.Again(plan.delay)
+    }
+
+    private fun stopped(plan: PlannedRetry, permission: Permission): Decision {
+        conclude()
+        reporter.exhausted(attempt, plan.reasonType)
+        val failure = plan.failure ?: return givenUp(plan.result, permission)
+        return Decision.Fail(failure)
     }
 
     private fun delayBefore(next: Int, failure: Throwable?, result: Any?): Duration {

@@ -43,6 +43,18 @@ private const val ATTEMPTS: Int = 3
 private const val TIMEOUT_SECONDS: Long = 10L
 
 class RetryInteropTest : FunSpec({
+    test("a blocking call never asks for the remaining time") {
+        val retry = instantRetry { remaining = { error(BROKEN) } }
+        val calls = AtomicInteger(0)
+        shouldThrow<IllegalStateException> {
+            retry.executeBlocking {
+                calls.incrementAndGet()
+                error(BROKEN)
+            }
+        }
+        calls.get() shouldBe ATTEMPTS
+    }
+
     test("a blocking call is repeated until it succeeds or its attempts run out") {
         val retry = blockingRetry()
         val calls = AtomicInteger(0)

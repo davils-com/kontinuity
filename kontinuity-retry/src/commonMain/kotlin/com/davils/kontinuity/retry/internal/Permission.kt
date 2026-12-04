@@ -20,4 +20,5 @@ internal enum class Permission {
     Granted,
     Exhausted,
     Denied,
+    Abandoned,
 }

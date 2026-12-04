@@ -46,6 +46,8 @@ private const val INTERVAL_FAILED: String = "An interval function failed and the
 private const val HOOK_FAILED: String = "A discard hook failed and the result was discarded without it"
 private const val WEIGHER_FAILED: String = "A weigher failed and the write was refused"
 private const val LIFETIME_FAILED: String = "A lifetime function failed and the entry expired at once"
+private const val REMAINING_FAILED: String =
+    "A supplier of the remaining time failed and the retry went on as if no time were known"
 
 /**
  * The log of one instance: it writes to the child of the logger of its environment named after the kind of the
@@ -215,5 +217,6 @@ public class InstanceLog(environment: Environment, private val kind: ResilienceK
         Callback.DiscardHook -> HOOK_FAILED
         Callback.Weigher -> WEIGHER_FAILED
         Callback.Lifetime -> LIFETIME_FAILED
+        Callback.Remaining -> REMAINING_FAILED
     }
 }

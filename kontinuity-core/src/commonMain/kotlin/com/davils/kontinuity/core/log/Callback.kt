@@ -88,4 +88,11 @@ public enum class Callback {
      * @since 1.3.0
      */
     Lifetime,
+
+    /**
+     * The supplier of the remaining time of a retry; the retry goes on as if no time were known.
+     *
+     * @since 1.4.0
+     */
+    Remaining,
 }

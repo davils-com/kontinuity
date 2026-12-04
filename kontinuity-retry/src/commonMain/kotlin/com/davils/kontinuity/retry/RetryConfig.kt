@@ -25,6 +25,7 @@ import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.atMost
 import com.davils.kore.core.validation.inRange
 import com.davils.kore.core.validation.validateOrThrow
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val SUBJECT: String = "retry configuration"
@@ -104,6 +105,19 @@ public class RetryConfig internal constructor(builder: RetryConfigBuilder) : Val
      */
     public val budget: RetryBudget? = builder.budget
 
+    /**
+     * Supplies the time that remains for the whole call, such as the time left until its deadline, or null for none:
+     * null by default. The retry asks it after an attempt it would repeat, once the wait before the next attempt is
+     * known; a retry whose wait reaches the remaining time is not made, a [RetryEvent.Abandoned] is emitted and the
+     * call ends with its last failure or its last result, counted as when the attempts run out. A supplier that
+     * answers null knows no time and lets the retry go on. The supplier is foreign code: it runs contained, a failure
+     * of it counts as no answer, and only the cancellation of the caller passes. The blocking form
+     * `executeBlocking` never asks it, because it cannot suspend.
+     *
+     * @since 1.4.0
+     */
+    public val remaining: (suspend () -> Duration?)? = builder.remaining
+
     init {
         validateOrThrow(SUBJECT)
     }
@@ -126,7 +140,8 @@ public class RetryConfig internal constructor(builder: RetryConfigBuilder) : Val
      * @since 1.0.0
      */
     override fun toString(): String = "RetryConfig(maxAttempts=$maxAttempts, backoff=$backoff, " +
-        "failingAfterMaxAttempts=$isFailingAfterMaxAttempts, interval=${interval != null}, budget=${budget != null})"
+        "failingAfterMaxAttempts=$isFailingAfterMaxAttempts, interval=${interval != null}, budget=${budget != null}, " +
+        "remaining=${remaining != null})"
 
     /**
      * The hard ceiling and the default configuration.
