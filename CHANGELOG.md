@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`ResilienceKind.ConcurrencyLimiter` and `ResilienceKind.Throttle`**, with their child loggers
+  `concurrency_limiter` and `throttle`.
 - **`EnvironmentBuilder.entropy(source)` takes an `Entropy` of Kore**, such as one an application shares with every
   Davils library: an entropy of konfetti is taken as it is, `SecureEntropy` of Kore becomes the default and any other
   source is wrapped.

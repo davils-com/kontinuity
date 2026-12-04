@@ -115,12 +115,14 @@ public final class com/davils/kontinuity/core/ResilienceKind : java/lang/Enum {
 	public static final field Bulkhead Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field Cache Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field CircuitBreaker Lcom/davils/kontinuity/core/ResilienceKind;
+	public static final field ConcurrencyLimiter Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field DispatcherBulkhead Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field Fallback Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field Hedge Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field Policy Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field RateLimiter Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field Retry Lcom/davils/kontinuity/core/ResilienceKind;
+	public static final field Throttle Lcom/davils/kontinuity/core/ResilienceKind;
 	public static final field TimeLimiter Lcom/davils/kontinuity/core/ResilienceKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getId ()Ljava/lang/String;

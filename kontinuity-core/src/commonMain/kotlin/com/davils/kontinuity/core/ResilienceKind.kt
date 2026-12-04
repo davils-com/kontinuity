@@ -92,4 +92,18 @@ public enum class ResilienceKind(public val id: String) {
      * @since 1.0.0
      */
     Policy("policy"),
+
+    /**
+     * An adaptive concurrency limiter.
+     *
+     * @since 1.4.0
+     */
+    ConcurrencyLimiter("concurrency-limiter"),
+
+    /**
+     * An adaptive throttle of a client.
+     *
+     * @since 1.4.0
+     */
+    Throttle("throttle"),
 }

@@ -58,6 +58,8 @@ class CallFailureTest : FunSpec({
             "hedge",
             "fallback",
             "policy",
+            "concurrency-limiter",
+            "throttle",
         )
     }
 })
