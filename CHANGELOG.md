@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`EnvironmentBuilder.entropy(source)` takes an `Entropy` of Kore**, such as one an application shares with every
   Davils library: an entropy of konfetti is taken as it is, `SecureEntropy` of Kore becomes the default and any other
   source is wrapped.
+- **`SaturatingService` in `kontinuity-testing`**, a queue model with a capacity, a base latency and a bounded queue
+  that sheds with a `ServiceSaturatedException`, for convergence tests of adaptive limits in virtual time.
+
 ### Changed
 
 - **kontinuity builds on Kore 3.1.0.**

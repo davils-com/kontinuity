@@ -92,6 +92,29 @@ public final class com/davils/kontinuity/testing/RefusingStage : com/davils/kont
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/kontinuity/testing/SaturatingService {
+	public static final field Companion Lcom/davils/kontinuity/testing/SaturatingService$Companion;
+	public static final field HARD_CAPACITY I
+	public synthetic fun <init> (IJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun call (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getBaseLatency-UwyO8pc ()J
+	public final fun getCapacity ()I
+	public final fun getOccupied ()I
+	public final fun getQueueCapacity ()I
+	public final fun getServed ()J
+	public final fun getShed ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/testing/SaturatingService$Companion {
+	public final fun getHARD_LATENCY-UwyO8pc ()J
+}
+
+public final class com/davils/kontinuity/testing/ServiceSaturatedException : java/lang/RuntimeException {
+	public fun <init> ()V
+}
+
 public final class com/davils/kontinuity/testing/TestEnvironmentsKt {
 	public static final fun testEnvironment (Lkotlin/time/TimeSource$WithComparableMarks;Lkotlinx/coroutines/CoroutineScope;JLkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/core/Environment;
 	public static synthetic fun testEnvironment$default (Lkotlin/time/TimeSource$WithComparableMarks;Lkotlinx/coroutines/CoroutineScope;JLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/core/Environment;
