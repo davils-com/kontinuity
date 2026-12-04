@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`kontinuity-adaptive`, a new module for overload protection.** `concurrencyLimiter("api") { }` is a `Stage` that
+  admits calls with `tryAcquire(criticality)` by compare-and-set, without a lock and without ever waiting, while the
+  calls in flight stay below `limit × share` of the `Criticality` of Kore 3.1.0. `CriticalityShares` default to 1.25
+  for critical-plus, 1.0 for critical, 0.9 for sheddable-plus and 0.75 for sheddable, never fall as the criticality
+  rises and let every class in while nothing is in flight. A `LimiterPermit` ends once with `succeeded(latency)`,
+  `dropped()` or `ignored()`; the latencies and drops of a window (100 milliseconds and 10 latencies by default) go to
+  the `LimitAlgorithm` under Kore's `guard`, without a timer: `fixedLimit`, `aimdLimit`, `vegasLimit` or
+  `gradient2Limit` (the default: tolerance 1.5, smoothing 0.2, a long window of 600 windows and a square-root
+  `Headroom`). The limit always stays within the bounds of its algorithm, which never exceed 100,000. `execute` counts
+  a result as a latency, a failure that `drops` records (by default a `CallTimeoutException`) or that another component
+  refused as a drop, and every other failure and the cancellation of the caller as ignored. A refusal is a
+  `ConcurrencyLimitExceededException`. `limit`, `inFlight`, `snapshot()`, the events `Rejected` and `LimitChanged` on
+  the topic `kontinuity.concurrency-limiter`, the meters `kontinuity.concurrency_limiter.calls`, `.limit`,
+  `.in_flight` and `.latency`, and a record at debug level for every new limit.
+- **`adaptiveThrottle("payments") { }`, the client-side adaptive throttling of Google's "Handling Overload".** It
+  rejects a call locally with the probability `max(0, (requests - K × accepts) / (requests + 1))`, K 2.0 by default,
+  over a window of two minutes in 10 buckets on the time source of the environment, and draws from the entropy of the
+  environment, secure randomness by default. Local rejections count as requests; a critical-plus call is never
+  rejected locally but is counted. A `ThrottlePermit` ends once with `accepted()`, `rejected()` or `ignored()`;
+  `execute` counts a failure that `rejections` records (by default a `CallTimeoutException`) or that another component
+  refused as rejected and every other outcome as accepted. A local rejection is a `ThrottledException`. The events
+  `Throttled`, `Started` and `Stopped` on the topic `kontinuity.throttle`, the meters `kontinuity.throttle.calls` and
+  `kontinuity.throttle.probability`, and records of the start and the end of throttling.
 - **`ResilienceKind.ConcurrencyLimiter` and `ResilienceKind.Throttle`**, with their child loggers
   `concurrency_limiter` and `throttle`.
 - **`RetryConfig.remaining`.** A supplier of the time that remains for the whole call, such as the time left to its

@@ -1,0 +1,356 @@
+public final class com/davils/kontinuity/adaptive/AdaptiveThrottle : com/davils/kontinuity/core/Stage {
+	public final fun execute (Lcom/davils/kore/core/concurrency/Criticality;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun execute (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConfig ()Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;
+	public final fun getEvents ()Lkotlinx/coroutines/flow/Flow;
+	public fun getKind ()Lcom/davils/kontinuity/core/ResilienceKind;
+	public fun getName-KZg1Yg0 ()Ljava/lang/String;
+	public final fun getProbability ()D
+	public final fun snapshot ()Lcom/davils/kontinuity/adaptive/ThrottleSnapshot;
+	public fun toString ()Ljava/lang/String;
+	public final fun tryAcquire (Lcom/davils/kore/core/concurrency/Criticality;)Lcom/davils/kontinuity/adaptive/ThrottlePermit;
+	public static synthetic fun tryAcquire$default (Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;Lcom/davils/kore/core/concurrency/Criticality;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/ThrottlePermit;
+}
+
+public final class com/davils/kontinuity/adaptive/AdaptiveThrottleConfig : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig$Companion;
+	public static final field HARD_BUCKETS I
+	public static final field HARD_MULTIPLIER D
+	public static final field MIN_MULTIPLIER D
+	public final fun getBuckets ()I
+	public final fun getMultiplier ()D
+	public final fun getRejections ()Lcom/davils/kontinuity/core/filter/FailureFilter;
+	public final fun getWindow-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/AdaptiveThrottleConfig$Companion {
+	public final fun getDefault ()Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;
+	public final fun getHARD_WINDOW-UwyO8pc ()J
+	public final fun getMIN_WINDOW-UwyO8pc ()J
+}
+
+public final class com/davils/kontinuity/adaptive/AdaptiveThrottleConfigBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getBuckets ()I
+	public final fun getMultiplier ()D
+	public final fun getRejections ()Lcom/davils/kontinuity/core/filter/FailureFilter;
+	public final fun getWindow-UwyO8pc ()J
+	public final fun rejections (Lkotlin/jvm/functions/Function1;)V
+	public final fun setBuckets (I)V
+	public final fun setMultiplier (D)V
+	public final fun setRejections (Lcom/davils/kontinuity/core/filter/FailureFilter;)V
+	public final fun setWindow-LRDsOJo (J)V
+}
+
+public final class com/davils/kontinuity/adaptive/AdaptiveThrottlesKt {
+	public static final fun adaptiveThrottle (Ljava/lang/String;Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;Lcom/davils/kontinuity/core/Environment;)Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;
+	public static final fun adaptiveThrottle (Ljava/lang/String;Lcom/davils/kontinuity/core/Environment;Lkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;
+	public static synthetic fun adaptiveThrottle$default (Ljava/lang/String;Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;Lcom/davils/kontinuity/core/Environment;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;
+	public static synthetic fun adaptiveThrottle$default (Ljava/lang/String;Lcom/davils/kontinuity/core/Environment;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;
+	public static final fun adaptiveThrottleConfig (Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;Lkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;
+	public static synthetic fun adaptiveThrottleConfig$default (Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/AdaptiveThrottleConfig;
+	public static final fun throttled (Lkotlinx/coroutines/flow/Flow;Lcom/davils/kontinuity/adaptive/AdaptiveThrottle;)Lkotlinx/coroutines/flow/Flow;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimitExceededException : com/davils/kontinuity/core/CallRejectedException {
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiter : com/davils/kontinuity/core/Stage {
+	public final fun execute (Lcom/davils/kore/core/concurrency/Criticality;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun execute (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getConfig ()Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;
+	public final fun getEvents ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getInFlight ()I
+	public fun getKind ()Lcom/davils/kontinuity/core/ResilienceKind;
+	public final fun getLimit ()I
+	public fun getName-KZg1Yg0 ()Ljava/lang/String;
+	public final fun snapshot ()Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterSnapshot;
+	public fun toString ()Ljava/lang/String;
+	public final fun tryAcquire (Lcom/davils/kore/core/concurrency/Criticality;)Lcom/davils/kontinuity/adaptive/LimiterPermit;
+	public static synthetic fun tryAcquire$default (Lcom/davils/kontinuity/adaptive/ConcurrencyLimiter;Lcom/davils/kore/core/concurrency/Criticality;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/LimiterPermit;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterConfig : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig$Companion;
+	public static final field HARD_WINDOW_SAMPLES I
+	public final fun getAlgorithm ()Lcom/davils/kontinuity/adaptive/LimitAlgorithm;
+	public final fun getDrops ()Lcom/davils/kontinuity/core/filter/FailureFilter;
+	public final fun getMinWindowSamples ()I
+	public final fun getShares ()Lcom/davils/kontinuity/adaptive/CriticalityShares;
+	public final fun getWindow-UwyO8pc ()J
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterConfig$Companion {
+	public final fun getDefault ()Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;
+	public final fun getHARD_WINDOW-UwyO8pc ()J
+	public final fun getMIN_WINDOW-UwyO8pc ()J
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterConfigBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun drops (Lkotlin/jvm/functions/Function1;)V
+	public final fun getAlgorithm ()Lcom/davils/kontinuity/adaptive/LimitAlgorithm;
+	public final fun getDrops ()Lcom/davils/kontinuity/core/filter/FailureFilter;
+	public final fun getMinWindowSamples ()I
+	public final fun getShares ()Lcom/davils/kontinuity/adaptive/CriticalityShares;
+	public final fun getWindow-UwyO8pc ()J
+	public final fun setAlgorithm (Lcom/davils/kontinuity/adaptive/LimitAlgorithm;)V
+	public final fun setDrops (Lcom/davils/kontinuity/core/filter/FailureFilter;)V
+	public final fun setMinWindowSamples (I)V
+	public final fun setShares (Lcom/davils/kontinuity/adaptive/CriticalityShares;)V
+	public final fun setWindow-LRDsOJo (J)V
+	public final fun shares (Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class com/davils/kontinuity/adaptive/ConcurrencyLimiterEvent : com/davils/kontinuity/core/ResilienceEvent {
+	public static final field Companion Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterEvent$Companion;
+	public fun getKind ()Lcom/davils/kontinuity/core/ResilienceKind;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterEvent$LimitChanged : com/davils/kontinuity/adaptive/ConcurrencyLimiterEvent {
+	public fun getInstance-KZg1Yg0 ()Ljava/lang/String;
+	public final fun getLimit ()I
+	public final fun getPrevious ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterEvent$Rejected : com/davils/kontinuity/adaptive/ConcurrencyLimiterEvent {
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
+	public final fun getInFlight ()I
+	public fun getInstance-KZg1Yg0 ()Ljava/lang/String;
+	public final fun getLimit ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimiterSnapshot {
+	public final fun getAdmitted ()J
+	public final fun getDropped ()J
+	public final fun getIgnored ()J
+	public final fun getInFlight ()I
+	public final fun getLimit ()I
+	public final fun getRejected ()J
+	public final fun getSucceeded ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ConcurrencyLimitersKt {
+	public static final fun concurrencyLimited (Lkotlinx/coroutines/flow/Flow;Lcom/davils/kontinuity/adaptive/ConcurrencyLimiter;)Lkotlinx/coroutines/flow/Flow;
+	public static final fun concurrencyLimiter (Ljava/lang/String;Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;Lcom/davils/kontinuity/core/Environment;)Lcom/davils/kontinuity/adaptive/ConcurrencyLimiter;
+	public static final fun concurrencyLimiter (Ljava/lang/String;Lcom/davils/kontinuity/core/Environment;Lkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/adaptive/ConcurrencyLimiter;
+	public static synthetic fun concurrencyLimiter$default (Ljava/lang/String;Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;Lcom/davils/kontinuity/core/Environment;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/ConcurrencyLimiter;
+	public static synthetic fun concurrencyLimiter$default (Ljava/lang/String;Lcom/davils/kontinuity/core/Environment;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/ConcurrencyLimiter;
+	public static final fun concurrencyLimiterConfig (Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;Lkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;
+	public static synthetic fun concurrencyLimiterConfig$default (Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/ConcurrencyLimiterConfig;
+	public static final fun criticalityShares (Lcom/davils/kontinuity/adaptive/CriticalityShares;Lkotlin/jvm/functions/Function1;)Lcom/davils/kontinuity/adaptive/CriticalityShares;
+	public static synthetic fun criticalityShares$default (Lcom/davils/kontinuity/adaptive/CriticalityShares;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/CriticalityShares;
+}
+
+public final class com/davils/kontinuity/adaptive/CriticalityShares : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kontinuity/adaptive/CriticalityShares$Companion;
+	public static final field HARD_SHARE D
+	public static final field MIN_SHARE D
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCritical ()D
+	public final fun getCriticalPlus ()D
+	public final fun getSheddable ()D
+	public final fun getSheddablePlus ()D
+	public fun hashCode ()I
+	public final fun shareOf (Lcom/davils/kore/core/concurrency/Criticality;)D
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/CriticalityShares$Companion {
+	public final fun getDefault ()Lcom/davils/kontinuity/adaptive/CriticalityShares;
+}
+
+public final class com/davils/kontinuity/adaptive/CriticalitySharesBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getCritical ()D
+	public final fun getCriticalPlus ()D
+	public final fun getSheddable ()D
+	public final fun getSheddablePlus ()D
+	public final fun setCritical (D)V
+	public final fun setCriticalPlus (D)V
+	public final fun setSheddable (D)V
+	public final fun setSheddablePlus (D)V
+}
+
+public abstract interface class com/davils/kontinuity/adaptive/Headroom {
+}
+
+public final class com/davils/kontinuity/adaptive/Headroom$Constant : com/davils/kontinuity/adaptive/Headroom, com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCalls ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/Headroom$Logarithm : com/davils/kontinuity/adaptive/Headroom {
+	public static final field INSTANCE Lcom/davils/kontinuity/adaptive/Headroom$Logarithm;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/Headroom$SquareRoot : com/davils/kontinuity/adaptive/Headroom {
+	public static final field INSTANCE Lcom/davils/kontinuity/adaptive/Headroom$SquareRoot;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kontinuity/adaptive/LimitAlgorithm : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Companion;
+	public static final field HARD_LIMIT I
+	public static final field HARD_LONG_WINDOW I
+	public static final field HARD_PROBE_MULTIPLIER I
+	public static final field HARD_TOLERANCE D
+	public static final field MAX_BACKOFF D
+	public static final field MIN_BACKOFF D
+	public static final field MIN_LONG_WINDOW I
+	public static final field MIN_SMOOTHING D
+	public abstract fun getInitial ()I
+	public abstract fun getMax ()I
+	public abstract fun getMin ()I
+}
+
+public final class com/davils/kontinuity/adaptive/LimitAlgorithm$Aimd : com/davils/kontinuity/adaptive/LimitAlgorithm {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackoff ()D
+	public fun getInitial ()I
+	public fun getMax ()I
+	public fun getMin ()I
+	public final fun getTimeout-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/LimitAlgorithm$Companion {
+	public static final field HARD_LIMIT I
+	public static final field HARD_LONG_WINDOW I
+	public static final field HARD_PROBE_MULTIPLIER I
+	public static final field HARD_TOLERANCE D
+	public static final field MAX_BACKOFF D
+	public static final field MIN_BACKOFF D
+	public static final field MIN_LONG_WINDOW I
+	public static final field MIN_SMOOTHING D
+	public final fun getHARD_TIMEOUT-UwyO8pc ()J
+}
+
+public final class com/davils/kontinuity/adaptive/LimitAlgorithm$Fixed : com/davils/kontinuity/adaptive/LimitAlgorithm {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getInitial ()I
+	public final fun getLimit ()I
+	public fun getMax ()I
+	public fun getMin ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/LimitAlgorithm$Gradient2 : com/davils/kontinuity/adaptive/LimitAlgorithm {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getInitial ()I
+	public final fun getLongWindow ()I
+	public fun getMax ()I
+	public fun getMin ()I
+	public final fun getQueue ()Lcom/davils/kontinuity/adaptive/Headroom;
+	public final fun getSmoothing ()D
+	public final fun getTolerance ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/LimitAlgorithm$Vegas : com/davils/kontinuity/adaptive/LimitAlgorithm {
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getInitial ()I
+	public fun getMax ()I
+	public fun getMin ()I
+	public final fun getProbeMultiplier ()I
+	public final fun getSmoothing ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/kontinuity/adaptive/LimitAlgorithmsKt {
+	public static final fun aimdLimit-9VgGkz4 (IIIDJ)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Aimd;
+	public static synthetic fun aimdLimit-9VgGkz4$default (IIIDJILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Aimd;
+	public static final fun constantHeadroom (I)Lcom/davils/kontinuity/adaptive/Headroom$Constant;
+	public static final fun fixedLimit (I)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Fixed;
+	public static final fun gradient2Limit (IIIDDILcom/davils/kontinuity/adaptive/Headroom;)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Gradient2;
+	public static synthetic fun gradient2Limit$default (IIIDDILcom/davils/kontinuity/adaptive/Headroom;ILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Gradient2;
+	public static final fun vegasLimit (IIIDI)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Vegas;
+	public static synthetic fun vegasLimit$default (IIIDIILjava/lang/Object;)Lcom/davils/kontinuity/adaptive/LimitAlgorithm$Vegas;
+}
+
+public final class com/davils/kontinuity/adaptive/LimiterPermit {
+	public final fun dropped ()V
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
+	public final fun getHeld-UwyO8pc ()J
+	public final fun ignored ()V
+	public final fun isReleased ()Z
+	public final fun succeeded-LRDsOJo (J)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/davils/kontinuity/adaptive/ThrottleEvent : com/davils/kontinuity/core/ResilienceEvent {
+	public static final field Companion Lcom/davils/kontinuity/adaptive/ThrottleEvent$Companion;
+	public fun getKind ()Lcom/davils/kontinuity/core/ResilienceKind;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottleEvent$Companion {
+	public final fun getTOPIC ()Lcom/davils/konfetti/core/TopicKey;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottleEvent$Started : com/davils/kontinuity/adaptive/ThrottleEvent {
+	public fun getInstance-KZg1Yg0 ()Ljava/lang/String;
+	public final fun getProbability ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottleEvent$Stopped : com/davils/kontinuity/adaptive/ThrottleEvent {
+	public fun getInstance-KZg1Yg0 ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottleEvent$Throttled : com/davils/kontinuity/adaptive/ThrottleEvent {
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
+	public fun getInstance-KZg1Yg0 ()Ljava/lang/String;
+	public final fun getProbability ()D
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottlePermit {
+	public final fun accepted ()V
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
+	public final fun ignored ()V
+	public final fun isReleased ()Z
+	public final fun rejected ()V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottleSnapshot {
+	public final fun getAccepted ()J
+	public final fun getAccepts ()J
+	public final fun getIgnored ()J
+	public final fun getProbability ()D
+	public final fun getRejected ()J
+	public final fun getRequests ()J
+	public final fun getThrottled ()J
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/kontinuity/adaptive/ThrottledException : com/davils/kontinuity/core/CallRejectedException {
+	public final fun getCriticality ()Lcom/davils/kore/core/concurrency/Criticality;
+}
+

@@ -32,6 +32,7 @@ check:
       - ":kontinuity-time-limiter:clean"
       - ":kontinuity-cache:clean"
       - ":kontinuity-hedge:clean"
+      - ":kontinuity-adaptive:clean"
       - ":kontinuity-policy:clean"
       - ":kontinuity-testing:clean"
     tasks:
@@ -43,6 +44,7 @@ check:
       - ":kontinuity-time-limiter:jvmJar"
       - ":kontinuity-cache:jvmJar"
       - ":kontinuity-hedge:jvmJar"
+      - ":kontinuity-adaptive:jvmJar"
       - ":kontinuity-policy:jvmJar"
       - ":kontinuity-testing:jvmJar"
     artifacts:
@@ -54,6 +56,7 @@ check:
       - "kontinuity-time-limiter/build/libs/*.jar"
       - "kontinuity-cache/build/libs/*.jar"
       - "kontinuity-hedge/build/libs/*.jar"
+      - "kontinuity-adaptive/build/libs/*.jar"
       - "kontinuity-policy/build/libs/*.jar"
       - "kontinuity-testing/build/libs/*.jar"
 
@@ -92,6 +95,7 @@ publish:
     - ":kontinuity-time-limiter:publishAllPublicationsToDavilsRepository"
     - ":kontinuity-cache:publishAllPublicationsToDavilsRepository"
     - ":kontinuity-hedge:publishAllPublicationsToDavilsRepository"
+    - ":kontinuity-adaptive:publishAllPublicationsToDavilsRepository"
     - ":kontinuity-policy:publishAllPublicationsToDavilsRepository"
     - ":kontinuity-testing:publishAllPublicationsToDavilsRepository"
     - ":kontinuity-bom:publishAllPublicationsToDavilsRepository"
@@ -177,6 +181,15 @@ release:
       - path: com/davils/kontinuity-hedge
         artifact: kontinuity-hedge
         task: ":kontinuity-hedge:publishKotlinMultiplatformPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-adaptive-jvm
+        artifact: kontinuity-adaptive-jvm
+        task: ":kontinuity-adaptive:publishJvmPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-adaptive-wasm-js
+        artifact: kontinuity-adaptive-wasm-js
+        task: ":kontinuity-adaptive:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-adaptive
+        artifact: kontinuity-adaptive
+        task: ":kontinuity-adaptive:publishKotlinMultiplatformPublicationToDavilsRepository"
       - path: com/davils/kontinuity-policy-jvm
         artifact: kontinuity-policy-jvm
         task: ":kontinuity-policy:publishJvmPublicationToDavilsRepository"
@@ -216,6 +229,8 @@ release:
       - "kontinuity-cache/build/libs/*.klib"
       - "kontinuity-hedge/build/libs/*.jar"
       - "kontinuity-hedge/build/libs/*.klib"
+      - "kontinuity-adaptive/build/libs/*.jar"
+      - "kontinuity-adaptive/build/libs/*.klib"
       - "kontinuity-policy/build/libs/*.jar"
       - "kontinuity-policy/build/libs/*.klib"
       - "kontinuity-testing/build/libs/*.jar"

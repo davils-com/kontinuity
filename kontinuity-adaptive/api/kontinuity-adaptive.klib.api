@@ -1,0 +1,470 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.davils:kontinuity-adaptive>
+sealed interface com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent : com.davils.kontinuity.core/ResilienceEvent { // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent|null[0]
+    open val kind // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.kind|{}kind[0]
+        open fun <get-kind>(): com.davils.kontinuity.core/ResilienceKind // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.kind.<get-kind>|<get-kind>(){}[0]
+
+    final class LimitChanged : com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent { // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged|null[0]
+        final val instance // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.instance|{}instance[0]
+            final fun <get-instance>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.instance.<get-instance>|<get-instance>(){}[0]
+        final val limit // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.limit|{}limit[0]
+            final fun <get-limit>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.limit.<get-limit>|<get-limit>(){}[0]
+        final val previous // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.previous|{}previous[0]
+            final fun <get-previous>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.previous.<get-previous>|<get-previous>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.LimitChanged.toString|toString(){}[0]
+    }
+
+    final class Rejected : com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent { // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected|null[0]
+        final val criticality // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.criticality|{}criticality[0]
+            final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.criticality.<get-criticality>|<get-criticality>(){}[0]
+        final val inFlight // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.inFlight|{}inFlight[0]
+            final fun <get-inFlight>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.inFlight.<get-inFlight>|<get-inFlight>(){}[0]
+        final val instance // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.instance|{}instance[0]
+            final fun <get-instance>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.instance.<get-instance>|<get-instance>(){}[0]
+        final val limit // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.limit|{}limit[0]
+            final fun <get-limit>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.limit.<get-limit>|<get-limit>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Rejected.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Companion|null[0]
+        final val TOPIC // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent> // com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+sealed interface com.davils.kontinuity.adaptive/Headroom { // com.davils.kontinuity.adaptive/Headroom|null[0]
+    final class Constant : com.davils.kontinuity.adaptive/Headroom, com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.adaptive/Headroom.Constant|null[0]
+        final val calls // com.davils.kontinuity.adaptive/Headroom.Constant.calls|{}calls[0]
+            final fun <get-calls>(): kotlin/Int // com.davils.kontinuity.adaptive/Headroom.Constant.calls.<get-calls>|<get-calls>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/Headroom.Constant.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.adaptive/Headroom.Constant.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kontinuity.adaptive/Headroom.Constant.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/Headroom.Constant.toString|toString(){}[0]
+    }
+
+    final object Logarithm : com.davils.kontinuity.adaptive/Headroom { // com.davils.kontinuity.adaptive/Headroom.Logarithm|null[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/Headroom.Logarithm.toString|toString(){}[0]
+    }
+
+    final object SquareRoot : com.davils.kontinuity.adaptive/Headroom { // com.davils.kontinuity.adaptive/Headroom.SquareRoot|null[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/Headroom.SquareRoot.toString|toString(){}[0]
+    }
+}
+
+sealed interface com.davils.kontinuity.adaptive/LimitAlgorithm : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.adaptive/LimitAlgorithm|null[0]
+    abstract val initial // com.davils.kontinuity.adaptive/LimitAlgorithm.initial|{}initial[0]
+        abstract fun <get-initial>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.initial.<get-initial>|<get-initial>(){}[0]
+    abstract val max // com.davils.kontinuity.adaptive/LimitAlgorithm.max|{}max[0]
+        abstract fun <get-max>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.max.<get-max>|<get-max>(){}[0]
+    abstract val min // com.davils.kontinuity.adaptive/LimitAlgorithm.min|{}min[0]
+        abstract fun <get-min>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.min.<get-min>|<get-min>(){}[0]
+
+    final class Aimd : com.davils.kontinuity.adaptive/LimitAlgorithm { // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd|null[0]
+        final val backoff // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.backoff|{}backoff[0]
+            final fun <get-backoff>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.backoff.<get-backoff>|<get-backoff>(){}[0]
+        final val initial // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.initial|{}initial[0]
+            final fun <get-initial>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.initial.<get-initial>|<get-initial>(){}[0]
+        final val max // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.max|{}max[0]
+            final fun <get-max>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.max.<get-max>|<get-max>(){}[0]
+        final val min // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.min|{}min[0]
+            final fun <get-min>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.min.<get-min>|<get-min>(){}[0]
+        final val timeout // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.timeout|{}timeout[0]
+            final fun <get-timeout>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd.toString|toString(){}[0]
+    }
+
+    final class Fixed : com.davils.kontinuity.adaptive/LimitAlgorithm { // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed|null[0]
+        final val initial // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.initial|{}initial[0]
+            final fun <get-initial>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.initial.<get-initial>|<get-initial>(){}[0]
+        final val limit // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.limit|{}limit[0]
+            final fun <get-limit>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.limit.<get-limit>|<get-limit>(){}[0]
+        final val max // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.max|{}max[0]
+            final fun <get-max>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.max.<get-max>|<get-max>(){}[0]
+        final val min // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.min|{}min[0]
+            final fun <get-min>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.min.<get-min>|<get-min>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed.toString|toString(){}[0]
+    }
+
+    final class Gradient2 : com.davils.kontinuity.adaptive/LimitAlgorithm { // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2|null[0]
+        final val initial // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.initial|{}initial[0]
+            final fun <get-initial>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.initial.<get-initial>|<get-initial>(){}[0]
+        final val longWindow // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.longWindow|{}longWindow[0]
+            final fun <get-longWindow>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.longWindow.<get-longWindow>|<get-longWindow>(){}[0]
+        final val max // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.max|{}max[0]
+            final fun <get-max>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.max.<get-max>|<get-max>(){}[0]
+        final val min // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.min|{}min[0]
+            final fun <get-min>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.min.<get-min>|<get-min>(){}[0]
+        final val queue // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.queue|{}queue[0]
+            final fun <get-queue>(): com.davils.kontinuity.adaptive/Headroom // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.queue.<get-queue>|<get-queue>(){}[0]
+        final val smoothing // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.smoothing|{}smoothing[0]
+            final fun <get-smoothing>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.smoothing.<get-smoothing>|<get-smoothing>(){}[0]
+        final val tolerance // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.tolerance|{}tolerance[0]
+            final fun <get-tolerance>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.tolerance.<get-tolerance>|<get-tolerance>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2.toString|toString(){}[0]
+    }
+
+    final class Vegas : com.davils.kontinuity.adaptive/LimitAlgorithm { // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas|null[0]
+        final val initial // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.initial|{}initial[0]
+            final fun <get-initial>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.initial.<get-initial>|<get-initial>(){}[0]
+        final val max // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.max|{}max[0]
+            final fun <get-max>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.max.<get-max>|<get-max>(){}[0]
+        final val min // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.min|{}min[0]
+            final fun <get-min>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.min.<get-min>|<get-min>(){}[0]
+        final val probeMultiplier // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.probeMultiplier|{}probeMultiplier[0]
+            final fun <get-probeMultiplier>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.probeMultiplier.<get-probeMultiplier>|<get-probeMultiplier>(){}[0]
+        final val smoothing // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.smoothing|{}smoothing[0]
+            final fun <get-smoothing>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.smoothing.<get-smoothing>|<get-smoothing>(){}[0]
+
+        final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion|null[0]
+        final const val HARD_LIMIT // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_LIMIT|{}HARD_LIMIT[0]
+            final fun <get-HARD_LIMIT>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_LIMIT.<get-HARD_LIMIT>|<get-HARD_LIMIT>(){}[0]
+        final const val HARD_LONG_WINDOW // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_LONG_WINDOW|{}HARD_LONG_WINDOW[0]
+            final fun <get-HARD_LONG_WINDOW>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_LONG_WINDOW.<get-HARD_LONG_WINDOW>|<get-HARD_LONG_WINDOW>(){}[0]
+        final const val HARD_PROBE_MULTIPLIER // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_PROBE_MULTIPLIER|{}HARD_PROBE_MULTIPLIER[0]
+            final fun <get-HARD_PROBE_MULTIPLIER>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_PROBE_MULTIPLIER.<get-HARD_PROBE_MULTIPLIER>|<get-HARD_PROBE_MULTIPLIER>(){}[0]
+        final const val HARD_TOLERANCE // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_TOLERANCE|{}HARD_TOLERANCE[0]
+            final fun <get-HARD_TOLERANCE>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_TOLERANCE.<get-HARD_TOLERANCE>|<get-HARD_TOLERANCE>(){}[0]
+        final const val MAX_BACKOFF // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MAX_BACKOFF|{}MAX_BACKOFF[0]
+            final fun <get-MAX_BACKOFF>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MAX_BACKOFF.<get-MAX_BACKOFF>|<get-MAX_BACKOFF>(){}[0]
+        final const val MIN_BACKOFF // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MIN_BACKOFF|{}MIN_BACKOFF[0]
+            final fun <get-MIN_BACKOFF>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MIN_BACKOFF.<get-MIN_BACKOFF>|<get-MIN_BACKOFF>(){}[0]
+        final const val MIN_LONG_WINDOW // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MIN_LONG_WINDOW|{}MIN_LONG_WINDOW[0]
+            final fun <get-MIN_LONG_WINDOW>(): kotlin/Int // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MIN_LONG_WINDOW.<get-MIN_LONG_WINDOW>|<get-MIN_LONG_WINDOW>(){}[0]
+        final const val MIN_SMOOTHING // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MIN_SMOOTHING|{}MIN_SMOOTHING[0]
+            final fun <get-MIN_SMOOTHING>(): kotlin/Double // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.MIN_SMOOTHING.<get-MIN_SMOOTHING>|<get-MIN_SMOOTHING>(){}[0]
+
+        final val HARD_TIMEOUT // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_TIMEOUT|{}HARD_TIMEOUT[0]
+            final fun <get-HARD_TIMEOUT>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/LimitAlgorithm.Companion.HARD_TIMEOUT.<get-HARD_TIMEOUT>|<get-HARD_TIMEOUT>(){}[0]
+    }
+}
+
+sealed interface com.davils.kontinuity.adaptive/ThrottleEvent : com.davils.kontinuity.core/ResilienceEvent { // com.davils.kontinuity.adaptive/ThrottleEvent|null[0]
+    open val kind // com.davils.kontinuity.adaptive/ThrottleEvent.kind|{}kind[0]
+        open fun <get-kind>(): com.davils.kontinuity.core/ResilienceKind // com.davils.kontinuity.adaptive/ThrottleEvent.kind.<get-kind>|<get-kind>(){}[0]
+
+    final class Started : com.davils.kontinuity.adaptive/ThrottleEvent { // com.davils.kontinuity.adaptive/ThrottleEvent.Started|null[0]
+        final val instance // com.davils.kontinuity.adaptive/ThrottleEvent.Started.instance|{}instance[0]
+            final fun <get-instance>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/ThrottleEvent.Started.instance.<get-instance>|<get-instance>(){}[0]
+        final val probability // com.davils.kontinuity.adaptive/ThrottleEvent.Started.probability|{}probability[0]
+            final fun <get-probability>(): kotlin/Double // com.davils.kontinuity.adaptive/ThrottleEvent.Started.probability.<get-probability>|<get-probability>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ThrottleEvent.Started.toString|toString(){}[0]
+    }
+
+    final class Stopped : com.davils.kontinuity.adaptive/ThrottleEvent { // com.davils.kontinuity.adaptive/ThrottleEvent.Stopped|null[0]
+        final val instance // com.davils.kontinuity.adaptive/ThrottleEvent.Stopped.instance|{}instance[0]
+            final fun <get-instance>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/ThrottleEvent.Stopped.instance.<get-instance>|<get-instance>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ThrottleEvent.Stopped.toString|toString(){}[0]
+    }
+
+    final class Throttled : com.davils.kontinuity.adaptive/ThrottleEvent { // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled|null[0]
+        final val criticality // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.criticality|{}criticality[0]
+            final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.criticality.<get-criticality>|<get-criticality>(){}[0]
+        final val instance // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.instance|{}instance[0]
+            final fun <get-instance>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.instance.<get-instance>|<get-instance>(){}[0]
+        final val probability // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.probability|{}probability[0]
+            final fun <get-probability>(): kotlin/Double // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.probability.<get-probability>|<get-probability>(){}[0]
+
+        final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ThrottleEvent.Throttled.toString|toString(){}[0]
+    }
+
+    final object Companion { // com.davils.kontinuity.adaptive/ThrottleEvent.Companion|null[0]
+        final val TOPIC // com.davils.kontinuity.adaptive/ThrottleEvent.Companion.TOPIC|{}TOPIC[0]
+            final fun <get-TOPIC>(): com.davils.konfetti.core/TopicKey<com.davils.kontinuity.adaptive/ThrottleEvent> // com.davils.kontinuity.adaptive/ThrottleEvent.Companion.TOPIC.<get-TOPIC>|<get-TOPIC>(){}[0]
+    }
+}
+
+final class com.davils.kontinuity.adaptive/AdaptiveThrottle : com.davils.kontinuity.core/Stage { // com.davils.kontinuity.adaptive/AdaptiveThrottle|null[0]
+    final val config // com.davils.kontinuity.adaptive/AdaptiveThrottle.config|{}config[0]
+        final fun <get-config>(): com.davils.kontinuity.adaptive/AdaptiveThrottleConfig // com.davils.kontinuity.adaptive/AdaptiveThrottle.config.<get-config>|<get-config>(){}[0]
+    final val events // com.davils.kontinuity.adaptive/AdaptiveThrottle.events|{}events[0]
+        final fun <get-events>(): kotlinx.coroutines.flow/Flow<com.davils.kontinuity.adaptive/ThrottleEvent> // com.davils.kontinuity.adaptive/AdaptiveThrottle.events.<get-events>|<get-events>(){}[0]
+    final val kind // com.davils.kontinuity.adaptive/AdaptiveThrottle.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kontinuity.core/ResilienceKind // com.davils.kontinuity.adaptive/AdaptiveThrottle.kind.<get-kind>|<get-kind>(){}[0]
+    final val name // com.davils.kontinuity.adaptive/AdaptiveThrottle.name|{}name[0]
+        final fun <get-name>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/AdaptiveThrottle.name.<get-name>|<get-name>(){}[0]
+    final val probability // com.davils.kontinuity.adaptive/AdaptiveThrottle.probability|{}probability[0]
+        final fun <get-probability>(): kotlin/Double // com.davils.kontinuity.adaptive/AdaptiveThrottle.probability.<get-probability>|<get-probability>(){}[0]
+
+    final fun snapshot(): com.davils.kontinuity.adaptive/ThrottleSnapshot // com.davils.kontinuity.adaptive/AdaptiveThrottle.snapshot|snapshot(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/AdaptiveThrottle.toString|toString(){}[0]
+    final fun tryAcquire(com.davils.kore.core.concurrency/Criticality = ...): com.davils.kontinuity.adaptive/ThrottlePermit? // com.davils.kontinuity.adaptive/AdaptiveThrottle.tryAcquire|tryAcquire(com.davils.kore.core.concurrency.Criticality){}[0]
+    final suspend fun <#A1: kotlin/Any?> execute(com.davils.kore.core.concurrency/Criticality, kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.davils.kontinuity.adaptive/AdaptiveThrottle.execute|execute(com.davils.kore.core.concurrency.Criticality;kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+    final suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.davils.kontinuity.adaptive/AdaptiveThrottle.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+}
+
+final class com.davils.kontinuity.adaptive/AdaptiveThrottleConfig : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig|null[0]
+    final val buckets // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.buckets|{}buckets[0]
+        final fun <get-buckets>(): kotlin/Int // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.buckets.<get-buckets>|<get-buckets>(){}[0]
+    final val multiplier // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.multiplier|{}multiplier[0]
+        final fun <get-multiplier>(): kotlin/Double // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.multiplier.<get-multiplier>|<get-multiplier>(){}[0]
+    final val rejections // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.rejections|{}rejections[0]
+        final fun <get-rejections>(): com.davils.kontinuity.core.filter/FailureFilter // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.rejections.<get-rejections>|<get-rejections>(){}[0]
+    final val window // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.window|{}window[0]
+        final fun <get-window>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.window.<get-window>|<get-window>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion|null[0]
+        final const val HARD_BUCKETS // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.HARD_BUCKETS|{}HARD_BUCKETS[0]
+            final fun <get-HARD_BUCKETS>(): kotlin/Int // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.HARD_BUCKETS.<get-HARD_BUCKETS>|<get-HARD_BUCKETS>(){}[0]
+        final const val HARD_MULTIPLIER // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.HARD_MULTIPLIER|{}HARD_MULTIPLIER[0]
+            final fun <get-HARD_MULTIPLIER>(): kotlin/Double // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.HARD_MULTIPLIER.<get-HARD_MULTIPLIER>|<get-HARD_MULTIPLIER>(){}[0]
+        final const val MIN_MULTIPLIER // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.MIN_MULTIPLIER|{}MIN_MULTIPLIER[0]
+            final fun <get-MIN_MULTIPLIER>(): kotlin/Double // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.MIN_MULTIPLIER.<get-MIN_MULTIPLIER>|<get-MIN_MULTIPLIER>(){}[0]
+
+        final val Default // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kontinuity.adaptive/AdaptiveThrottleConfig // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.Default.<get-Default>|<get-Default>(){}[0]
+        final val HARD_WINDOW // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.HARD_WINDOW|{}HARD_WINDOW[0]
+            final fun <get-HARD_WINDOW>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.HARD_WINDOW.<get-HARD_WINDOW>|<get-HARD_WINDOW>(){}[0]
+        final val MIN_WINDOW // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.MIN_WINDOW|{}MIN_WINDOW[0]
+            final fun <get-MIN_WINDOW>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/AdaptiveThrottleConfig.Companion.MIN_WINDOW.<get-MIN_WINDOW>|<get-MIN_WINDOW>(){}[0]
+    }
+}
+
+final class com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kontinuity.adaptive/AdaptiveThrottleConfig> { // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder|null[0]
+    final var buckets // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.buckets|{}buckets[0]
+        final fun <get-buckets>(): kotlin/Int // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.buckets.<get-buckets>|<get-buckets>(){}[0]
+        final fun <set-buckets>(kotlin/Int) // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.buckets.<set-buckets>|<set-buckets>(kotlin.Int){}[0]
+    final var multiplier // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.multiplier|{}multiplier[0]
+        final fun <get-multiplier>(): kotlin/Double // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.multiplier.<get-multiplier>|<get-multiplier>(){}[0]
+        final fun <set-multiplier>(kotlin/Double) // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.multiplier.<set-multiplier>|<set-multiplier>(kotlin.Double){}[0]
+    final var rejections // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.rejections|{}rejections[0]
+        final fun <get-rejections>(): com.davils.kontinuity.core.filter/FailureFilter // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.rejections.<get-rejections>|<get-rejections>(){}[0]
+        final fun <set-rejections>(com.davils.kontinuity.core.filter/FailureFilter) // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.rejections.<set-rejections>|<set-rejections>(com.davils.kontinuity.core.filter.FailureFilter){}[0]
+    final var window // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.window|{}window[0]
+        final fun <get-window>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.window.<get-window>|<get-window>(){}[0]
+        final fun <set-window>(kotlin.time/Duration) // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.window.<set-window>|<set-window>(kotlin.time.Duration){}[0]
+
+    final fun rejections(kotlin/Function1<com.davils.kontinuity.core.filter/FailureFilterBuilder, kotlin/Unit>) // com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder.rejections|rejections(kotlin.Function1<com.davils.kontinuity.core.filter.FailureFilterBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ConcurrencyLimitExceededException : com.davils.kontinuity.core/CallRejectedException { // com.davils.kontinuity.adaptive/ConcurrencyLimitExceededException|null[0]
+    final val criticality // com.davils.kontinuity.adaptive/ConcurrencyLimitExceededException.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality // com.davils.kontinuity.adaptive/ConcurrencyLimitExceededException.criticality.<get-criticality>|<get-criticality>(){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ConcurrencyLimiter : com.davils.kontinuity.core/Stage { // com.davils.kontinuity.adaptive/ConcurrencyLimiter|null[0]
+    final val config // com.davils.kontinuity.adaptive/ConcurrencyLimiter.config|{}config[0]
+        final fun <get-config>(): com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig // com.davils.kontinuity.adaptive/ConcurrencyLimiter.config.<get-config>|<get-config>(){}[0]
+    final val events // com.davils.kontinuity.adaptive/ConcurrencyLimiter.events|{}events[0]
+        final fun <get-events>(): kotlinx.coroutines.flow/Flow<com.davils.kontinuity.adaptive/ConcurrencyLimiterEvent> // com.davils.kontinuity.adaptive/ConcurrencyLimiter.events.<get-events>|<get-events>(){}[0]
+    final val inFlight // com.davils.kontinuity.adaptive/ConcurrencyLimiter.inFlight|{}inFlight[0]
+        final fun <get-inFlight>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiter.inFlight.<get-inFlight>|<get-inFlight>(){}[0]
+    final val kind // com.davils.kontinuity.adaptive/ConcurrencyLimiter.kind|{}kind[0]
+        final fun <get-kind>(): com.davils.kontinuity.core/ResilienceKind // com.davils.kontinuity.adaptive/ConcurrencyLimiter.kind.<get-kind>|<get-kind>(){}[0]
+    final val limit // com.davils.kontinuity.adaptive/ConcurrencyLimiter.limit|{}limit[0]
+        final fun <get-limit>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiter.limit.<get-limit>|<get-limit>(){}[0]
+    final val name // com.davils.kontinuity.adaptive/ConcurrencyLimiter.name|{}name[0]
+        final fun <get-name>(): com.davils.kontinuity.core/InstanceName // com.davils.kontinuity.adaptive/ConcurrencyLimiter.name.<get-name>|<get-name>(){}[0]
+
+    final fun snapshot(): com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot // com.davils.kontinuity.adaptive/ConcurrencyLimiter.snapshot|snapshot(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ConcurrencyLimiter.toString|toString(){}[0]
+    final fun tryAcquire(com.davils.kore.core.concurrency/Criticality = ...): com.davils.kontinuity.adaptive/LimiterPermit? // com.davils.kontinuity.adaptive/ConcurrencyLimiter.tryAcquire|tryAcquire(com.davils.kore.core.concurrency.Criticality){}[0]
+    final suspend fun <#A1: kotlin/Any?> execute(com.davils.kore.core.concurrency/Criticality, kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.davils.kontinuity.adaptive/ConcurrencyLimiter.execute|execute(com.davils.kore.core.concurrency.Criticality;kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+    final suspend fun <#A1: kotlin/Any?> execute(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // com.davils.kontinuity.adaptive/ConcurrencyLimiter.execute|execute(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig|null[0]
+    final val algorithm // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.algorithm|{}algorithm[0]
+        final fun <get-algorithm>(): com.davils.kontinuity.adaptive/LimitAlgorithm // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.algorithm.<get-algorithm>|<get-algorithm>(){}[0]
+    final val drops // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.drops|{}drops[0]
+        final fun <get-drops>(): com.davils.kontinuity.core.filter/FailureFilter // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.drops.<get-drops>|<get-drops>(){}[0]
+    final val minWindowSamples // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.minWindowSamples|{}minWindowSamples[0]
+        final fun <get-minWindowSamples>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.minWindowSamples.<get-minWindowSamples>|<get-minWindowSamples>(){}[0]
+    final val shares // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.shares|{}shares[0]
+        final fun <get-shares>(): com.davils.kontinuity.adaptive/CriticalityShares // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.shares.<get-shares>|<get-shares>(){}[0]
+    final val window // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.window|{}window[0]
+        final fun <get-window>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.window.<get-window>|<get-window>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion|null[0]
+        final const val HARD_WINDOW_SAMPLES // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.HARD_WINDOW_SAMPLES|{}HARD_WINDOW_SAMPLES[0]
+            final fun <get-HARD_WINDOW_SAMPLES>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.HARD_WINDOW_SAMPLES.<get-HARD_WINDOW_SAMPLES>|<get-HARD_WINDOW_SAMPLES>(){}[0]
+
+        final val Default // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.Default.<get-Default>|<get-Default>(){}[0]
+        final val HARD_WINDOW // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.HARD_WINDOW|{}HARD_WINDOW[0]
+            final fun <get-HARD_WINDOW>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.HARD_WINDOW.<get-HARD_WINDOW>|<get-HARD_WINDOW>(){}[0]
+        final val MIN_WINDOW // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.MIN_WINDOW|{}MIN_WINDOW[0]
+            final fun <get-MIN_WINDOW>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig.Companion.MIN_WINDOW.<get-MIN_WINDOW>|<get-MIN_WINDOW>(){}[0]
+    }
+}
+
+final class com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig> { // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder|null[0]
+    final var algorithm // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.algorithm|{}algorithm[0]
+        final fun <get-algorithm>(): com.davils.kontinuity.adaptive/LimitAlgorithm // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.algorithm.<get-algorithm>|<get-algorithm>(){}[0]
+        final fun <set-algorithm>(com.davils.kontinuity.adaptive/LimitAlgorithm) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.algorithm.<set-algorithm>|<set-algorithm>(com.davils.kontinuity.adaptive.LimitAlgorithm){}[0]
+    final var drops // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.drops|{}drops[0]
+        final fun <get-drops>(): com.davils.kontinuity.core.filter/FailureFilter // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.drops.<get-drops>|<get-drops>(){}[0]
+        final fun <set-drops>(com.davils.kontinuity.core.filter/FailureFilter) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.drops.<set-drops>|<set-drops>(com.davils.kontinuity.core.filter.FailureFilter){}[0]
+    final var minWindowSamples // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.minWindowSamples|{}minWindowSamples[0]
+        final fun <get-minWindowSamples>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.minWindowSamples.<get-minWindowSamples>|<get-minWindowSamples>(){}[0]
+        final fun <set-minWindowSamples>(kotlin/Int) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.minWindowSamples.<set-minWindowSamples>|<set-minWindowSamples>(kotlin.Int){}[0]
+    final var shares // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.shares|{}shares[0]
+        final fun <get-shares>(): com.davils.kontinuity.adaptive/CriticalityShares // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.shares.<get-shares>|<get-shares>(){}[0]
+        final fun <set-shares>(com.davils.kontinuity.adaptive/CriticalityShares) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.shares.<set-shares>|<set-shares>(com.davils.kontinuity.adaptive.CriticalityShares){}[0]
+    final var window // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.window|{}window[0]
+        final fun <get-window>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.window.<get-window>|<get-window>(){}[0]
+        final fun <set-window>(kotlin.time/Duration) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.window.<set-window>|<set-window>(kotlin.time.Duration){}[0]
+
+    final fun drops(kotlin/Function1<com.davils.kontinuity.core.filter/FailureFilterBuilder, kotlin/Unit>) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.drops|drops(kotlin.Function1<com.davils.kontinuity.core.filter.FailureFilterBuilder,kotlin.Unit>){}[0]
+    final fun shares(kotlin/Function1<com.davils.kontinuity.adaptive/CriticalitySharesBuilder, kotlin/Unit>) // com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder.shares|shares(kotlin.Function1<com.davils.kontinuity.adaptive.CriticalitySharesBuilder,kotlin.Unit>){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot { // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot|null[0]
+    final val admitted // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.admitted|{}admitted[0]
+        final fun <get-admitted>(): kotlin/Long // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.admitted.<get-admitted>|<get-admitted>(){}[0]
+    final val dropped // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.dropped|{}dropped[0]
+        final fun <get-dropped>(): kotlin/Long // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.dropped.<get-dropped>|<get-dropped>(){}[0]
+    final val ignored // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.ignored|{}ignored[0]
+        final fun <get-ignored>(): kotlin/Long // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.ignored.<get-ignored>|<get-ignored>(){}[0]
+    final val inFlight // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.inFlight|{}inFlight[0]
+        final fun <get-inFlight>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.inFlight.<get-inFlight>|<get-inFlight>(){}[0]
+    final val limit // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.limit|{}limit[0]
+        final fun <get-limit>(): kotlin/Int // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.limit.<get-limit>|<get-limit>(){}[0]
+    final val rejected // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.rejected|{}rejected[0]
+        final fun <get-rejected>(): kotlin/Long // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.rejected.<get-rejected>|<get-rejected>(){}[0]
+    final val succeeded // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.succeeded|{}succeeded[0]
+        final fun <get-succeeded>(): kotlin/Long // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.succeeded.<get-succeeded>|<get-succeeded>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ConcurrencyLimiterSnapshot.toString|toString(){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/CriticalityShares : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.adaptive/CriticalityShares|null[0]
+    final val critical // com.davils.kontinuity.adaptive/CriticalityShares.critical|{}critical[0]
+        final fun <get-critical>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.critical.<get-critical>|<get-critical>(){}[0]
+    final val criticalPlus // com.davils.kontinuity.adaptive/CriticalityShares.criticalPlus|{}criticalPlus[0]
+        final fun <get-criticalPlus>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.criticalPlus.<get-criticalPlus>|<get-criticalPlus>(){}[0]
+    final val sheddable // com.davils.kontinuity.adaptive/CriticalityShares.sheddable|{}sheddable[0]
+        final fun <get-sheddable>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.sheddable.<get-sheddable>|<get-sheddable>(){}[0]
+    final val sheddablePlus // com.davils.kontinuity.adaptive/CriticalityShares.sheddablePlus|{}sheddablePlus[0]
+        final fun <get-sheddablePlus>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.sheddablePlus.<get-sheddablePlus>|<get-sheddablePlus>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.adaptive/CriticalityShares.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.adaptive/CriticalityShares.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.kontinuity.adaptive/CriticalityShares.hashCode|hashCode(){}[0]
+    final fun shareOf(com.davils.kore.core.concurrency/Criticality): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.shareOf|shareOf(com.davils.kore.core.concurrency.Criticality){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/CriticalityShares.toString|toString(){}[0]
+
+    final object Companion { // com.davils.kontinuity.adaptive/CriticalityShares.Companion|null[0]
+        final const val HARD_SHARE // com.davils.kontinuity.adaptive/CriticalityShares.Companion.HARD_SHARE|{}HARD_SHARE[0]
+            final fun <get-HARD_SHARE>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.Companion.HARD_SHARE.<get-HARD_SHARE>|<get-HARD_SHARE>(){}[0]
+        final const val MIN_SHARE // com.davils.kontinuity.adaptive/CriticalityShares.Companion.MIN_SHARE|{}MIN_SHARE[0]
+            final fun <get-MIN_SHARE>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalityShares.Companion.MIN_SHARE.<get-MIN_SHARE>|<get-MIN_SHARE>(){}[0]
+
+        final val Default // com.davils.kontinuity.adaptive/CriticalityShares.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.kontinuity.adaptive/CriticalityShares // com.davils.kontinuity.adaptive/CriticalityShares.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.kontinuity.adaptive/CriticalitySharesBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.kontinuity.adaptive/CriticalityShares> { // com.davils.kontinuity.adaptive/CriticalitySharesBuilder|null[0]
+    final var critical // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.critical|{}critical[0]
+        final fun <get-critical>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.critical.<get-critical>|<get-critical>(){}[0]
+        final fun <set-critical>(kotlin/Double) // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.critical.<set-critical>|<set-critical>(kotlin.Double){}[0]
+    final var criticalPlus // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.criticalPlus|{}criticalPlus[0]
+        final fun <get-criticalPlus>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.criticalPlus.<get-criticalPlus>|<get-criticalPlus>(){}[0]
+        final fun <set-criticalPlus>(kotlin/Double) // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.criticalPlus.<set-criticalPlus>|<set-criticalPlus>(kotlin.Double){}[0]
+    final var sheddable // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.sheddable|{}sheddable[0]
+        final fun <get-sheddable>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.sheddable.<get-sheddable>|<get-sheddable>(){}[0]
+        final fun <set-sheddable>(kotlin/Double) // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.sheddable.<set-sheddable>|<set-sheddable>(kotlin.Double){}[0]
+    final var sheddablePlus // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.sheddablePlus|{}sheddablePlus[0]
+        final fun <get-sheddablePlus>(): kotlin/Double // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.sheddablePlus.<get-sheddablePlus>|<get-sheddablePlus>(){}[0]
+        final fun <set-sheddablePlus>(kotlin/Double) // com.davils.kontinuity.adaptive/CriticalitySharesBuilder.sheddablePlus.<set-sheddablePlus>|<set-sheddablePlus>(kotlin.Double){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/LimiterPermit { // com.davils.kontinuity.adaptive/LimiterPermit|null[0]
+    final val criticality // com.davils.kontinuity.adaptive/LimiterPermit.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality // com.davils.kontinuity.adaptive/LimiterPermit.criticality.<get-criticality>|<get-criticality>(){}[0]
+    final val held // com.davils.kontinuity.adaptive/LimiterPermit.held|{}held[0]
+        final fun <get-held>(): kotlin.time/Duration // com.davils.kontinuity.adaptive/LimiterPermit.held.<get-held>|<get-held>(){}[0]
+    final val isReleased // com.davils.kontinuity.adaptive/LimiterPermit.isReleased|{}isReleased[0]
+        final fun <get-isReleased>(): kotlin/Boolean // com.davils.kontinuity.adaptive/LimiterPermit.isReleased.<get-isReleased>|<get-isReleased>(){}[0]
+
+    final fun dropped() // com.davils.kontinuity.adaptive/LimiterPermit.dropped|dropped(){}[0]
+    final fun ignored() // com.davils.kontinuity.adaptive/LimiterPermit.ignored|ignored(){}[0]
+    final fun succeeded(kotlin.time/Duration) // com.davils.kontinuity.adaptive/LimiterPermit.succeeded|succeeded(kotlin.time.Duration){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/LimiterPermit.toString|toString(){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ThrottlePermit { // com.davils.kontinuity.adaptive/ThrottlePermit|null[0]
+    final val criticality // com.davils.kontinuity.adaptive/ThrottlePermit.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality // com.davils.kontinuity.adaptive/ThrottlePermit.criticality.<get-criticality>|<get-criticality>(){}[0]
+    final val isReleased // com.davils.kontinuity.adaptive/ThrottlePermit.isReleased|{}isReleased[0]
+        final fun <get-isReleased>(): kotlin/Boolean // com.davils.kontinuity.adaptive/ThrottlePermit.isReleased.<get-isReleased>|<get-isReleased>(){}[0]
+
+    final fun accepted() // com.davils.kontinuity.adaptive/ThrottlePermit.accepted|accepted(){}[0]
+    final fun ignored() // com.davils.kontinuity.adaptive/ThrottlePermit.ignored|ignored(){}[0]
+    final fun rejected() // com.davils.kontinuity.adaptive/ThrottlePermit.rejected|rejected(){}[0]
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ThrottlePermit.toString|toString(){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ThrottleSnapshot { // com.davils.kontinuity.adaptive/ThrottleSnapshot|null[0]
+    final val accepted // com.davils.kontinuity.adaptive/ThrottleSnapshot.accepted|{}accepted[0]
+        final fun <get-accepted>(): kotlin/Long // com.davils.kontinuity.adaptive/ThrottleSnapshot.accepted.<get-accepted>|<get-accepted>(){}[0]
+    final val accepts // com.davils.kontinuity.adaptive/ThrottleSnapshot.accepts|{}accepts[0]
+        final fun <get-accepts>(): kotlin/Long // com.davils.kontinuity.adaptive/ThrottleSnapshot.accepts.<get-accepts>|<get-accepts>(){}[0]
+    final val ignored // com.davils.kontinuity.adaptive/ThrottleSnapshot.ignored|{}ignored[0]
+        final fun <get-ignored>(): kotlin/Long // com.davils.kontinuity.adaptive/ThrottleSnapshot.ignored.<get-ignored>|<get-ignored>(){}[0]
+    final val probability // com.davils.kontinuity.adaptive/ThrottleSnapshot.probability|{}probability[0]
+        final fun <get-probability>(): kotlin/Double // com.davils.kontinuity.adaptive/ThrottleSnapshot.probability.<get-probability>|<get-probability>(){}[0]
+    final val rejected // com.davils.kontinuity.adaptive/ThrottleSnapshot.rejected|{}rejected[0]
+        final fun <get-rejected>(): kotlin/Long // com.davils.kontinuity.adaptive/ThrottleSnapshot.rejected.<get-rejected>|<get-rejected>(){}[0]
+    final val requests // com.davils.kontinuity.adaptive/ThrottleSnapshot.requests|{}requests[0]
+        final fun <get-requests>(): kotlin/Long // com.davils.kontinuity.adaptive/ThrottleSnapshot.requests.<get-requests>|<get-requests>(){}[0]
+    final val throttled // com.davils.kontinuity.adaptive/ThrottleSnapshot.throttled|{}throttled[0]
+        final fun <get-throttled>(): kotlin/Long // com.davils.kontinuity.adaptive/ThrottleSnapshot.throttled.<get-throttled>|<get-throttled>(){}[0]
+
+    final fun toString(): kotlin/String // com.davils.kontinuity.adaptive/ThrottleSnapshot.toString|toString(){}[0]
+}
+
+final class com.davils.kontinuity.adaptive/ThrottledException : com.davils.kontinuity.core/CallRejectedException { // com.davils.kontinuity.adaptive/ThrottledException|null[0]
+    final val criticality // com.davils.kontinuity.adaptive/ThrottledException.criticality|{}criticality[0]
+        final fun <get-criticality>(): com.davils.kore.core.concurrency/Criticality // com.davils.kontinuity.adaptive/ThrottledException.criticality.<get-criticality>|<get-criticality>(){}[0]
+}
+
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<#A>).com.davils.kontinuity.adaptive/concurrencyLimited(com.davils.kontinuity.adaptive/ConcurrencyLimiter): kotlinx.coroutines.flow/Flow<#A> // com.davils.kontinuity.adaptive/concurrencyLimited|concurrencyLimited@kotlinx.coroutines.flow.Flow<0:0>(com.davils.kontinuity.adaptive.ConcurrencyLimiter){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/Flow<#A>).com.davils.kontinuity.adaptive/throttled(com.davils.kontinuity.adaptive/AdaptiveThrottle): kotlinx.coroutines.flow/Flow<#A> // com.davils.kontinuity.adaptive/throttled|throttled@kotlinx.coroutines.flow.Flow<0:0>(com.davils.kontinuity.adaptive.AdaptiveThrottle){0§<kotlin.Any?>}[0]
+final fun com.davils.kontinuity.adaptive/adaptiveThrottle(kotlin/String, com.davils.kontinuity.adaptive/AdaptiveThrottleConfig, com.davils.kontinuity.core/Environment = ...): com.davils.kontinuity.adaptive/AdaptiveThrottle // com.davils.kontinuity.adaptive/adaptiveThrottle|adaptiveThrottle(kotlin.String;com.davils.kontinuity.adaptive.AdaptiveThrottleConfig;com.davils.kontinuity.core.Environment){}[0]
+final fun com.davils.kontinuity.adaptive/adaptiveThrottle(kotlin/String, com.davils.kontinuity.core/Environment = ..., kotlin/Function1<com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder, kotlin/Unit> = ...): com.davils.kontinuity.adaptive/AdaptiveThrottle // com.davils.kontinuity.adaptive/adaptiveThrottle|adaptiveThrottle(kotlin.String;com.davils.kontinuity.core.Environment;kotlin.Function1<com.davils.kontinuity.adaptive.AdaptiveThrottleConfigBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kontinuity.adaptive/adaptiveThrottleConfig(com.davils.kontinuity.adaptive/AdaptiveThrottleConfig = ..., kotlin/Function1<com.davils.kontinuity.adaptive/AdaptiveThrottleConfigBuilder, kotlin/Unit>): com.davils.kontinuity.adaptive/AdaptiveThrottleConfig // com.davils.kontinuity.adaptive/adaptiveThrottleConfig|adaptiveThrottleConfig(com.davils.kontinuity.adaptive.AdaptiveThrottleConfig;kotlin.Function1<com.davils.kontinuity.adaptive.AdaptiveThrottleConfigBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kontinuity.adaptive/aimdLimit(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin.time/Duration = ...): com.davils.kontinuity.adaptive/LimitAlgorithm.Aimd // com.davils.kontinuity.adaptive/aimdLimit|aimdLimit(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Double;kotlin.time.Duration){}[0]
+final fun com.davils.kontinuity.adaptive/concurrencyLimiter(kotlin/String, com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig, com.davils.kontinuity.core/Environment = ...): com.davils.kontinuity.adaptive/ConcurrencyLimiter // com.davils.kontinuity.adaptive/concurrencyLimiter|concurrencyLimiter(kotlin.String;com.davils.kontinuity.adaptive.ConcurrencyLimiterConfig;com.davils.kontinuity.core.Environment){}[0]
+final fun com.davils.kontinuity.adaptive/concurrencyLimiter(kotlin/String, com.davils.kontinuity.core/Environment = ..., kotlin/Function1<com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder, kotlin/Unit> = ...): com.davils.kontinuity.adaptive/ConcurrencyLimiter // com.davils.kontinuity.adaptive/concurrencyLimiter|concurrencyLimiter(kotlin.String;com.davils.kontinuity.core.Environment;kotlin.Function1<com.davils.kontinuity.adaptive.ConcurrencyLimiterConfigBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kontinuity.adaptive/concurrencyLimiterConfig(com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig = ..., kotlin/Function1<com.davils.kontinuity.adaptive/ConcurrencyLimiterConfigBuilder, kotlin/Unit>): com.davils.kontinuity.adaptive/ConcurrencyLimiterConfig // com.davils.kontinuity.adaptive/concurrencyLimiterConfig|concurrencyLimiterConfig(com.davils.kontinuity.adaptive.ConcurrencyLimiterConfig;kotlin.Function1<com.davils.kontinuity.adaptive.ConcurrencyLimiterConfigBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kontinuity.adaptive/constantHeadroom(kotlin/Int): com.davils.kontinuity.adaptive/Headroom.Constant // com.davils.kontinuity.adaptive/constantHeadroom|constantHeadroom(kotlin.Int){}[0]
+final fun com.davils.kontinuity.adaptive/criticalityShares(com.davils.kontinuity.adaptive/CriticalityShares = ..., kotlin/Function1<com.davils.kontinuity.adaptive/CriticalitySharesBuilder, kotlin/Unit>): com.davils.kontinuity.adaptive/CriticalityShares // com.davils.kontinuity.adaptive/criticalityShares|criticalityShares(com.davils.kontinuity.adaptive.CriticalityShares;kotlin.Function1<com.davils.kontinuity.adaptive.CriticalitySharesBuilder,kotlin.Unit>){}[0]
+final fun com.davils.kontinuity.adaptive/fixedLimit(kotlin/Int): com.davils.kontinuity.adaptive/LimitAlgorithm.Fixed // com.davils.kontinuity.adaptive/fixedLimit|fixedLimit(kotlin.Int){}[0]
+final fun com.davils.kontinuity.adaptive/gradient2Limit(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Int = ..., com.davils.kontinuity.adaptive/Headroom = ...): com.davils.kontinuity.adaptive/LimitAlgorithm.Gradient2 // com.davils.kontinuity.adaptive/gradient2Limit|gradient2Limit(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Double;kotlin.Double;kotlin.Int;com.davils.kontinuity.adaptive.Headroom){}[0]
+final fun com.davils.kontinuity.adaptive/vegasLimit(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Double = ..., kotlin/Int = ...): com.davils.kontinuity.adaptive/LimitAlgorithm.Vegas // com.davils.kontinuity.adaptive/vegasLimit|vegasLimit(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Double;kotlin.Int){}[0]

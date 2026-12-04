@@ -94,6 +94,7 @@ kreate {
                 ":kontinuity-time-limiter",
                 ":kontinuity-cache",
                 ":kontinuity-hedge",
+                ":kontinuity-adaptive",
                 ":kontinuity-policy",
                 ":kontinuity-testing",
             )

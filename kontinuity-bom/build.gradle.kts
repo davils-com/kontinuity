@@ -34,6 +34,7 @@ dependencies {
         api(project(":kontinuity-time-limiter"))
         api(project(":kontinuity-cache"))
         api(project(":kontinuity-hedge"))
+        api(project(":kontinuity-adaptive"))
         api(project(":kontinuity-policy"))
         api(project(":kontinuity-testing"))
     }
