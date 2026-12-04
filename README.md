@@ -17,8 +17,9 @@ critical infrastructure. It is published under the [Apache License 2.0](LICENSE)
 | `kontinuity-time-limiter` | `com.davils:kontinuity-time-limiter` | The time limiter with hard and soft timeouts |
 | `kontinuity-cache` | `com.davils:kontinuity-cache` | The bounded in-memory cache with single-flight loading |
 | `kontinuity-hedge` | `com.davils:kontinuity-hedge` | The hedge for slow calls |
+| `kontinuity-adaptive` | `com.davils:kontinuity-adaptive` | Adaptive concurrency limits, priority load shedding and client-side adaptive throttling |
 | `kontinuity-policy` | `com.davils:kontinuity-policy` | The `resilience { }` DSL that composes every component |
-| `kontinuity-testing` | `com.davils:kontinuity-testing` | Test environments, fault plans and event logs |
+| `kontinuity-testing` | `com.davils:kontinuity-testing` | Test environments, fault plans, event logs and a saturating service model |
 | `kontinuity-bom` | `com.davils:kontinuity-bom` | The bill of materials of every module |
 
 kontinuity is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the JVM it
@@ -86,6 +87,35 @@ Every component is a `Stage` and works on its own, too: `breaker { call() }`, `r
 refusal of another as a failure, so a full bulkhead never opens a circuit breaker. Registries such as
 `circuitBreakerRegistry { defaults { }; config("strict") { } }` hold named instances with configurations that inherit
 from each other.
+
+## Overload protection
+
+`kontinuity-adaptive` protects a service from more calls than it can handle and a client from calling a service that
+is already overloaded:
+
+```kotlin
+val admission = concurrencyLimiter("api", environment) {
+    algorithm = gradient2Limit(initial = 64, min = 16, max = 1024)
+}
+
+val permit = admission.tryAcquire(Criticality.Sheddable) ?: return overloaded()
+try {
+    val reply = handle(request)
+    permit.succeeded(handlerTime)
+    return reply
+} finally {
+    permit.ignored()
+}
+
+val throttle = adaptiveThrottle("payments.client", environment) { multiplier = 2.0 }
+val receipt = throttle.execute(Criticality.Critical) { paymentClient.charge(order) }
+```
+
+A `ConcurrencyLimiter` admits calls without a lock while the calls in flight stay below `limit × share` of their
+`Criticality` of Kore, so sheddable calls are refused first, and finds its limit from the latency and the drops of
+its calls with `gradient2Limit`, `aimdLimit`, `vegasLimit` or a `fixedLimit`. An `AdaptiveThrottle` rejects calls
+locally with the probability of Google's "Handling Overload", `max(0, (requests - K × accepts) / (requests + 1))`. A
+retry with `remaining = { deadline.remaining() }` skips a retry whose wait would outlive the call.
 
 ## Logging
 

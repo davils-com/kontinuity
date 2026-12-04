@@ -20,8 +20,9 @@ and correctness first.
 | `kontinuity-time-limiter` | `com.davils:kontinuity-time-limiter` | The time limiter with hard and soft timeouts and its registry |
 | `kontinuity-cache` | `com.davils:kontinuity-cache` | The bounded in-memory cache with single-flight loading and its registry |
 | `kontinuity-hedge` | `com.davils:kontinuity-hedge` | The hedge and its registry |
+| `kontinuity-adaptive` | `com.davils:kontinuity-adaptive` | The adaptive concurrency limiter with its limit algorithms and criticality shares, and the adaptive throttle |
 | `kontinuity-policy` | `com.davils:kontinuity-policy` | The `resilience { }` DSL that composes every component in a fixed order |
-| `kontinuity-testing` | `com.davils:kontinuity-testing` | Test support: test environments, fault injection, counting and refusing stages, event logs and a recording logger |
+| `kontinuity-testing` | `com.davils:kontinuity-testing` | Test support: test environments, fault injection, counting and refusing stages, event logs, a recording logger and a saturating service model |
 | `kontinuity-bom` | `com.davils:kontinuity-bom` | The bill of materials of every module |
 | `build-logic` | - | One convention plugin per concern, composed by `kontinuity.kotlin-library` for a library module, `kontinuity.bom` for the BOM and `kontinuity.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
