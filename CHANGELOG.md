@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0 - 2026-12-06
+
+### Changed
+
+- **Breaking: the logging API moved from kheck-api to kore-kheck.** `kontinuity-core` depends on
+  `com.davils:kore-kheck` of Kore 3.2.0 instead of `com.davils:kheck-api` 2.0.0, so `ResilienceLogging.logger` and
+  `ResilienceLoggingBuilder.logger` take a `com.davils.kore.kheck.Logger`, and `RecordingLogger` and `LoggedRecord` of
+  `kontinuity-testing` implement and carry the types of `com.davils.kore.kheck`. Its Java module
+  `com.davils.kontinuity.core` requires `com.davils.kore.kheck` transitively instead of `com.davils.kheck.api`. The
+  records, levels, fields and child loggers are those of 1.4.0.
+- **kontinuity builds on Kore 3.2.0, konfetti 2.0.0 and kollect 2.0.0**, which log through kore-kheck as well.
+- **kontinuity takes part in local development with Kreate 5.7.1.** A build of Kore, konfetti or kollect installed
+  with `kreateLocalPublish` on the same machine replaces the release; the pipeline runs kotlin-workflow 1.2.2, which
+  removes the trust rule for local builds before every CI build.
+
+### Migration
+
+- The logging API moved from kheck-api to kore-kheck: replace the dependency `com.davils:kheck-api` with
+  `com.davils:kore-kheck` 3.2.0 or later and the imports `com.davils.kheck.api` → `com.davils.kore.kheck`. A logger
+  from kheck 3.0.0 or later implements this API. An application that uses kontinuity together with konfetti or
+  kollect moves to konfetti 2.0.0 and kollect 2.0.0 as well.
+
 ## 1.4.0 - 2026-12-04
 
 ### Added
