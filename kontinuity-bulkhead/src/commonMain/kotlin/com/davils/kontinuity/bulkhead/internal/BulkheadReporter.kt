@@ -18,13 +18,13 @@
 
 package com.davils.kontinuity.bulkhead.internal
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.bulkhead.BulkheadConfig
 import com.davils.kontinuity.bulkhead.BulkheadEvent
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import kotlin.time.Duration
 
 private const val RESIZED: String = "The bulkhead changed its limits"

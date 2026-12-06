@@ -15,7 +15,6 @@
  */
 package com.davils.kontinuity.policy
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.bulkhead.bulkhead
 import com.davils.kontinuity.cache.cache
 import com.davils.kontinuity.circuitbreaker.circuitBreaker
@@ -26,6 +25,7 @@ import com.davils.kontinuity.ratelimiter.rateLimiter
 import com.davils.kontinuity.retry.retry
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.timelimiter.timeLimiter
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.comparables.shouldBeLessThan

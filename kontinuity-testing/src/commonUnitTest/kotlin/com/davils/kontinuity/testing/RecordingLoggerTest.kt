@@ -15,8 +15,8 @@
  */
 package com.davils.kontinuity.testing
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.log
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.log
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty

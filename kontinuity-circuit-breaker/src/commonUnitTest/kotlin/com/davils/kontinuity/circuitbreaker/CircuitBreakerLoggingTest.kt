@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.circuitbreaker
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.bus.Entropy
 import com.davils.kontinuity.circuitbreaker.fixture.BREAKER
 import com.davils.kontinuity.circuitbreaker.fixture.WAIT
@@ -30,6 +29,7 @@ import com.davils.kontinuity.core.backoff.fixed
 import com.davils.kontinuity.core.backoff.jittered
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.testEnvironment
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.TestScope
 import io.kotest.core.test.testCoroutineScheduler

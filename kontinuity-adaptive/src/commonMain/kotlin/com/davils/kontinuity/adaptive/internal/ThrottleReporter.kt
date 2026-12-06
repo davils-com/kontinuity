@@ -18,13 +18,13 @@
 
 package com.davils.kontinuity.adaptive.internal
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.adaptive.ThrottleEvent
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.concurrency.Criticality
+import com.davils.kore.kheck.LogLevel
 
 private const val STARTED: String = "The throttle started to reject calls locally"
 private const val STOPPED: String = "The throttle stopped rejecting calls locally"

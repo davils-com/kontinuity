@@ -16,9 +16,9 @@
 
 package com.davils.kontinuity.core.log
 
-import com.davils.kheck.api.Logger
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.kheck.Logger
 
 /**
  * Builds the [ResilienceLogging] of an environment, in its `logging { }` block, such as

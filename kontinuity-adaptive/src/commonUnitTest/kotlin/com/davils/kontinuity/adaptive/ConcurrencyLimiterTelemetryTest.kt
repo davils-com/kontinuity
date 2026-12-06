@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.adaptive
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kollect.core.meterRegistry
 import com.davils.konfetti.testing.EventRecorder
 import com.davils.konfetti.testing.testEventBus
@@ -32,6 +31,7 @@ import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.recordEvents
 import com.davils.kore.core.concurrency.Criticality
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldBeEmpty

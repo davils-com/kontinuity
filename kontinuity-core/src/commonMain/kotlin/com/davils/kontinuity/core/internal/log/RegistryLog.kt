@@ -18,10 +18,10 @@
 
 package com.davils.kontinuity.core.internal.log
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.log.INSTANCE_KEY
+import com.davils.kore.kheck.LogLevel
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 

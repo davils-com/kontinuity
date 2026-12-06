@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.retry
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.bus.Entropy
 import com.davils.kontinuity.core.backoff.Jitter
 import com.davils.kontinuity.core.backoff.fixed
@@ -29,6 +28,7 @@ import com.davils.kontinuity.retry.fixture.quickRetry
 import com.davils.kontinuity.retry.fixture.quietly
 import com.davils.kontinuity.retry.fixture.virtualEnvironment
 import com.davils.kontinuity.testing.RecordingLogger
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly

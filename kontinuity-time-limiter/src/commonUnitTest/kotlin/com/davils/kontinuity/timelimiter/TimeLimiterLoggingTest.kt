@@ -15,7 +15,6 @@
  */
 package com.davils.kontinuity.timelimiter
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.core.CallTimeoutException
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.testEnvironment
@@ -28,6 +27,7 @@ import com.davils.kontinuity.timelimiter.fixture.quietly
 import com.davils.kontinuity.timelimiter.fixture.slow
 import com.davils.kontinuity.timelimiter.fixture.softLimiter
 import com.davils.kontinuity.timelimiter.fixture.withScope
+import com.davils.kore.kheck.LogLevel
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler

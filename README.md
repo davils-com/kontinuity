@@ -119,8 +119,9 @@ retry with `remaining = { deadline.remaining() }` skips a retry whose wait would
 
 ## Logging
 
-kontinuity logs through the logger API of [kheck](https://github.com/davils-com/kheck), `kheck-api`, and nothing
-else. Logging is off by default; an application turns it on once, in the `logging { }` block of its environment:
+kontinuity logs through `com.davils:kore-kheck`, the logging API of [Kore](https://github.com/davils-com/kore), and
+nothing else; the application takes the logger from its own [kheck](https://github.com/davils-com/kheck) engine.
+Logging is off by default; an application turns it on once, in the `logging { }` block of its environment:
 
 ```kotlin
 val environment = environment {

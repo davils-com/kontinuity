@@ -16,12 +16,12 @@
 
 package com.davils.kontinuity.bulkhead
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.bulkhead.fixture.BULKHEAD
 import com.davils.kontinuity.bulkhead.fixture.LONG_WAIT
 import com.davils.kontinuity.bulkhead.fixture.waitingBulkhead
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.testEnvironment
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldBeEmpty

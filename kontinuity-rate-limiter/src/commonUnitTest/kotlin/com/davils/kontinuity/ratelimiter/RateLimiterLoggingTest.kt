@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.ratelimiter
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.ratelimiter.fixture.LIMIT
 import com.davils.kontinuity.ratelimiter.fixture.LIMITER
 import com.davils.kontinuity.ratelimiter.fixture.PERIOD
@@ -24,6 +23,7 @@ import com.davils.kontinuity.ratelimiter.fixture.quietly
 import com.davils.kontinuity.ratelimiter.fixture.smallLimiter
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.testEnvironment
+import com.davils.kore.kheck.LogLevel
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler

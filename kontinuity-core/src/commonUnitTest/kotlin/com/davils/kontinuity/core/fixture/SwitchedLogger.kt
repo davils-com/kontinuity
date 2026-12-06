@@ -16,9 +16,9 @@
 
 package com.davils.kontinuity.core.fixture
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
 import com.davils.kontinuity.testing.RecordingLogger
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
 
 internal class SwitchedLogger(private val inner: RecordingLogger) : Logger by inner {
     var isOn: Boolean = false

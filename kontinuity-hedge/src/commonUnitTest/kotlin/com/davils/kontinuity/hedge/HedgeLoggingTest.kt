@@ -15,7 +15,6 @@
  */
 package com.davils.kontinuity.hedge
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.hedge.fixture.HEDGE
 import com.davils.kontinuity.hedge.fixture.Script
 import com.davils.kontinuity.hedge.fixture.fail
@@ -24,6 +23,7 @@ import com.davils.kontinuity.hedge.fixture.quickHedge
 import com.davils.kontinuity.hedge.fixture.quietly
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.testEnvironment
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldBeEmpty

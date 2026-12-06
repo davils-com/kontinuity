@@ -60,16 +60,16 @@ final class com.davils.kontinuity.testing/InjectedFailure : kotlin/RuntimeExcept
 }
 
 final class com.davils.kontinuity.testing/LoggedRecord { // com.davils.kontinuity.testing/LoggedRecord|null[0]
-    constructor <init>(com.davils.kheck.api/LogLevel, kotlin/String, com.davils.kheck.api.record/LogEvent) // com.davils.kontinuity.testing/LoggedRecord.<init>|<init>(com.davils.kheck.api.LogLevel;kotlin.String;com.davils.kheck.api.record.LogEvent){}[0]
+    constructor <init>(com.davils.kore.kheck/LogLevel, kotlin/String, com.davils.kore.kheck.record/LogEvent) // com.davils.kontinuity.testing/LoggedRecord.<init>|<init>(com.davils.kore.kheck.LogLevel;kotlin.String;com.davils.kore.kheck.record.LogEvent){}[0]
 
     final val cause // com.davils.kontinuity.testing/LoggedRecord.cause|{}cause[0]
         final fun <get-cause>(): kotlin/Throwable? // com.davils.kontinuity.testing/LoggedRecord.cause.<get-cause>|<get-cause>(){}[0]
     final val event // com.davils.kontinuity.testing/LoggedRecord.event|{}event[0]
-        final fun <get-event>(): com.davils.kheck.api.record/LogEvent // com.davils.kontinuity.testing/LoggedRecord.event.<get-event>|<get-event>(){}[0]
+        final fun <get-event>(): com.davils.kore.kheck.record/LogEvent // com.davils.kontinuity.testing/LoggedRecord.event.<get-event>|<get-event>(){}[0]
     final val fields // com.davils.kontinuity.testing/LoggedRecord.fields|{}fields[0]
-        final fun <get-fields>(): kotlin.collections/Map<kotlin/String, com.davils.kheck.api.record/LogValue> // com.davils.kontinuity.testing/LoggedRecord.fields.<get-fields>|<get-fields>(){}[0]
+        final fun <get-fields>(): kotlin.collections/Map<kotlin/String, com.davils.kore.kheck.record/LogValue> // com.davils.kontinuity.testing/LoggedRecord.fields.<get-fields>|<get-fields>(){}[0]
     final val level // com.davils.kontinuity.testing/LoggedRecord.level|{}level[0]
-        final fun <get-level>(): com.davils.kheck.api/LogLevel // com.davils.kontinuity.testing/LoggedRecord.level.<get-level>|<get-level>(){}[0]
+        final fun <get-level>(): com.davils.kore.kheck/LogLevel // com.davils.kontinuity.testing/LoggedRecord.level.<get-level>|<get-level>(){}[0]
     final val logger // com.davils.kontinuity.testing/LoggedRecord.logger|{}logger[0]
         final fun <get-logger>(): kotlin/String // com.davils.kontinuity.testing/LoggedRecord.logger.<get-logger>|<get-logger>(){}[0]
     final val message // com.davils.kontinuity.testing/LoggedRecord.message|{}message[0]
@@ -84,8 +84,8 @@ final class com.davils.kontinuity.testing/LoggedRecord { // com.davils.kontinuit
     final fun toString(): kotlin/String // com.davils.kontinuity.testing/LoggedRecord.toString|toString(){}[0]
 }
 
-final class com.davils.kontinuity.testing/RecordingLogger : com.davils.kheck.api/Logger { // com.davils.kontinuity.testing/RecordingLogger|null[0]
-    constructor <init>(com.davils.kheck.api/LogLevel = ..., kotlin/Function0<kotlin/Throwable>? = ..., kotlin/Function0<kotlin/Throwable>? = ..., kotlin/Function1<com.davils.kontinuity.testing/LoggedRecord, kotlin/Unit>? = ...) // com.davils.kontinuity.testing/RecordingLogger.<init>|<init>(com.davils.kheck.api.LogLevel;kotlin.Function0<kotlin.Throwable>?;kotlin.Function0<kotlin.Throwable>?;kotlin.Function1<com.davils.kontinuity.testing.LoggedRecord,kotlin.Unit>?){}[0]
+final class com.davils.kontinuity.testing/RecordingLogger : com.davils.kore.kheck/Logger { // com.davils.kontinuity.testing/RecordingLogger|null[0]
+    constructor <init>(com.davils.kore.kheck/LogLevel = ..., kotlin/Function0<kotlin/Throwable>? = ..., kotlin/Function0<kotlin/Throwable>? = ..., kotlin/Function1<com.davils.kontinuity.testing/LoggedRecord, kotlin/Unit>? = ...) // com.davils.kontinuity.testing/RecordingLogger.<init>|<init>(com.davils.kore.kheck.LogLevel;kotlin.Function0<kotlin.Throwable>?;kotlin.Function0<kotlin.Throwable>?;kotlin.Function1<com.davils.kontinuity.testing.LoggedRecord,kotlin.Unit>?){}[0]
 
     final val checks // com.davils.kontinuity.testing/RecordingLogger.checks|{}checks[0]
         final fun <get-checks>(): kotlin/Long // com.davils.kontinuity.testing/RecordingLogger.checks.<get-checks>|<get-checks>(){}[0]
@@ -94,13 +94,13 @@ final class com.davils.kontinuity.testing/RecordingLogger : com.davils.kheck.api
     final val messages // com.davils.kontinuity.testing/RecordingLogger.messages|{}messages[0]
         final fun <get-messages>(): kotlin.collections/List<kotlin/String> // com.davils.kontinuity.testing/RecordingLogger.messages.<get-messages>|<get-messages>(){}[0]
     final val name // com.davils.kontinuity.testing/RecordingLogger.name|{}name[0]
-        final fun <get-name>(): com.davils.kheck.api/LoggerName // com.davils.kontinuity.testing/RecordingLogger.name.<get-name>|<get-name>(){}[0]
+        final fun <get-name>(): com.davils.kore.kheck/LoggerName // com.davils.kontinuity.testing/RecordingLogger.name.<get-name>|<get-name>(){}[0]
     final val records // com.davils.kontinuity.testing/RecordingLogger.records|{}records[0]
         final fun <get-records>(): kotlin.collections/List<com.davils.kontinuity.testing/LoggedRecord> // com.davils.kontinuity.testing/RecordingLogger.records.<get-records>|<get-records>(){}[0]
 
-    final fun child(kotlin/String): com.davils.kheck.api/Logger // com.davils.kontinuity.testing/RecordingLogger.child|child(kotlin.String){}[0]
-    final fun emit(com.davils.kheck.api/LogLevel, com.davils.kheck.api.record/LogEvent) // com.davils.kontinuity.testing/RecordingLogger.emit|emit(com.davils.kheck.api.LogLevel;com.davils.kheck.api.record.LogEvent){}[0]
-    final fun isEnabled(com.davils.kheck.api/LogLevel): kotlin/Boolean // com.davils.kontinuity.testing/RecordingLogger.isEnabled|isEnabled(com.davils.kheck.api.LogLevel){}[0]
+    final fun child(kotlin/String): com.davils.kore.kheck/Logger // com.davils.kontinuity.testing/RecordingLogger.child|child(kotlin.String){}[0]
+    final fun emit(com.davils.kore.kheck/LogLevel, com.davils.kore.kheck.record/LogEvent) // com.davils.kontinuity.testing/RecordingLogger.emit|emit(com.davils.kore.kheck.LogLevel;com.davils.kore.kheck.record.LogEvent){}[0]
+    final fun isEnabled(com.davils.kore.kheck/LogLevel): kotlin/Boolean // com.davils.kontinuity.testing/RecordingLogger.isEnabled|isEnabled(com.davils.kore.kheck.LogLevel){}[0]
     final fun of(kotlin/String): kotlin.collections/List<com.davils.kontinuity.testing/LoggedRecord> // com.davils.kontinuity.testing/RecordingLogger.of|of(kotlin.String){}[0]
     final fun single(kotlin/String): com.davils.kontinuity.testing/LoggedRecord // com.davils.kontinuity.testing/RecordingLogger.single|single(kotlin.String){}[0]
     final fun toString(): kotlin/String // com.davils.kontinuity.testing/RecordingLogger.toString|toString(){}[0]

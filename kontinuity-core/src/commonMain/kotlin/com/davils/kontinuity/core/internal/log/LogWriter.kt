@@ -17,14 +17,14 @@
 
 package com.davils.kontinuity.core.internal.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.log
-import com.davils.kheck.api.record.LogEventBuilder
 import com.davils.kontinuity.core.ResilienceKind
 import com.davils.kontinuity.core.log.FailureLogging
 import com.davils.kontinuity.core.log.ResilienceLogging
 import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.log
+import com.davils.kore.kheck.record.LogEventBuilder
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi

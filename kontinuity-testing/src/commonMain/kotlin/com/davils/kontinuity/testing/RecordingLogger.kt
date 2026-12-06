@@ -16,16 +16,16 @@
 
 package com.davils.kontinuity.testing
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.LoggerName
-import com.davils.kheck.api.record.LogEvent
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.LoggerName
+import com.davils.kore.kheck.record.LogEvent
 
 private const val ROOT: String = "kontinuity"
 
 /**
- * A kheck [Logger] that keeps every record it and its children are given, for tests of what kontinuity logs, such as
- * `testEnvironment(timeSource) { logging { logger = recording } }`.
+ * A [Logger] of kore-kheck that keeps every record it and its children are given, for tests of what kontinuity logs,
+ * such as `testEnvironment(timeSource) { logging { logger = recording } }`.
  *
  * The logger is named `kontinuity`; its children share its records and counters. It enables every level from
  * [threshold] on; [LogLevel.Off] enables none, so every record is only checked, never built. With `failure` every

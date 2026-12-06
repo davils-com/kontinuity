@@ -16,10 +16,10 @@
 
 package com.davils.kontinuity.core.log
 
-import com.davils.kheck.api.Logger
 import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import com.davils.kore.kheck.Logger
 
 /**
  * The validated logging settings of an environment, built by the `logging { }` block of

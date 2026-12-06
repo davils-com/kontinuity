@@ -18,9 +18,9 @@
 
 package com.davils.kontinuity.ratelimiter.internal
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 

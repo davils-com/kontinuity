@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.retry
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.retry.fixture.ANSWER
 import com.davils.kontinuity.retry.fixture.BROKEN
 import com.davils.kontinuity.retry.fixture.broken
@@ -24,6 +23,7 @@ import com.davils.kontinuity.retry.fixture.quickRetry
 import com.davils.kontinuity.retry.fixture.virtualEnvironment
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.recordEvents
+import com.davils.kore.kheck.LogLevel
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler

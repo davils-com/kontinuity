@@ -16,8 +16,8 @@
 
 package com.davils.kontinuity.core.fixture
 
-import com.davils.kheck.api.Logger
 import com.davils.kontinuity.testing.RecordingLogger
+import com.davils.kore.kheck.Logger
 
 private const val REFUSED: String = "the first child is refused"
 

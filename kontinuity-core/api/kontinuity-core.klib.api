@@ -392,24 +392,24 @@ final class com.davils.kontinuity.core.log/InstanceLog { // com.davils.kontinuit
     final val isActive // com.davils.kontinuity.core.log/InstanceLog.isActive|{}isActive[0]
         final fun <get-isActive>(): kotlin/Boolean // com.davils.kontinuity.core.log/InstanceLog.isActive.<get-isActive>|<get-isActive>(){}[0]
 
-    final fun activeLogger(): com.davils.kheck.api/Logger? // com.davils.kontinuity.core.log/InstanceLog.activeLogger|activeLogger(){}[0]
+    final fun activeLogger(): com.davils.kore.kheck/Logger? // com.davils.kontinuity.core.log/InstanceLog.activeLogger|activeLogger(){}[0]
     final fun contained(com.davils.kontinuity.core.log/Callback, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.contained|contained(com.davils.kontinuity.core.log.Callback;kotlin.Throwable){}[0]
     final fun dueCount(kotlin/String): kotlin/Long? // com.davils.kontinuity.core.log/InstanceLog.dueCount|dueCount(kotlin.String){}[0]
     final fun entered(): kotlin/Boolean // com.davils.kontinuity.core.log/InstanceLog.entered|entered(){}[0]
     final fun failed() // com.davils.kontinuity.core.log/InstanceLog.failed|failed(){}[0]
-    final fun failure(com.davils.kheck.api.record/LogEventBuilder, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.failure|failure(com.davils.kheck.api.record.LogEventBuilder;kotlin.Throwable){}[0]
+    final fun failure(com.davils.kore.kheck.record/LogEventBuilder, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.failure|failure(com.davils.kore.kheck.record.LogEventBuilder;kotlin.Throwable){}[0]
     final fun flush() // com.davils.kontinuity.core.log/InstanceLog.flush|flush(){}[0]
     final fun left() // com.davils.kontinuity.core.log/InstanceLog.left|left(){}[0]
     final fun noted(com.davils.kontinuity.core.log/Callback, kotlin/Throwable) // com.davils.kontinuity.core.log/InstanceLog.noted|noted(com.davils.kontinuity.core.log.Callback;kotlin.Throwable){}[0]
-    final inline fun write(com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.write|write(com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
-    final inline fun writeRepeated(kotlin/String, com.davils.kheck.api/LogLevel, crossinline kotlin/Function1<com.davils.kheck.api.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.writeRepeated|writeRepeated(kotlin.String;com.davils.kheck.api.LogLevel;kotlin.Function1<com.davils.kheck.api.record.LogEventBuilder,kotlin.String>){}[0]
+    final inline fun write(com.davils.kore.kheck/LogLevel, crossinline kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.write|write(com.davils.kore.kheck.LogLevel;kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]
+    final inline fun writeRepeated(kotlin/String, com.davils.kore.kheck/LogLevel, crossinline kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.kontinuity.core.log/InstanceLog.writeRepeated|writeRepeated(kotlin.String;com.davils.kore.kheck.LogLevel;kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]
 }
 
 final class com.davils.kontinuity.core.log/ResilienceLogging : com.davils.kore.core.validation/Validatable { // com.davils.kontinuity.core.log/ResilienceLogging|null[0]
     final val failures // com.davils.kontinuity.core.log/ResilienceLogging.failures|{}failures[0]
         final fun <get-failures>(): com.davils.kontinuity.core.log/FailureLogging // com.davils.kontinuity.core.log/ResilienceLogging.failures.<get-failures>|<get-failures>(){}[0]
     final val logger // com.davils.kontinuity.core.log/ResilienceLogging.logger|{}logger[0]
-        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.kontinuity.core.log/ResilienceLogging.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kontinuity.core.log/ResilienceLogging.logger.<get-logger>|<get-logger>(){}[0]
 
     final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.kontinuity.core.log/ResilienceLogging.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.kontinuity.core.log/ResilienceLogging.equals|equals(kotlin.Any?){}[0]
@@ -432,8 +432,8 @@ final class com.davils.kontinuity.core.log/ResilienceLoggingBuilder : com.davils
         final fun <get-failures>(): com.davils.kontinuity.core.log/FailureLogging // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.failures.<get-failures>|<get-failures>(){}[0]
         final fun <set-failures>(com.davils.kontinuity.core.log/FailureLogging) // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.failures.<set-failures>|<set-failures>(com.davils.kontinuity.core.log.FailureLogging){}[0]
     final var logger // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger|{}logger[0]
-        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
-        final fun <set-logger>(com.davils.kheck.api/Logger) // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kheck.api.Logger){}[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.kontinuity.core.log/ResilienceLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
 }
 
 final class com.davils.kontinuity.core.registry/InstanceLimitException : kotlin/IllegalStateException { // com.davils.kontinuity.core.registry/InstanceLimitException|null[0]

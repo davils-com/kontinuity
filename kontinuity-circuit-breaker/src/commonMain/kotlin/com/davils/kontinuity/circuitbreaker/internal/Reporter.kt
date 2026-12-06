@@ -18,13 +18,13 @@
 
 package com.davils.kontinuity.circuitbreaker.internal
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.circuitbreaker.CircuitBreakerEvent
 import com.davils.kontinuity.circuitbreaker.CircuitState
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 
 private const val FAILURE_RATE_RECORD: String = "failure_rate_exceeded"
 private const val SLOW_CALL_RATE_RECORD: String = "slow_call_rate_exceeded"

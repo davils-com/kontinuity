@@ -18,12 +18,12 @@
 
 package com.davils.kontinuity.ratelimiter.internal
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.core.InstanceName
 import com.davils.kontinuity.core.log.InstanceLog
 import com.davils.kontinuity.core.telemetry.EventSink
 import com.davils.kontinuity.ratelimiter.RateLimiterEvent
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.kheck.LogLevel
 import kotlin.time.Duration
 
 private const val LIMIT_CHANGED: String = "The limits of the rate limiter changed"

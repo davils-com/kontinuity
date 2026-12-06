@@ -15,7 +15,6 @@
  */
 package com.davils.kontinuity.cache
 
-import com.davils.kheck.api.LogLevel
 import com.davils.kontinuity.cache.fixture.CACHE
 import com.davils.kontinuity.cache.fixture.Gate
 import com.davils.kontinuity.cache.fixture.KEY
@@ -28,6 +27,7 @@ import com.davils.kontinuity.core.log.FailureLogging
 import com.davils.kontinuity.testing.LoggedRecord
 import com.davils.kontinuity.testing.RecordingLogger
 import com.davils.kontinuity.testing.testEnvironment
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
 import io.kotest.matchers.collections.shouldBeEmpty

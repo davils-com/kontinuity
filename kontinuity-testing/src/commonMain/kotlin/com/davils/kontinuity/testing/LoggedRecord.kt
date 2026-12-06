@@ -18,11 +18,11 @@
 
 package com.davils.kontinuity.testing
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.record.LogEvent
-import com.davils.kheck.api.record.LogValue
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.text.SafeText
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.record.LogEvent
+import com.davils.kore.kheck.record.LogValue
 import kotlin.time.Duration
 
 /**
