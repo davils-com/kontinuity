@@ -209,7 +209,9 @@ values, the failures and results of the protected calls and the keys of a cache.
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains, Kore, konfetti and kollect may be
   added when they are needed, and `kore-kheck` is the one logging dependency; every other dependency needs the
   approval of a maintainer.
-- Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`.
+- Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`. A
+  local build installed by `kreateLocalPublish` comes only through the repository the Kreate settings plugin
+  declares, and only while local mode is on, never in CI.
 - After a dependency changes, refresh the locks and the verification metadata in one run and review what changed:
 
   ```bash
@@ -217,7 +219,9 @@ values, the failures and results of the protected calls and the keys of a cache.
   ```
 
 - kontinuity builds only with released versions of Kreate, Kore, konfetti and kollect, trusted by the Davils
-  release key `36F578E8AD2D4391E0FA6C18154C625FAD370063`; no trust rule for unsigned snapshots is ever added.
+  release key `36F578E8AD2D4391E0FA6C18154C625FAD370063`. The one exception for unsigned builds is the exact trust rule
+  of Kreate for `-local-SNAPSHOT` builds, which the pipeline removes before every CI build; no other trust rule for
+  unsigned or snapshot artifacts is ever added.
 - An `ignore` rule of the assurance gate has a reason, the exact module and an expiry no more than six months ahead.
   CRITICAL and HIGH findings can never be ignored.
 - Every standard kontinuity follows is declared in `build-logic/src/main/kotlin/kontinuity.standards.gradle.kts` and
