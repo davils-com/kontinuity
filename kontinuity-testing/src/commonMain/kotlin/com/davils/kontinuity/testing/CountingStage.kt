@@ -24,6 +24,7 @@ import com.davils.kontinuity.core.Stage
 import com.davils.kore.core.failure.attempted
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * A stage that only counts the calls through it, to check how often an outer stage calls an inner one.
@@ -69,10 +70,10 @@ public class CountingStage(override val name: InstanceName = InstanceName.of("co
      * @since 1.0.0
      */
     override suspend fun <T> execute(block: suspend () -> T): T {
-        started.addAndFetch(1)
+        started += 1
         val result = attempted { block() }
-        result.onFailure { failed.addAndFetch(1) }
-        result.onSuccess { succeeded.addAndFetch(1) }
+        result.onFailure { failed += 1 }
+        result.onSuccess { succeeded += 1 }
         return result.getOrThrow()
     }
 

@@ -20,6 +20,7 @@ package com.davils.kontinuity.ratelimiter.internal
 
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 
 internal class Totals {
     private val acquiredCount = AtomicLong(0L)
@@ -36,15 +37,15 @@ internal class Totals {
     val permitsGranted: Long get() = grantedPermits.load()
 
     fun acquired(permits: Int) {
-        grantedPermits.addAndFetch(permits.toLong())
-        acquiredCount.addAndFetch(1L)
+        grantedPermits += permits.toLong()
+        acquiredCount += 1L
     }
 
     fun rejected() {
-        rejectedCount.addAndFetch(1L)
+        rejectedCount += 1L
     }
 
     fun cancelled() {
-        cancelledCount.addAndFetch(1L)
+        cancelledCount += 1L
     }
 }

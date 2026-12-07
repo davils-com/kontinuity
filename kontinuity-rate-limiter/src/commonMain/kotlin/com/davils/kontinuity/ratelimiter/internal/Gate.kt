@@ -33,6 +33,7 @@ import kotlinx.coroutines.withContext
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.TimeSource
@@ -121,7 +122,7 @@ internal class Gate(
     }
 
     fun leave() {
-        waiting.addAndFetch(-1)
+        waiting -= 1
     }
 
     fun drain(): Int {

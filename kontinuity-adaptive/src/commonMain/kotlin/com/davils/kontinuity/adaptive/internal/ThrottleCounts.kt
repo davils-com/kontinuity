@@ -20,7 +20,7 @@ package com.davils.kontinuity.adaptive.internal
 
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 internal class ThrottleCounts {
     private val throttled = AtomicLong(0L)
@@ -29,11 +29,11 @@ internal class ThrottleCounts {
     val throttledCount: Long get() = throttled.load()
 
     fun throttled() {
-        throttled.incrementAndFetch()
+        throttled += 1
     }
 
     fun settled(verdict: Verdict) {
-        verdicts[verdict.ordinal].incrementAndFetch()
+        verdicts[verdict.ordinal] += 1
     }
 
     fun of(verdict: Verdict): Long = verdicts[verdict.ordinal].load()

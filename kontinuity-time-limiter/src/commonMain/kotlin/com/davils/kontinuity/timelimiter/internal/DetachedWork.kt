@@ -24,6 +24,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.minusAssign
 import kotlin.coroutines.CoroutineContext
 
 internal class DetachedWork(
@@ -53,7 +54,7 @@ internal class DetachedWork(
     }
 
     private fun finished(call: DetachedCall) {
-        held.addAndFetch(-1)
+        held -= 1
         reporter.detached(held.load())
         if (call.finish()) abandoned(call)
     }

@@ -21,7 +21,7 @@ package com.davils.kontinuity.adaptive.internal
 import com.davils.kontinuity.adaptive.ConcurrencyLimiterSnapshot
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 internal class LimiterCounts {
     private val admitted = AtomicLong(0L)
@@ -29,15 +29,15 @@ internal class LimiterCounts {
     private val outcomes: List<AtomicLong> = Outcome.entries.map { AtomicLong(0L) }
 
     fun admitted() {
-        admitted.incrementAndFetch()
+        admitted += 1
     }
 
     fun rejected() {
-        rejected.incrementAndFetch()
+        rejected += 1
     }
 
     fun settled(outcome: Outcome) {
-        outcomes[outcome.ordinal].incrementAndFetch()
+        outcomes[outcome.ordinal] += 1
     }
 
     fun snapshot(limit: Int, inFlight: Int): ConcurrencyLimiterSnapshot = ConcurrencyLimiterSnapshot(

@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 
@@ -90,7 +90,7 @@ internal class LimiterCore(
     }
 
     fun settle(permit: LimiterPermit, outcome: Outcome, latency: Duration) {
-        calls.decrementAndFetch()
+        calls -= 1
         counts.settled(outcome)
         val change = sampled(outcome = outcome, latency = latency, inFlight = permit.admittedInFlight)
         reporter.settled(outcome = outcome, criticality = permit.criticality, duration = latency)

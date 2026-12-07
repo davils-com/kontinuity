@@ -21,6 +21,7 @@ package com.davils.kontinuity.timelimiter.internal
 import com.davils.kontinuity.timelimiter.TimeLimiterSnapshot
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 
 internal class Totals {
     private val successful = AtomicLong(0L)
@@ -38,11 +39,11 @@ internal class Totals {
             CallOutcome.Cancelled -> cancelled
             CallOutcome.Rejected -> rejected
         }
-        total.addAndFetch(1L)
+        total += 1L
     }
 
     fun detachedFailed() {
-        detachedFailed.addAndFetch(1L)
+        detachedFailed += 1L
     }
 
     fun snapshot(detachedInFlight: Int): TimeLimiterSnapshot = TimeLimiterSnapshot(

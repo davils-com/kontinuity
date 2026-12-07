@@ -24,8 +24,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.decrementAndFetch
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.minusAssign
+import kotlin.concurrent.atomics.plusAssign
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
@@ -98,9 +98,9 @@ public class SaturatingService(
         try {
             servers.withPermit { delay(baseLatency) }
         } finally {
-            occupancy.decrementAndFetch()
+            occupancy -= 1
         }
-        servedCalls.incrementAndFetch()
+        servedCalls += 1
     }
 
     /**
@@ -122,7 +122,7 @@ public class SaturatingService(
     }
 
     private fun shedOne(): ServiceSaturatedException {
-        shedCalls.incrementAndFetch()
+        shedCalls += 1
         return ServiceSaturatedException()
     }
 

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.concurrent.atomics.plusAssign
 
 internal class LogJournal(
     val failure: (() -> Throwable)?,
@@ -40,11 +40,11 @@ internal class LogJournal(
     val children: Long get() = asked.load()
 
     fun checked() {
-        checked.incrementAndFetch()
+        checked += 1
     }
 
     fun asked() {
-        asked.incrementAndFetch()
+        asked += 1
     }
 
     fun record(record: LoggedRecord) {
