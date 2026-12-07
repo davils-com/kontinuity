@@ -32,7 +32,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 import kotlinx.coroutines.CoroutineScope
 import kotlin.time.TimeSource
-import com.davils.kore.core.random.Entropy as KoreEntropy
 import com.davils.kore.core.random.SecureEntropy as KoreSecureEntropy
 
 private const val CAPACITY: Int = 8
@@ -88,7 +87,7 @@ class EnvironmentTest : FunSpec({
         val seeded = SeededEntropy(1L)
         environment { entropy(seeded) }.entropy shouldBeSameInstanceAs seeded
         environment { entropy(KoreSecureEntropy) }.entropy shouldBeSameInstanceAs SecureEntropy
-        val wrapped = environment { entropy(KoreEntropy { BITS }) }.entropy
+        val wrapped = environment { entropy { BITS } }.entropy
         wrapped.nextLong() shouldBe BITS
         shouldThrow<IllegalStateException> {
             val builder = EnvironmentBuilder()

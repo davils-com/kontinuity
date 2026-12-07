@@ -16,7 +16,6 @@
 
 package com.davils.kontinuity.adaptive
 
-import com.davils.konfetti.core.bus.Entropy
 import com.davils.kontinuity.adaptive.fixture.ALWAYS_REJECT
 import com.davils.kontinuity.adaptive.fixture.BROKEN
 import com.davils.kontinuity.adaptive.fixture.NEVER_REJECT
@@ -188,7 +187,7 @@ class AdaptiveThrottleTest : FunSpec({
     }
 
     test("a failing entropy is replaced by secure randomness") {
-        val throttle = throttleOf(Entropy { error(BROKEN) })
+        val throttle = throttleOf(entropy = { error(BROKEN) })
         throttle.refuse(REJECTED)
         val permit = throttle.tryAcquire()
         permit?.accepted()

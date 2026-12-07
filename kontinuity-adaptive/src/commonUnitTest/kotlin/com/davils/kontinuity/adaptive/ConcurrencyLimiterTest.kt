@@ -110,7 +110,7 @@ class ConcurrencyLimiterTest : FunSpec({
 
     test("a negative or infinite latency is no sample") {
         val limiter = fixedLimiter(virtualEnvironment())
-        listOf(-1.milliseconds, Duration.INFINITE, Duration.ZERO).forEach { latency ->
+        listOf((-1).milliseconds, Duration.INFINITE, Duration.ZERO).forEach { latency ->
             val permit = limiter.tryAcquire().shouldNotBeNull()
             permit.succeeded(latency)
         }

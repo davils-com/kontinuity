@@ -17,7 +17,6 @@
 package com.davils.kontinuity.adaptive
 
 import com.davils.kollect.core.meterRegistry
-import com.davils.konfetti.core.bus.Entropy
 import com.davils.konfetti.testing.EventRecorder
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kontinuity.adaptive.fixture.ALWAYS_REJECT
@@ -127,7 +126,7 @@ class AdaptiveThrottleTelemetryTest : FunSpec({
     test("a failing entropy is logged once") {
         val logger = RecordingLogger()
         val throttle = throttleOf(
-            entropy = Entropy { error(BROKEN) },
+            entropy = { error(BROKEN) },
             configureEnvironment = { logging { this.logger = logger } },
         )
         throttle.refuse(REJECTED)

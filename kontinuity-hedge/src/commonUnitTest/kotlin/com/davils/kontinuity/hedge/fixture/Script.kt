@@ -32,9 +32,8 @@ internal class Script(vararg steps: Step) {
     private suspend fun step(): Int {
         val number = next
         next += 1
-        val step = plan[number]
-        delay(step.latency)
-        val failure = step.failure
+        val (latency, failure) = plan[number]
+        delay(latency)
         if (failure != null) throw failure
         return number
     }
