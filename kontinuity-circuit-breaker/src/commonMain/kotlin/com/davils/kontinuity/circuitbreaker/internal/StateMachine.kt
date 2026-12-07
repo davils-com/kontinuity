@@ -162,10 +162,10 @@ internal class StateMachine(
     }
 
     private fun recordClosed(window: CallWindow, settlement: Settlement, changes: Changes) {
-        val recorded = settlement as? Settlement.Recorded ?: return
-        window.record(recorded.outcome)
+        (val outcome, val isOpening) = settlement as? Settlement.Recorded ?: return
+        window.record(outcome)
         val isExceeded = thresholds.report(window.totals(), config.minimumNumberOfCalls, changes)
-        if (recorded.isOpening || isExceeded) open(openings = 1, previousWait = Duration.ZERO, changes = changes)
+        if (isOpening || isExceeded) open(openings = 1, previousWait = Duration.ZERO, changes = changes)
     }
 
     private fun recordMetricsOnly(window: CallWindow, settlement: Settlement, changes: Changes) {

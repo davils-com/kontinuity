@@ -105,15 +105,15 @@ public abstract class RegistryBuilder<C : Validatable, B : ValidatingBuilder<C>>
         }
         val configs = linkedMapOf<String, C>()
         val unknownBases = mutableListOf<String>()
-        configBlocks.forEach { block ->
-            val base = baseOf(block.base, defaults, configs)
-            if (base == null) unknownBases += block.base
+        configBlocks.forEach { (name, base, configure) ->
+            val baseConfig = baseOf(base, defaults, configs)
+            if (baseConfig == null) unknownBases += base
             collect(
                 target = configs,
-                key = block.name,
-                builder = configBuilder(base ?: defaults),
+                key = name,
+                builder = configBuilder(baseConfig ?: defaults),
                 property = RegistrySettings<*>::configs,
-                block = block.configure,
+                block = configure,
             )
         }
         return RegistrySettings(limits = limits, defaults = defaults, configs = configs, unknownBases = unknownBases)

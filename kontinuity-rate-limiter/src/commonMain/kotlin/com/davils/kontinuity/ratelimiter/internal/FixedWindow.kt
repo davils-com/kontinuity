@@ -65,9 +65,9 @@ internal class FixedWindow(private val periodNanos: Long, initialLimit: Int) : P
         opened.remaining.takeIf { opened.index == nowNanos / periodNanos } ?: 0
 
     private fun booked(current: Cycle, permits: Int, nowNanos: Long, limit: Int): Cycle {
-        val start = opened(current, nowNanos, limit)
-        if (start.remaining >= permits) return Cycle(index = start.index, remaining = start.remaining - permits)
-        return Cycle(index = start.index + 1L, remaining = limit - permits)
+        val (index, remaining) = opened(current, nowNanos, limit)
+        if (remaining >= permits) return Cycle(index = index, remaining = remaining - permits)
+        return Cycle(index = index + 1L, remaining = limit - permits)
     }
 
     private fun opened(current: Cycle, nowNanos: Long, limit: Int): Cycle {

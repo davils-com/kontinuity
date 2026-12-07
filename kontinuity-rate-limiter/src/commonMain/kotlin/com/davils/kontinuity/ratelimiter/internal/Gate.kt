@@ -57,12 +57,12 @@ internal class Gate(
     val availablePermissions: Int get() = window.available(nowNanos(), limits.limitForPeriod)
 
     fun snapshot(): RateLimiterSnapshot {
-        val now = limits
+        val (limitForPeriod, timeout) = limits
         return RateLimiterSnapshot(
             availablePermissions = availablePermissions,
             waitingCallers = waitingCallers,
-            limitForPeriod = now.limitForPeriod,
-            timeout = now.timeout,
+            limitForPeriod = limitForPeriod,
+            timeout = timeout,
             acquired = totals.acquired,
             rejected = totals.rejected,
             cancelled = totals.cancelled,

@@ -31,14 +31,13 @@ internal class TokenBucket(private val periodNanos: Long, private val burst: Int
     override fun reserve(permits: Int, nowNanos: Long, maxWaitNanos: Long, limit: Int): Reservation {
         while (true) {
             val current = state.load()
-            val bucket = settled(current, nowNanos, limit)
-            val pace = bucket.pace
+            val (tat, pace) = settled(current, nowNanos, limit)
             val allowance = pace.span((burst - permits).toLong())
-            val due = pace.minus(time = bucket.tat, span = allowance).ceilingNanos
+            val due = pace.minus(time = tat, span = allowance).ceilingNanos
             val wait = (due - nowNanos).coerceAtLeast(0L)
             if (wait > maxWaitNanos) return Reservation.refused(permits, wait)
             val dueNanos = nowNanos + wait
-            val start = pace.later(time = bucket.tat, nanos = dueNanos)
+            val start = pace.later(time = tat, nanos = dueNanos)
             val next = Bucket(tat = pace.plus(time = start, span = pace.span(permits.toLong())), pace = pace)
             if (state.compareAndSet(expectedValue = current, newValue = next)) {
                 return Reservation.granted(permits, wait) { now ->
@@ -63,10 +62,9 @@ internal class TokenBucket(private val periodNanos: Long, private val burst: Int
     }
 
     private fun emptied(current: Bucket, nowNanos: Long, limit: Int): Bucket {
-        val bucket = settled(current, nowNanos, limit)
-        val pace = bucket.pace
+        val (tat, pace) = settled(current, nowNanos, limit)
         val empty = pace.plus(time = FineTime.of(nowNanos), span = pace.span(burst.toLong()))
-        return Bucket(tat = pace.later(time = bucket.tat, nanos = empty.ceilingNanos), pace = pace)
+        return Bucket(tat = pace.later(time = tat, nanos = empty.ceilingNanos), pace = pace)
     }
 
     private fun freeOf(bucket: Bucket, nowNanos: Long): Int {
