@@ -5,8 +5,8 @@ kreate = "5.7.1"
 
 # davils
 kore = "3.2.0"
-konfetti = "1.2.1"
-kollect = "1.2.1"
+konfetti = "2.0.0"
+kollect = "2.0.0"
 
 # kotlinx
 coroutines = "1.11.0"
