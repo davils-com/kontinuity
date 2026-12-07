@@ -151,6 +151,7 @@ class BackoffTest : FunSpec({
         jittered shouldNotBe fixed(ONE_SECOND)
         jittered.toString() shouldBe "Jittered(Fixed(1s), Proportional(0.5))"
         proportional() shouldNotBe Jitter.Full
+        proportional() shouldNotBe proportional(1.0)
         listOf(Jitter.Full, Jitter.Equal, Jitter.Decorrelated).map(Jitter::toString) shouldBe
             listOf("Full", "Equal", "Decorrelated")
     }
