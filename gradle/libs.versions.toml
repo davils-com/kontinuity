@@ -1,7 +1,7 @@
 [versions]
 # build
-kotlin = "2.4.21"
-kreate = "5.7.1"
+kotlin = "2.5.0"
+kreate = "5.7.2"
 
 # davils
 kore = "3.2.0"
