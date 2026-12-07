@@ -16,6 +16,7 @@
 
 package com.davils.kontinuity.retry
 
+import com.davils.kontinuity.core.Environment
 import com.davils.kontinuity.retry.fixture.ANSWER
 import com.davils.kontinuity.retry.fixture.BROKEN
 import com.davils.kontinuity.retry.fixture.broken
@@ -43,6 +44,31 @@ private const val REMAINING_FAILED: String =
     "A supplier of the remaining time failed and the retry went on as if no time were known"
 private val DEADLINE: Duration = 2500.milliseconds
 
+private suspend fun callsUntilBroken(retry: Retry): Int {
+    var calls = 0
+    shouldThrow<IllegalStateException> {
+        retry.execute {
+            calls += 1
+            broken()
+        }
+    }.message shouldBe BROKEN
+    return calls
+}
+
+private suspend fun askedOverTwoCalls(environment: Environment): Int {
+    var asked = 0
+    val retry = quickRetry(environment) {
+        maxAttempts = 2
+        remaining = {
+            asked += 1
+            1.seconds * ATTEMPTS
+        }
+    }
+    retry.execute { ANSWER } shouldBe ANSWER
+    shouldThrow<IllegalStateException> { retry.execute { broken() } }
+    return asked
+}
+
 class RetryRemainingTest : FunSpec({
     coroutineTestScope = true
 
@@ -54,13 +80,7 @@ class RetryRemainingTest : FunSpec({
             remaining = { -deadline.elapsedNow() }
         }
         val log = recordEvents(retry.events)
-        var calls = 0
-        shouldThrow<IllegalStateException> {
-            retry.execute {
-                calls += 1
-                broken()
-            }
-        }.message shouldBe BROKEN
+        val calls = callsUntilBroken(retry)
         testCoroutineScheduler.runCurrent()
         log.stop()
         calls shouldBe TRIED
@@ -108,28 +128,11 @@ class RetryRemainingTest : FunSpec({
             maxAttempts = TRIED
             remaining = { null }
         }
-        var calls = 0
-        shouldThrow<IllegalStateException> {
-            retry.execute {
-                calls += 1
-                broken()
-            }
-        }
-        calls shouldBe TRIED
+        callsUntilBroken(retry) shouldBe TRIED
     }
 
     test("a supplier is asked only for an attempt the retry would repeat") {
-        var asked = 0
-        val retry = quickRetry(virtualEnvironment()) {
-            maxAttempts = 2
-            remaining = {
-                asked += 1
-                1.seconds * ATTEMPTS
-            }
-        }
-        retry.execute { ANSWER } shouldBe ANSWER
-        shouldThrow<IllegalStateException> { retry.execute { broken() } }
-        asked shouldBe 1
+        askedOverTwoCalls(virtualEnvironment()) shouldBe 1
     }
 
     test("an abandoned retry spends nothing of the budget") {
@@ -152,15 +155,7 @@ class RetryRemainingTest : FunSpec({
             maxAttempts = TRIED
             remaining = { error(BROKEN) }
         }
-        var calls = 0
-        repeat(2) {
-            shouldThrow<IllegalStateException> {
-                retry.execute {
-                    calls += 1
-                    broken()
-                }
-            }
-        }
+        val calls = callsUntilBroken(retry) + callsUntilBroken(retry)
         calls shouldBe TRIED * 2
         val record = logger.single(REMAINING_FAILED)
         record.level shouldBe LogLevel.Warn

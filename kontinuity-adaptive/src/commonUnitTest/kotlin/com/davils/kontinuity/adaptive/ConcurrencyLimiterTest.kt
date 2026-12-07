@@ -51,6 +51,15 @@ private const val CALLS: Int = 4
 private const val ENDED: Int = 3
 private const val HIGHEST: Int = 3
 
+private suspend fun sheddableRefusal(limiter: ConcurrencyLimiter): ConcurrencyLimitExceededException {
+    var isRun = false
+    val refusal = shouldThrow<ConcurrencyLimitExceededException> {
+        limiter.execute(Criticality.Sheddable) { isRun = true }
+    }
+    isRun shouldBe false
+    return refusal
+}
+
 class ConcurrencyLimiterTest : FunSpec({
     coroutineTestScope = true
 
@@ -181,11 +190,7 @@ class ConcurrencyLimiterTest : FunSpec({
     test("a refusal names the limiter and the criticality") {
         val limiter = fixedLimiter(virtualEnvironment())
         val held = List(SHEDDABLE) { limiter.tryAcquire(Criticality.Sheddable).shouldNotBeNull() }
-        var isRun = false
-        val refusal = shouldThrow<ConcurrencyLimitExceededException> {
-            limiter.execute(Criticality.Sheddable) { isRun = true }
-        }
-        isRun shouldBe false
+        val refusal = sheddableRefusal(limiter)
         refusal.shouldBeInstanceOf<CallRejectedException>()
         refusal.instance shouldBe limiter.name
         refusal.kind shouldBe ResilienceKind.ConcurrencyLimiter

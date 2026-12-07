@@ -55,6 +55,13 @@ private const val FOUR_FIFTHS: Double = 0.8
 private const val FIVE_SIXTHS: Double = 5.0 / 6.0
 private const val FOUR_NINTHS: Double = 4.0 / 9.0
 
+private suspend fun localRejection(throttle: AdaptiveThrottle): ThrottledException {
+    var isRun = false
+    val rejection = shouldThrow<ThrottledException> { throttle.execute(Criticality.Sheddable) { isRun = true } }
+    isRun shouldBe false
+    return rejection
+}
+
 class AdaptiveThrottleTest : FunSpec({
     coroutineTestScope = true
 
@@ -172,9 +179,7 @@ class AdaptiveThrottleTest : FunSpec({
     test("a local rejection names the throttle and the criticality and never runs the call") {
         val throttle = throttleOf(ALWAYS_REJECT)
         throttle.refuse(REJECTED)
-        var isRun = false
-        val rejection = shouldThrow<ThrottledException> { throttle.execute(Criticality.Sheddable) { isRun = true } }
-        isRun shouldBe false
+        val rejection = localRejection(throttle)
         rejection.shouldBeInstanceOf<CallRejectedException>()
         rejection.kind shouldBe ResilienceKind.Throttle
         rejection.instance shouldBe throttle.name

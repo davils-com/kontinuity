@@ -27,6 +27,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.longs.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -40,6 +41,44 @@ private const val HOLD_MILLIS: Int = 50
 private const val CANCEL_ONE_IN: Int = 3
 private const val DROP_ONE_IN: Int = 5
 
+private suspend fun attemptsOfRandomCallers(limiter: ConcurrencyLimiter): Long = coroutineScope {
+    val random = SeededEntropy(SEED)
+    var attempts = 0L
+    var lowest = Int.MAX_VALUE
+    val callers = List(COROUTINES) { _ ->
+        val criticality = Criticality.entries[random.nextInt(Criticality.entries.size)]
+        val start = random.nextInt(SPREAD_MILLIS).milliseconds
+        val hold = random.nextInt(HOLD_MILLIS).milliseconds
+        val isDropped = random.nextInt(DROP_ONE_IN) == 0
+        val caller = launch {
+            delay(start)
+            attempts += 1L
+            attempted {
+                limiter.execute(criticality) {
+                    val threshold = ceil(limiter.limit * limiter.config.shares.shareOf(criticality)).toInt()
+                    limiter.inFlight shouldBeLessThanOrEqual threshold
+                    lowest = minOf(a = lowest, b = limiter.inFlight)
+                    delay(hold)
+                    if (isDropped) throw ServiceSaturatedException()
+                }
+            }
+            lowest = minOf(a = lowest, b = limiter.inFlight)
+        }
+        val isCancelled = random.nextInt(CANCEL_ONE_IN) == 0
+        if (isCancelled) {
+            val after = random.nextInt(SPREAD_MILLIS + HOLD_MILLIS).milliseconds
+            launch {
+                delay(after)
+                caller.cancel()
+            }
+        }
+        caller
+    }
+    callers.joinAll()
+    lowest shouldBeGreaterThanOrEqual 0
+    attempts
+}
+
 class AdmissionPropertyTest : FunSpec({
     coroutineTestScope = true
 
@@ -50,40 +89,7 @@ class AdmissionPropertyTest : FunSpec({
             minWindowSamples = 1
             drops { record<ServiceSaturatedException>() }
         }
-        val random = SeededEntropy(SEED)
-        var attempts = 0L
-        var lowest = Int.MAX_VALUE
-        val callers = List(COROUTINES) { index ->
-            val criticality = Criticality.entries[random.nextInt(Criticality.entries.size)]
-            val start = random.nextInt(SPREAD_MILLIS).milliseconds
-            val hold = random.nextInt(HOLD_MILLIS).milliseconds
-            val isDropped = random.nextInt(DROP_ONE_IN) == 0
-            val caller = launch {
-                delay(start)
-                attempts += 1L
-                attempted {
-                    limiter.execute(criticality) {
-                        val threshold = ceil(limiter.limit * limiter.config.shares.shareOf(criticality)).toInt()
-                        limiter.inFlight shouldBeLessThanOrEqual threshold
-                        lowest = minOf(a = lowest, b = limiter.inFlight)
-                        delay(hold)
-                        if (isDropped) throw ServiceSaturatedException()
-                    }
-                }
-                lowest = minOf(a = lowest, b = limiter.inFlight)
-            }
-            val isCancelled = random.nextInt(CANCEL_ONE_IN) == 0
-            if (isCancelled) {
-                val after = random.nextInt(SPREAD_MILLIS + HOLD_MILLIS).milliseconds
-                launch {
-                    delay(after)
-                    caller.cancel()
-                }
-            }
-            caller
-        }
-        callers.joinAll()
-        lowest shouldBeGreaterThanOrEqual 0
+        val attempts = attemptsOfRandomCallers(limiter)
         limiter.inFlight shouldBe 0
         val snapshot = limiter.snapshot()
         snapshot.admitted + snapshot.rejected shouldBe attempts
