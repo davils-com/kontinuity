@@ -38,18 +38,16 @@ import kotlin.time.Duration
  */
 public class LimiterPermit internal constructor(
     private val core: LimiterCore,
-    criticality: Criticality,
-    internal val admittedInFlight: Int,
-    private val since: ComparableTimeMark,
-) {
-    private val ended = AtomicBoolean(false)
-
     /**
      * The criticality the call was admitted with.
      *
      * @since 1.4.0
      */
-    public val criticality: Criticality = criticality
+    public val criticality: Criticality,
+    internal val admittedInFlight: Int,
+    private val since: ComparableTimeMark,
+) {
+    private val ended = AtomicBoolean(false)
 
     /**
      * Whether the permit has ended.

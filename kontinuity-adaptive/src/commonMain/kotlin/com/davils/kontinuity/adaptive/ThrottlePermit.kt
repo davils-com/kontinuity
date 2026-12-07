@@ -35,16 +35,14 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
  */
 public class ThrottlePermit internal constructor(
     private val core: ThrottleCore,
-    criticality: Criticality,
-) {
-    private val ended = AtomicBoolean(false)
-
     /**
      * The criticality the call was admitted with.
      *
      * @since 1.4.0
      */
-    public val criticality: Criticality = criticality
+    public val criticality: Criticality,
+) {
+    private val ended = AtomicBoolean(false)
 
     /**
      * Whether the permit has ended.
