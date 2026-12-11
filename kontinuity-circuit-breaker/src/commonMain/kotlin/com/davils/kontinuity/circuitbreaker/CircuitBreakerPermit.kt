@@ -151,8 +151,8 @@ public class CircuitBreakerPermit internal constructor(
         val isSlow = duration > config.slowCallDurationThreshold
         return Settlement.Recorded(
             outcome = CallOutcome.of(isFailure = isFailure, isSlow = isSlow),
-            duration = duration,
             isOpening = isOpening,
+            duration = duration,
             failureType = failureType,
         )
     }

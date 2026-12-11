@@ -21,8 +21,8 @@ import kotlin.time.Duration
 internal sealed interface Settlement {
     data class Recorded(
         val outcome: CallOutcome,
-        val duration: Duration,
         val isOpening: Boolean,
+        val duration: Duration,
         val failureType: String,
     ) :
         Settlement
