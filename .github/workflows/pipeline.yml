@@ -54,14 +54,13 @@ jobs:
     name: Pipeline
     if: github.repository == 'davils-com/kontinuity'
     # A released commit of davils-com/kotlin-workflow. Dependabot moves it forward.
-    uses: davils-com/kotlin-workflow/.github/workflows/pipeline.yml@b6ae92e7f0d4411b963b966f374ac6a230a1a260 # v1.2.3
+    uses: davils-com/kotlin-workflow/.github/workflows/pipeline.yml@056cdb65285b12dc2797c88314d1d41bde10aaab # v2.0.3
     permissions:
       contents: write
       actions: write
       security-events: write
       id-token: write
       attestations: write
-      pages: write
       pull-requests: read
     with:
       stages: ${{ inputs.stages }}

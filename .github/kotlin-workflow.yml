@@ -62,10 +62,12 @@ check:
 
 policy:
   # Scheduling, timers and line breaks differ on Windows, and kontinuity's race and stress tests run real threads, so
-  # develop, main and a tag run there too.
+  # develop, main and a tag run there too. develop also runs on macOS, the only host whose tests reach the macosArm64
+  # target. kotlin-workflow makes it an optional runner there, which runs only the tests of its own platform and holds
+  # nothing up.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
@@ -79,8 +81,7 @@ policy:
 
 security:
   gradle:
-    tasks:
-      - "kreateAssurance"
+    tasks: ["kreateAssurance"]
   dependency-submission:
     enabled: false
 
@@ -115,6 +116,15 @@ release:
       - path: com/davils/kontinuity-core-wasm-js
         artifact: kontinuity-core-wasm-js
         task: ":kontinuity-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-core-linuxx64
+        artifact: kontinuity-core-linuxx64
+        task: ":kontinuity-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-core-macosarm64
+        artifact: kontinuity-core-macosarm64
+        task: ":kontinuity-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-core-mingwx64
+        artifact: kontinuity-core-mingwx64
+        task: ":kontinuity-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-core
         artifact: kontinuity-core
         task: ":kontinuity-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -124,6 +134,15 @@ release:
       - path: com/davils/kontinuity-circuit-breaker-wasm-js
         artifact: kontinuity-circuit-breaker-wasm-js
         task: ":kontinuity-circuit-breaker:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-circuit-breaker-linuxx64
+        artifact: kontinuity-circuit-breaker-linuxx64
+        task: ":kontinuity-circuit-breaker:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-circuit-breaker-macosarm64
+        artifact: kontinuity-circuit-breaker-macosarm64
+        task: ":kontinuity-circuit-breaker:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-circuit-breaker-mingwx64
+        artifact: kontinuity-circuit-breaker-mingwx64
+        task: ":kontinuity-circuit-breaker:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-circuit-breaker
         artifact: kontinuity-circuit-breaker
         task: ":kontinuity-circuit-breaker:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -133,6 +152,15 @@ release:
       - path: com/davils/kontinuity-retry-wasm-js
         artifact: kontinuity-retry-wasm-js
         task: ":kontinuity-retry:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-retry-linuxx64
+        artifact: kontinuity-retry-linuxx64
+        task: ":kontinuity-retry:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-retry-macosarm64
+        artifact: kontinuity-retry-macosarm64
+        task: ":kontinuity-retry:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-retry-mingwx64
+        artifact: kontinuity-retry-mingwx64
+        task: ":kontinuity-retry:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-retry
         artifact: kontinuity-retry
         task: ":kontinuity-retry:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -142,6 +170,15 @@ release:
       - path: com/davils/kontinuity-rate-limiter-wasm-js
         artifact: kontinuity-rate-limiter-wasm-js
         task: ":kontinuity-rate-limiter:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-rate-limiter-linuxx64
+        artifact: kontinuity-rate-limiter-linuxx64
+        task: ":kontinuity-rate-limiter:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-rate-limiter-macosarm64
+        artifact: kontinuity-rate-limiter-macosarm64
+        task: ":kontinuity-rate-limiter:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-rate-limiter-mingwx64
+        artifact: kontinuity-rate-limiter-mingwx64
+        task: ":kontinuity-rate-limiter:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-rate-limiter
         artifact: kontinuity-rate-limiter
         task: ":kontinuity-rate-limiter:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -151,6 +188,15 @@ release:
       - path: com/davils/kontinuity-bulkhead-wasm-js
         artifact: kontinuity-bulkhead-wasm-js
         task: ":kontinuity-bulkhead:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-bulkhead-linuxx64
+        artifact: kontinuity-bulkhead-linuxx64
+        task: ":kontinuity-bulkhead:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-bulkhead-macosarm64
+        artifact: kontinuity-bulkhead-macosarm64
+        task: ":kontinuity-bulkhead:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-bulkhead-mingwx64
+        artifact: kontinuity-bulkhead-mingwx64
+        task: ":kontinuity-bulkhead:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-bulkhead
         artifact: kontinuity-bulkhead
         task: ":kontinuity-bulkhead:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -160,6 +206,15 @@ release:
       - path: com/davils/kontinuity-time-limiter-wasm-js
         artifact: kontinuity-time-limiter-wasm-js
         task: ":kontinuity-time-limiter:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-time-limiter-linuxx64
+        artifact: kontinuity-time-limiter-linuxx64
+        task: ":kontinuity-time-limiter:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-time-limiter-macosarm64
+        artifact: kontinuity-time-limiter-macosarm64
+        task: ":kontinuity-time-limiter:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-time-limiter-mingwx64
+        artifact: kontinuity-time-limiter-mingwx64
+        task: ":kontinuity-time-limiter:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-time-limiter
         artifact: kontinuity-time-limiter
         task: ":kontinuity-time-limiter:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -169,6 +224,15 @@ release:
       - path: com/davils/kontinuity-cache-wasm-js
         artifact: kontinuity-cache-wasm-js
         task: ":kontinuity-cache:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-cache-linuxx64
+        artifact: kontinuity-cache-linuxx64
+        task: ":kontinuity-cache:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-cache-macosarm64
+        artifact: kontinuity-cache-macosarm64
+        task: ":kontinuity-cache:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-cache-mingwx64
+        artifact: kontinuity-cache-mingwx64
+        task: ":kontinuity-cache:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-cache
         artifact: kontinuity-cache
         task: ":kontinuity-cache:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -178,6 +242,15 @@ release:
       - path: com/davils/kontinuity-hedge-wasm-js
         artifact: kontinuity-hedge-wasm-js
         task: ":kontinuity-hedge:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-hedge-linuxx64
+        artifact: kontinuity-hedge-linuxx64
+        task: ":kontinuity-hedge:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-hedge-macosarm64
+        artifact: kontinuity-hedge-macosarm64
+        task: ":kontinuity-hedge:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-hedge-mingwx64
+        artifact: kontinuity-hedge-mingwx64
+        task: ":kontinuity-hedge:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-hedge
         artifact: kontinuity-hedge
         task: ":kontinuity-hedge:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -187,6 +260,15 @@ release:
       - path: com/davils/kontinuity-adaptive-wasm-js
         artifact: kontinuity-adaptive-wasm-js
         task: ":kontinuity-adaptive:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-adaptive-linuxx64
+        artifact: kontinuity-adaptive-linuxx64
+        task: ":kontinuity-adaptive:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-adaptive-macosarm64
+        artifact: kontinuity-adaptive-macosarm64
+        task: ":kontinuity-adaptive:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-adaptive-mingwx64
+        artifact: kontinuity-adaptive-mingwx64
+        task: ":kontinuity-adaptive:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-adaptive
         artifact: kontinuity-adaptive
         task: ":kontinuity-adaptive:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -196,6 +278,15 @@ release:
       - path: com/davils/kontinuity-policy-wasm-js
         artifact: kontinuity-policy-wasm-js
         task: ":kontinuity-policy:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-policy-linuxx64
+        artifact: kontinuity-policy-linuxx64
+        task: ":kontinuity-policy:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-policy-macosarm64
+        artifact: kontinuity-policy-macosarm64
+        task: ":kontinuity-policy:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-policy-mingwx64
+        artifact: kontinuity-policy-mingwx64
+        task: ":kontinuity-policy:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-policy
         artifact: kontinuity-policy
         task: ":kontinuity-policy:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -205,6 +296,15 @@ release:
       - path: com/davils/kontinuity-testing-wasm-js
         artifact: kontinuity-testing-wasm-js
         task: ":kontinuity-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/kontinuity-testing-linuxx64
+        artifact: kontinuity-testing-linuxx64
+        task: ":kontinuity-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-testing-macosarm64
+        artifact: kontinuity-testing-macosarm64
+        task: ":kontinuity-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/kontinuity-testing-mingwx64
+        artifact: kontinuity-testing-mingwx64
+        task: ":kontinuity-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/kontinuity-testing
         artifact: kontinuity-testing
         task: ":kontinuity-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
