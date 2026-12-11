@@ -5,26 +5,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2.0.1 - 2026-12-07
+## 3.0.0 - 2026-12-11
+
+### Added
+
+- **Kotlin/Native.** Every module is published for `linuxX64`, `macosArm64` and `mingwX64` besides `jvm` and `wasmJs`.
+  The striped counters of the logging count with an `AtomicLong` of `kotlin.concurrent.atomics` on native, the flag that
+  tells whether a thread is inside a logger of kontinuity is thread-local as on the JVM, and the guards of Kore are
+  reentrant locks there, because native code runs on real threads. The race tests of every component run once for the
+  JVM and native, on the threads of `Dispatchers.Default`, and check the accounting, the limits and the permits of every
+  component under eight concurrent callers. Blocking calls and `CompletionStage` interop stay on the JVM.
 
 ### Changed
 
-- **kontinuity builds with Kotlin 2.5.0** and compiles with language version 2.5, which the progressive mode requires
-  of the newest compiler, so a consumer needs a Kotlin compiler that reads the metadata of Kotlin 2.5. It keeps API 2.4,
-  so an exhaustive `when` compiles to the fallback the coverage engine filters instead of a call to
-  `throwNoWhenBranchMatchedException`. Its API and behaviour are those of 2.0.0. The Wasm tests run on Node.js
-  24.22.1, the version the Kotlin Gradle plugin 2.5.0 sets up, verified against the `SHASUMS256.txt` of Node.js for
-  every platform.
-- **kontinuity builds with Kreate 5.7.2**, whose local mode replaces a release with a build installed by
-  `kreateLocalPublish`, and runs the pipeline of kotlin-workflow 1.2.3.
-- **kontinuity ships with Kore 3.2.0, konfetti 2.0.0 and kollect 2.0.0**, as 2.0.0 did.
-- **The code is free of the new warnings of Kotlin 2.5.0 and of the IDE**, except the destructurings the IDE wants
-  in square brackets, which the Detekt of Kreate 5.7.2 cannot read yet. The counters of the components grow with
-  `+=` and `-=` instead of discarding the result of an atomic, values whose parts are read one by one are
-  destructured by the names of their properties, and the criticality of a `LimiterPermit` and a `ThrottlePermit` is a
-  property of its constructor. The tests keep their mutable state out of the initializers of their specs, which
-  Kotlin 2.5.0 reports as never written ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)). The API and the
-  behaviour of every module are unchanged from 2.0.0.
+- **Breaking: `Transport.guarded` guards the transport of kollect-otlp.** kollect 3.0.0 moved its OTLP exporter out of
+  `kollect-core` into `com.davils:kollect-otlp`, so `Transport.guarded(policy)` of `kontinuity-policy` takes and returns
+  a `com.davils.kollect.otlp.export.Transport` and answers with a `com.davils.kollect.otlp.export.Delivery`.
+  `kontinuity-policy` depends on `kollect-otlp` as an API, and its Java module `com.davils.kontinuity.policy` requires
+  `com.davils.kollect.otlp` transitively. Every other module keeps `kollect-core`; the behaviour of the guarded
+  transport is that of 2.0.0.
+- **kontinuity is built with Kotlin 2.5.0** and compiled with language version 2.5, which the progressive mode requires
+  of the newest compiler, and API version 2.4, so it needs Kotlin 2.5 or newer; an exhaustive `when` compiles to the
+  fallback the coverage engine filters instead of a call to `throwNoWhenBranchMatchedException`. It ships with Kore
+  3.4.1, konfetti 2.1.1, kollect 3.0.0 and kotlinx-coroutines 1.11.0, is built with Kreate 5.10.0 and Gradle 9.9.4, and
+  the pipeline runs kotlin-workflow 2.0.3, with macOS as an optional runner on `develop`. The Wasm tests run on Node.js
+  24.22.1, the default of Kotlin 2.5.0, verified against the `SHASUMS256.txt` of Node.js for every platform.
+- **The code is free of the new warnings of Kotlin 2.5.0 and of the IDE.** The counters of the components grow with `+=`
+  and `-=` instead of discarding the result of an atomic, positional destructurings are written in square brackets, such
+  as `val [generation, state] = machine.tryAcquire()`, and the criticality of a `LimiterPermit` and a `ThrottlePermit`
+  is a property of its constructor. The tests keep their mutable state out of the initializers of their specs, which
+  Kotlin 2.5.0 reports as never written ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)).
+
+### Migration
+
+- `Transport.guarded` moved with the transport of kollect: `kontinuity-policy` brings `com.davils:kollect-otlp` 3.0.0
+  along, so change the imports `com.davils.kollect.core.export.Transport` and `com.davils.kollect.core.export.Delivery`
+  → `com.davils.kollect.otlp.export.Transport` and `com.davils.kollect.otlp.export.Delivery`. An application that uses
+  kontinuity together with Kore, konfetti or kollect moves to Kore 3.4.1, konfetti 2.1.1 and kollect 3.0.0 as well.
 
 ## 2.0.0 - 2026-12-06
 
