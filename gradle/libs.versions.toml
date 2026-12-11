@@ -3,7 +3,7 @@ kotlin = "2.5.0"
 kreate = "5.10.0"
 kore = "3.4.1"
 konfetti = "2.1.1"
-kollect = "2.0.0"
+kollect = "3.0.0"
 coroutines = "1.11.0"
 
 # classpath patches to fix vulnerabilities
@@ -27,6 +27,7 @@ konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konf
 
 # kollect
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
+kollect-otlp = { module = "com.davils:kollect-otlp", version.ref = "kollect" }
 
 # coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }

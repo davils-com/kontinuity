@@ -17,14 +17,14 @@
 package com.davils.kontinuity.policy
 
 import com.davils.kollect.core.Payload
-import com.davils.kollect.core.export.Delivery
-import com.davils.kollect.core.export.Transport
+import com.davils.kollect.otlp.export.Delivery
+import com.davils.kollect.otlp.export.Transport
 import com.davils.kontinuity.core.CallRejectedException
 import com.davils.kontinuity.ratelimiter.RequestNotPermittedException
 
 /**
- * Returns a transport that sends every request of the kollect metric exporter through [policy], such as a circuit
- * breaker that stops sending to a receiver that is down and a rate limiter that bounds the requests per period.
+ * Returns a transport that sends every request of the OTLP metric exporter of kollect-otlp through [policy], such as a
+ * circuit breaker that stops sending to a receiver that is down and a rate limiter that bounds the requests per period.
  *
  * A stage of [policy] that refuses a request makes it [Delivery.Throttled]: with the time the rate limiter names when
  * it refused, without one otherwise. The exporter keeps the request and tries again after its backoff, so a refusal

@@ -17,8 +17,8 @@
 package com.davils.kontinuity.policy.fixture
 
 import com.davils.kollect.core.Payload
-import com.davils.kollect.core.export.Delivery
-import com.davils.kollect.core.export.Transport
+import com.davils.kollect.otlp.export.Delivery
+import com.davils.kollect.otlp.export.Transport
 
 internal class CountingTransport(private val answer: () -> Delivery) : Transport {
     var sent: Int = 0

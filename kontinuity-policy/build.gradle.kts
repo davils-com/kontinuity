@@ -34,6 +34,7 @@ dependencies {
     commonMainApi(project(":kontinuity-time-limiter"))
     commonMainApi(project(":kontinuity-cache"))
     commonMainApi(project(":kontinuity-hedge"))
+    commonMainApi(libs.kollect.otlp)
 }
 
 val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")

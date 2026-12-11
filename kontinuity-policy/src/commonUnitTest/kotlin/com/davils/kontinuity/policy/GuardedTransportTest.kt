@@ -17,8 +17,8 @@
 package com.davils.kontinuity.policy
 
 import com.davils.kollect.core.Payload
-import com.davils.kollect.core.export.Delivery
 import com.davils.kollect.core.health.ProbeRenderer
+import com.davils.kollect.otlp.export.Delivery
 import com.davils.kontinuity.circuitbreaker.CircuitState
 import com.davils.kontinuity.circuitbreaker.circuitBreaker
 import com.davils.kontinuity.policy.fixture.CountingTransport

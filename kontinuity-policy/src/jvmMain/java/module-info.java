@@ -25,6 +25,7 @@ module com.davils.kontinuity.policy {
     requires transitive com.davils.kontinuity.timelimiter;
     requires transitive com.davils.kontinuity.cache;
     requires transitive com.davils.kontinuity.hedge;
+    requires transitive com.davils.kollect.otlp;
 
     exports com.davils.kontinuity.policy;
 }
