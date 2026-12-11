@@ -109,6 +109,13 @@ ktlint:
     active: false
   MultilineExpressionWrapping:
     active: false
+  # Kotlin 2.5 writes a positional destructuring in square brackets, such as `val [low, high] = pair`, which
+  # IntelliJ asks for. These rules of ktlint do not know the syntax yet: the first fails on such a declaration with an
+  # exception, the second takes the brackets of `{ [key, value] -> }` for an index.
+  TrailingCommaOnDeclarationSite:
+    active: false
+  SpacingAroundSquareBrackets:
+    active: false
 
 potential-bugs:
   # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
