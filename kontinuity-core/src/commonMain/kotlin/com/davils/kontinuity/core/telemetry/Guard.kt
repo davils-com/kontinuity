@@ -18,8 +18,8 @@ package com.davils.kontinuity.core.telemetry
 import com.davils.kore.core.annotation.DavilsInternal
 
 /**
- * A mutual exclusion lock for the state of an instance: a reentrant lock on the JVM and a plain call on Wasm, which
- * runs on one thread.
+ * A mutual exclusion lock for the state of an instance: a reentrant lock on the JVM and on Kotlin/Native, where several
+ * threads share an instance, and a plain call on Wasm, which runs on one thread.
  *
  * @since 1.0.0
  */
