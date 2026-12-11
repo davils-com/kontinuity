@@ -45,6 +45,12 @@ kreate {
                 "wasmJsRuntimeClasspath",
                 "wasmJsTestCompileClasspath",
                 "wasmJsTestRuntimeClasspath",
+                "linuxX64CompileKlibraries",
+                "linuxX64TestCompileKlibraries",
+                "macosArm64CompileKlibraries",
+                "macosArm64TestCompileKlibraries",
+                "mingwX64CompileKlibraries",
+                "mingwX64TestCompileKlibraries",
             )
         }
     }
