@@ -1,9 +1,9 @@
 # kontinuity
 
 kontinuity is the resilience library of Davils: circuit breakers, retries, rate limiters, bulkheads, time limiters,
-caches, hedges and fallbacks, composed by one policy DSL, for Kotlin on the JVM and on WebAssembly (`wasmJs`). It
-covers the feature set of resilience4j with suspending calls, `Flow` operators and a Kotlin DSL, reports through events
-on [konfetti](https://github.com/davils-com/konfetti) topics and meters and health in
+caches, hedges and fallbacks, composed by one policy DSL, for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on
+Kotlin/Native. It covers the feature set of resilience4j with suspending calls, `Flow` operators and a Kotlin DSL,
+reports through events on [konfetti](https://github.com/davils-com/konfetti) topics and meters and health in
 [kollect](https://github.com/davils-com/kollect), and is built on [Kore](https://github.com/davils-com/kore) for use in
 critical infrastructure. It is published under the [Apache License 2.0](LICENSE).
 
@@ -22,9 +22,10 @@ critical infrastructure. It is published under the [Apache License 2.0](LICENSE)
 | `kontinuity-testing` | `com.davils:kontinuity-testing` | Test environments, fault plans, event logs and a saturating service model |
 | `kontinuity-bom` | `com.davils:kontinuity-bom` | The bill of materials of every module |
 
-kontinuity is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the JVM it
-requires JDK 25; every module is a named Java module, such as `com.davils.kontinuity.circuitbreaker`. On Wasm it is
-tested under Node.js.
+kontinuity is a Kotlin Multiplatform library for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`, written for
+Kotlin 2.5 or newer. On the JVM it requires JDK 25; every module is a named Java module, such as
+`com.davils.kontinuity.circuitbreaker`. On Wasm it is tested under Node.js. On the JVM and on the native targets the
+components are shared by real threads; blocking calls and `CompletionStage` interop are offered on the JVM only.
 
 ## Installation
 
@@ -46,13 +47,13 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kontinuity-bom:2.0.1"))
+    implementation(platform("com.davils:kontinuity-bom:3.0.0"))
     implementation("com.davils:kontinuity-policy")
     testImplementation("com.davils:kontinuity-testing")
 }
 ```
 
-A Maven build names the JVM artifacts directly, such as `com.davils:kontinuity-policy-jvm`.
+A Maven build names the artifact of its platform directly, such as `com.davils:kontinuity-policy-jvm`.
 
 ## A short tour
 

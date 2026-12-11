@@ -1,10 +1,10 @@
 # AGENTS.md
 
 Binding rules for every agent and every person working in this repository. kontinuity is the resilience library of
-Davils: circuit breaker, retry, rate limiter, bulkheads, time limiter, cache, hedge, fallback and a policy that
-composes them, with registries, events on [konfetti](https://github.com/davils-com/konfetti) topics and meters and
-health in [kollect](https://github.com/davils-com/kollect), for Kotlin on the JVM and on WebAssembly (`wasmJs`), built
-on [Kore](https://github.com/davils-com/kore). It covers the feature set of resilience4j with a Kotlin DSL and
+Davils: circuit breaker, retry, rate limiter, bulkheads, time limiter, cache, hedge, fallback and a policy that composes
+them, with registries, events on [konfetti](https://github.com/davils-com/konfetti) topics and meters and health in
+[kollect](https://github.com/davils-com/kollect), for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native,
+built on [Kore](https://github.com/davils-com/kore). It covers the feature set of resilience4j with a Kotlin DSL and
 suspending calls. It is published under the Apache License 2.0 and is built for critical infrastructure, with security
 and correctness first.
 
@@ -27,8 +27,9 @@ and correctness first.
 | `build-logic` | - | One convention plugin per concern, composed by `kontinuity.kotlin-library` for a library module, `kontinuity.bom` for the BOM and `kontinuity.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
 `kontinuity-core` builds on `com.davils:kore-core`, `com.davils:kore-kheck`, `com.davils:konfetti-core`,
-`com.davils:kollect-core` and `kotlinx-coroutines-core`; every component module builds on `kontinuity-core` alone, and `kontinuity-policy` on every
-component. The code is ported from the resilience library of an internal Davils project and hardened on the way.
+`com.davils:kollect-core` and `kotlinx-coroutines-core`; every component module builds on `kontinuity-core` alone, and
+`kontinuity-policy` on every component and on `com.davils:kollect-otlp`, whose transport `Transport.guarded` wraps. The
+code is ported from the resilience library of an internal Davils project and hardened on the way.
 
 The package of a module is `com.davils.kontinuity.<module>` without dashes, such as
 `com.davils.kontinuity.circuitbreaker`, and its Java module has the same name. It is declared in
@@ -37,14 +38,22 @@ package. `kontinuity-testing` has no `module-info.java`, because `kore-testing` 
 
 ## Targets
 
-Every library module is Kotlin Multiplatform with two targets: `jvm` and `wasmJs`. The Wasm tests run under Node.js.
+Every library module is Kotlin Multiplatform with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`,
+all declared in `kontinuity.platform`. The Wasm tests run under Node.js. Every host compiles the klibs of all three
+native targets, but the tests of a native target run only on a host of its operating system. The Kotlin/Native toolchain
+is resolved, verified and installed by Kreate through `kreateSettings.nativeToolchainRepository`; the compiler never
+downloads anything itself. `kontinuity.platform` turns on the shared source set `jvmAndNative` of Kreate, so
+`jvmAndNativeMain` and `jvmAndNativeUnitTest` sit between the common sources and those of the JVM and native.
 
-- Code lives in `src/commonMain/kotlin`. What only the JVM offers, such as `ReentrantLock`, hides behind an
-  `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and `<Role>.wasmJs.kt`, and a parity
-  test proves that both targets behave the same. kontinuity declares no `expect` or `actual` class: they are a Beta
-  language feature.
-- Blocking calls and `CompletionStage` interop live in `src/jvmMain/kotlin`, because Wasm has neither threads nor
-  futures.
+- Code lives in `src/commonMain/kotlin`. A platform difference, such as a striped counter or the flag per thread of
+  the logging, hides behind an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`,
+  `<Role>.wasmJs.kt` and `<Role>.native.kt` in `src/nativeMain/kotlin`, and a parity test proves that every target
+  behaves the same. kontinuity declares no `expect` or `actual` class: they are a Beta language feature.
+- Native code runs on real threads like the JVM: state shared between threads is guarded by the `guard` of Kore or
+  changed through the atomics of `kotlin.concurrent.atomics`, and state per thread is a top-level property marked
+  `@kotlin.native.concurrent.ThreadLocal`. Native code uses no C interop.
+- Blocking calls and `CompletionStage` interop live in `src/jvmMain/kotlin`, because Wasm has no threads and only the
+  JVM has futures; what needs threads on the JVM and native alike but not Wasm lives in `src/jvmAndNativeMain/kotlin`.
 - kontinuity never chooses a dispatcher and never starts a thread or a timer of its own: the automatic transition of
   the circuit breaker, the detached work of a soft time limiter, the dispatcher bulkhead and the reaper of the cache
   run on the scope or the dispatcher their caller hands them.
@@ -57,10 +66,11 @@ Every library module is Kotlin Multiplatform with two targets: `jvm` and `wasmJs
 
 Nothing is done until it is green. `check` compiles with warnings as errors (Kotlin with progressive mode and extra
 warnings, javac with `-Xlint:all -Werror`), runs Detekt with type resolution, the Kreate rule set and `allRules` over
-the main and the test sources, the tests on the JVM and on Wasm, Kover verification at 97 % of lines, branches and
-instructions, the API and semver check, the license header check, the changelog check, every Trivy scan, the
-standards audit and the Kreate assurance gate, which blocks on every finding. The gate reads OSV.dev and deps.dev and
-Trivy downloads its database, so `check` needs the network. The build runs on JDK 25; toolchains are never downloaded.
+the main and the test sources, the tests on the JVM, on Wasm and on the native target of the host, Kover verification at
+97 % of lines, branches and instructions, the API and semver check, the license header check, the changelog check, every
+Trivy scan, the standards audit and the Kreate assurance gate, which blocks on every finding. The gate reads OSV.dev and
+deps.dev and Trivy downloads its database, so `check` needs the network. The build runs on JDK 25; toolchains are never
+downloaded.
 
 ## Code rules
 
@@ -171,9 +181,12 @@ values, the failures and results of the protected calls and the keys of a cache.
 ## Tests
 
 - Kotest `FunSpec` only, Kotest assertions only, no mocking library.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test.
-  Tests that need real threads or the JDK, such as the race tests, live in `src/jvmUnitTest/kotlin`. A `fixture`
-  folder holds at least two files. Shared test support lives in `kontinuity-testing`, never in main code.
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in the
+  package of the code they test. Tests that need real threads, such as the race tests, live in
+  `src/jvmAndNativeUnitTest/kotlin` and run on the JVM and on native: they start their callers on `Dispatchers.Default`
+  behind a `CompletableDeferred`, so every call races on a real thread. Tests that need the JDK, such as the interop,
+  the cost of the disabled logging and the names of threads, live in `src/jvmUnitTest/kotlin`. A `fixture` folder holds
+  at least two files. Shared test support lives in `kontinuity-testing`, never in main code.
 - Virtual time through the test scheduler of Kotest.
 - Every change ships with its tests; a fixed weakness ships with a test that would have caught it.
 

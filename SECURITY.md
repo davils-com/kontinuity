@@ -6,8 +6,8 @@ Security fixes are released for the latest minor version of the current major re
 
 | Version | Supported |
 |---------|-----------|
-| 2.0.x   | Yes       |
-| < 2.0   | No        |
+| 3.0.x   | Yes       |
+| < 3.0   | No        |
 
 ## Reporting a Vulnerability
 
@@ -17,9 +17,9 @@ Report it privately through GitHub's
 [private vulnerability reporting](https://github.com/davils-com/kontinuity/security/advisories/new),
 or by email to development@davils.com.
 
-Please include the affected kontinuity version, module and target (JVM or Wasm), a description of the impact, the
-steps to reproduce it, ideally as a Kotlin test, and any mitigation you are aware of. We acknowledge a report within
-three working days and agree on a disclosure date with you.
+Please include the affected kontinuity version, module and target (JVM, Wasm or a native target), a description of the
+impact, the steps to reproduce it, ideally as a Kotlin test, and any mitigation you are aware of. We acknowledge a
+report within three working days and agree on a disclosure date with you.
 
 ## Threat Model
 
@@ -39,6 +39,11 @@ The properties that must hold are the availability of the application, the bound
 correctness of every decision (a breaker that opens when it must, a limiter that never hands out more than its limit,
 a bulkhead that never exceeds its concurrency), the exact accounting of every call, and the safety of `toString`
 output, exception messages, events and meters.
+
+On the JVM and on the native targets `linuxX64`, `macosArm64` and `mingwX64`, calls arrive on real threads, so every
+decision and every count must hold under true parallelism; the state of an instance is guarded by the reentrant locks
+of Kore or changed by compare-and-set, and the race tests of every component run on both. On Wasm, which runs one
+thread, the same code runs without contention.
 
 kontinuity defends against this attacker with limits that are checked before any work and have hard ceilings, waits
 and queues that are always bounded, names that follow a grammar checked by a `NameRule` of Kore, cause chains walked
