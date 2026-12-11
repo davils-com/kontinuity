@@ -14,43 +14,49 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalAtomicApi::class)
+
 package com.davils.kontinuity.cache
 
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.yield
+import kotlin.concurrent.atomics.AtomicIntArray
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.updateAt
+import kotlin.time.Duration.Companion.seconds
 
 private const val THREADS: Int = 8
 private const val KEYS: Int = 400
 private const val ROUNDS: Int = 3
-private const val SPIN: Int = 200
+private const val PAUSES: Int = 20
 private const val SMALL: Int = 16
 private const val CALLS_PER_THREAD: Int = 5_000
 private const val WRITE_EVERY: Int = 7
-private const val TIMEOUT_SECONDS: Long = 60L
+private val TIMEOUT = 60.seconds
 
 class CacheRaceTest : FunSpec({
-    test("concurrent blocking and suspending callers load every key exactly once") {
+    test("callers on many threads load every key exactly once") {
         val cache = cache<Int, Int>("race.loads") { maximumSize = KEYS }
-        val loads = ConcurrentHashMap<Int, AtomicInteger>()
-        val loader = { key: Int ->
-            loads.computeIfAbsent(key) { AtomicInteger(0) }.incrementAndGet()
-            repeat(SPIN) { Thread.onSpinWait() }
+        val loads = AtomicIntArray(KEYS)
+        val loader: suspend (Int) -> Int = { key ->
+            loads.updateAt(key) { count -> count + 1 }
+            repeat(PAUSES) { yield() }
             key * 2
         }
         onThreads { thread ->
             repeat(ROUNDS * KEYS) { step ->
                 val key = (step + thread * KEYS / THREADS) % KEYS
-                cache.loadOn(thread, key, loader) shouldBe key * 2
+                cache.getOrLoad(key, loader) shouldBe key * 2
             }
         }
-        loads.size shouldBe KEYS
-        loads.values.forEach { count -> count.get() shouldBe 1 }
+        List(KEYS) { key -> loads.loadAt(key) } shouldBe List(KEYS) { 1 }
         val snapshot = cache.snapshot()
         snapshot.loads shouldBe KEYS.toLong()
         snapshot.hits + snapshot.misses shouldBe (THREADS * ROUNDS * KEYS).toLong()
@@ -63,7 +69,7 @@ class CacheRaceTest : FunSpec({
                 val key = step * (thread + 1) % (SMALL * 2)
                 if (step % WRITE_EVERY == 0) cache.put(key = key, value = step)
                 if (step % WRITE_EVERY == 1) cache.remove(key)
-                cache.getOrLoadBlocking(key) { loaded -> loaded }
+                cache.getOrLoad(key) { loaded -> loaded }
             }
         }
         val snapshot = cache.snapshot()
@@ -73,24 +79,14 @@ class CacheRaceTest : FunSpec({
     }
 })
 
-private fun Cache<Int, Int>.loadOn(thread: Int, key: Int, loader: (Int) -> Int): Int {
-    if (thread % 2 == 0) return getOrLoadBlocking(key, loader)
-    return runBlocking { getOrLoad(key) { loaded -> loader(loaded) } }
-}
-
-private fun onThreads(work: (Int) -> Unit) {
-    val pool = Executors.newFixedThreadPool(THREADS)
-    val start = CountDownLatch(1)
-    val failures = ConcurrentHashMap.newKeySet<Throwable>()
-    repeat(THREADS) { thread ->
-        pool.execute {
+private fun onThreads(work: suspend (Int) -> Unit) = runBlocking(Dispatchers.Default) {
+    val start = CompletableDeferred<Unit>()
+    val workers = List(THREADS) { thread ->
+        launch {
             start.await()
-            val failure = runCatching { work(thread) }.exceptionOrNull()
-            if (failure != null) failures += failure
+            work(thread)
         }
     }
-    start.countDown()
-    pool.shutdown()
-    pool.awaitTermination(TIMEOUT_SECONDS, TimeUnit.SECONDS) shouldBe true
-    failures shouldBe emptySet()
+    start.complete(Unit)
+    withTimeout(TIMEOUT) { workers.joinAll() }
 }

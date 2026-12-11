@@ -24,18 +24,20 @@ import com.davils.kontinuity.retry.retry
 import com.davils.kore.core.failure.attempted
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.withContext
-import java.util.concurrent.Executors
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
-private const val THREADS: Int = 8
 private const val CALLS: Int = 4_000
 private const val FAILING_EVERY: Int = 3
 private const val SEATS: Int = 4
 private const val WINDOW: Int = 20
+private val TIMEOUT = 60.seconds
 
 class PolicyRaceTest : FunSpec({
     test("a policy counts every call exactly once under real threads") {
@@ -48,14 +50,16 @@ class PolicyRaceTest : FunSpec({
             circuitBreaker(breaker)
             bulkhead(bulkhead("race.seats") { maxConcurrentCalls = SEATS })
         }
-        val pool = Executors.newFixedThreadPool(THREADS)
-        pool.asCoroutineDispatcher().use { dispatcher ->
-            withContext(dispatcher) {
-                val calls = List(CALLS) { index ->
-                    async { attempted { policy.execute { check(index % FAILING_EVERY != 0) { "planned failure" } } } }
+        runBlocking(Dispatchers.Default) {
+            val start = CompletableDeferred<Unit>()
+            val calls = List(CALLS) { index ->
+                async {
+                    start.await()
+                    attempted { policy.execute { check(index % FAILING_EVERY != 0) { "planned failure" } } }
                 }
-                calls.awaitAll()
             }
+            start.complete(Unit)
+            withTimeout(TIMEOUT) { calls.awaitAll() }
         }
         policy.snapshot().calls shouldBe CALLS.toLong()
     }
