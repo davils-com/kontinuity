@@ -78,7 +78,7 @@ public class Fallback<T> internal constructor(
      * @since 1.0.0
      */
     public suspend fun recover(failure: Throwable): T {
-        val (handler, selected) =
+        val [handler, selected] =
             handlers.firstNotNullOfOrNull { candidate -> chosenOf(candidate, failure) } ?: throw failure
         val result = attempted { handler.handle(selected) }
         val problem = result.exceptionOrNull() ?: return result.getOrThrow()

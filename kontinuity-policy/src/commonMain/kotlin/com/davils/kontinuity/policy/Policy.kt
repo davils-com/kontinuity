@@ -145,7 +145,7 @@ public class Policy internal constructor(
         if (layers.isEmpty()) fail("has no stage")
         if (duplicates.isNotEmpty()) fail("declares a kind of component more than once")
         val instances = layers.map { layer -> layer.instance }
-        val isRepeated = instances.withIndex().any { (index, instance) ->
+        val isRepeated = instances.withIndex().any { [index, instance] ->
             instances.take(index).any { earlier -> earlier === instance }
         }
         if (isRepeated) fail("holds an instance more than once")

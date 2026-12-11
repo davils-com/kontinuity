@@ -110,7 +110,7 @@ class CircuitBreakerLoggingTest : FunSpec({
             LogLevel.Info,
             LogLevel.Warn,
         )
-        val (exceeded, opened, halfOpened) = records
+        val [exceeded, opened, halfOpened] = records
         exceeded.decimal(RATE_KEY) shouldBe ALL
         val closed = records.first { record -> record.text(TO) == CLOSED }
         opened.logger shouldBe "kontinuity.circuit_breaker"

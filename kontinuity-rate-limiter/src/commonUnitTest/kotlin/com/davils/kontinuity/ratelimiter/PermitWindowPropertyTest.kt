@@ -70,7 +70,7 @@ class PermitWindowPropertyTest : FunSpec({
             val sliding = SlidingLog(period, QUEUE)
             val reference = ScanningLog(period, QUEUE)
             val live = mutableListOf<Pair<Reservation, Reservation>>()
-            steps.zip(choices).fold(0L) { previous, (gap, pick) ->
+            steps.zip(choices).fold(0L) { previous, [gap, pick] ->
                 val now = previous + gap
                 val permits = pick % limit + 1
                 val wait = pick * gap % MAX_WAIT

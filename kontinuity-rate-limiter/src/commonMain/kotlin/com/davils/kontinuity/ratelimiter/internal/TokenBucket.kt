@@ -31,7 +31,7 @@ internal class TokenBucket(private val periodNanos: Long, private val burst: Int
     override fun reserve(permits: Int, nowNanos: Long, maxWaitNanos: Long, limit: Int): Reservation {
         while (true) {
             val current = state.load()
-            val (tat, pace) = settled(current, nowNanos, limit)
+            val [tat, pace] = settled(current, nowNanos, limit)
             val allowance = pace.span((burst - permits).toLong())
             val due = pace.minus(time = tat, span = allowance).ceilingNanos
             val wait = (due - nowNanos).coerceAtLeast(0L)
@@ -62,7 +62,7 @@ internal class TokenBucket(private val periodNanos: Long, private val burst: Int
     }
 
     private fun emptied(current: Bucket, nowNanos: Long, limit: Int): Bucket {
-        val (tat, pace) = settled(current, nowNanos, limit)
+        val [tat, pace] = settled(current, nowNanos, limit)
         val empty = pace.plus(time = FineTime.of(nowNanos), span = pace.span(burst.toLong()))
         return Bucket(tat = pace.later(time = tat, nanos = empty.ceilingNanos), pace = pace)
     }

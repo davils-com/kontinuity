@@ -26,7 +26,7 @@ internal const val CANCEL: Int = 7
 internal fun run(window: PermitWindow, limit: Int, gaps: List<Long>, picks: List<Int>): List<Granted> {
     val granted = mutableListOf<Granted>()
     var now = 0L
-    gaps.zip(picks).forEach { (gap, pick) ->
+    gaps.zip(picks).forEach { [gap, pick] ->
         now += gap
         val permits = pick % limit + 1
         val reservation = window.reserve(permits = permits, nowNanos = now, maxWaitNanos = MAX_WAIT, limit = limit)

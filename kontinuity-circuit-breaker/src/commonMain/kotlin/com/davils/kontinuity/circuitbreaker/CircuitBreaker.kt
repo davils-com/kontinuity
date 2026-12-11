@@ -103,7 +103,7 @@ public class CircuitBreaker internal constructor(
      * @since 1.0.0
      */
     public fun tryAcquirePermission(): CircuitBreakerPermit? {
-        val (generation, state) = machine.tryAcquire()
+        val [generation, state] = machine.tryAcquire()
         val token = generation ?: return null
         return CircuitBreakerPermit(machine = machine, config = config, token = token, state = state)
     }
@@ -116,7 +116,7 @@ public class CircuitBreaker internal constructor(
      * @since 1.0.0
      */
     public fun acquirePermission(): CircuitBreakerPermit {
-        val (generation, state) = machine.tryAcquire()
+        val [generation, state] = machine.tryAcquire()
         val token = generation ?: throw CallNotPermittedException(name, state)
         return CircuitBreakerPermit(machine = machine, config = config, token = token, state = state)
     }

@@ -71,7 +71,7 @@ class ConcurrencyLimiterTest : FunSpec({
             Criticality.Critical to LIMIT,
             Criticality.CriticalPlus to CRITICAL_PLUS,
         )
-        expected.forEach { (criticality, threshold) ->
+        expected.forEach { [criticality, threshold] ->
             val permits = generateSequence { limiter.tryAcquire(criticality) }.toList()
             permits.size shouldBe threshold
             limiter.inFlight shouldBe threshold

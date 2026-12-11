@@ -105,7 +105,7 @@ internal class Loads<K : Any, V : Any>(
     )
 
     private fun servedOr(key: K, failure: () -> Throwable): V {
-        val (value, isStale) = fallbackOf(key) ?: throw failure()
+        val [value, isStale] = fallbackOf(key) ?: throw failure()
         if (isStale) reporter.staleServed(key)
         return value
     }

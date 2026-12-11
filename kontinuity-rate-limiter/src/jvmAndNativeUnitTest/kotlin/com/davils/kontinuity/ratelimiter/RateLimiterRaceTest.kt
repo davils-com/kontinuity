@@ -41,7 +41,7 @@ private const val ACCOUNTED_CALLS: Int = 400
 private val TIMEOUT = 60.seconds
 
 class RateLimiterRaceTest : FunSpec({
-    algorithms.forEach { (label, chosen) ->
+    algorithms.forEach { [label, chosen] ->
         test("a $label never hands out more permits than its limit to racing threads") {
             val limiter = rateLimiter("race.limit") {
                 limitForPeriod = LIMIT

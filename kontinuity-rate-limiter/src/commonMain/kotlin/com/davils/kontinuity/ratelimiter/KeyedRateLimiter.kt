@@ -183,7 +183,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
         if (expiry != null && now < expiry) return
         val kept = OrderedMap<K, Slot>()
         var earliest: ComparableTimeMark? = null
-        slots.entries.forEach { (key, slot) ->
+        slots.entries.forEach { [key, slot] ->
             val expiresAt = slot.usedAt + idleTimeout
             if (expiresAt > now) {
                 kept[key] = slot
