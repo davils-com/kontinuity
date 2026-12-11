@@ -263,3 +263,11 @@ exceptions:
     active: true
   SwallowedException:
     active: true
+
+coroutines:
+  # The race tests of the JVM and native run on the threads of Dispatchers.Default on purpose, so that every call
+  # races on a real thread; main code never chooses a dispatcher.
+  InjectDispatcher:
+    active: true
+    excludes:
+      - '**/jvmAndNativeUnitTest/**'
