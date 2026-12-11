@@ -1,37 +1,32 @@
 [versions]
-# build
 kotlin = "2.5.0"
 kreate = "5.7.2"
-
-# davils
 kore = "3.2.0"
 konfetti = "2.0.0"
 kollect = "2.0.0"
-
-# kotlinx
 coroutines = "1.11.0"
 
-# classpath patches to fix vulnerabilities, read by kontinuity.tool-classpaths through findVersion
+# classpath patches to fix vulnerabilities
 #noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
-# kore: the foundation and the logging API; kore-testing is added to every test suite by kontinuity.testing through findLibrary
+# kore
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
 kore-kheck = { module = "com.davils:kore-kheck", version.ref = "kore" }
 #noinspection UnusedVersionCatalogEntry
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
 
-# konfetti: the event topics of every instance and of the registries
+# konfetti
 konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
 konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
 
-# kollect: the meters and spans of every instance
+# kollect
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
 
-# coroutines: the suspending calls, timeouts and flows of every instance
+# coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
 # actual plugins, but needed as dependencies in build-logic
