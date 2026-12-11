@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.1 - 2026-12-07
+
+### Changed
+
+- **kontinuity builds with Kotlin 2.5.0** and compiles with language version 2.5, which the progressive mode requires
+  of the newest compiler, so a consumer needs a Kotlin compiler that reads the metadata of Kotlin 2.5. It keeps API 2.4,
+  so an exhaustive `when` compiles to the fallback the coverage engine filters instead of a call to
+  `throwNoWhenBranchMatchedException`. Its API and behaviour are those of 2.0.0. The Wasm tests run on Node.js
+  24.22.1, the version the Kotlin Gradle plugin 2.5.0 sets up, verified against the `SHASUMS256.txt` of Node.js for
+  every platform.
+- **kontinuity builds with Kreate 5.7.2**, whose local mode replaces a release with a build installed by
+  `kreateLocalPublish`, and runs the pipeline of kotlin-workflow 1.2.3.
+- **kontinuity ships with Kore 3.2.0, konfetti 2.0.0 and kollect 2.0.0**, as 2.0.0 did.
+- **The code is free of the new warnings of Kotlin 2.5.0 and of the IDE**, except the destructurings the IDE wants
+  in square brackets, which the Detekt of Kreate 5.7.2 cannot read yet. The counters of the components grow with
+  `+=` and `-=` instead of discarding the result of an atomic, values whose parts are read one by one are
+  destructured by the names of their properties, and the criticality of a `LimiterPermit` and a `ThrottlePermit` is a
+  property of its constructor. The tests keep their mutable state out of the initializers of their specs, which
+  Kotlin 2.5.0 reports as never written ([KT-90674](https://youtrack.jetbrains.com/issue/KT-90674)). The API and the
+  behaviour of every module are unchanged from 2.0.0.
+
 ## 2.0.0 - 2026-12-06
 
 ### Changed

@@ -46,7 +46,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:kontinuity-bom:2.0.0"))
+    implementation(platform("com.davils:kontinuity-bom:2.0.1"))
     implementation("com.davils:kontinuity-policy")
     testImplementation("com.davils:kontinuity-testing")
 }

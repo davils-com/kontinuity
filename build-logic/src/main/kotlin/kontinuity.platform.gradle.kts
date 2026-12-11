@@ -34,7 +34,7 @@ kreate {
             progressiveMode = true
             extraWarnings = true
             languageVersion = KotlinVersion.KOTLIN_2_5
-            apiVersion = KotlinVersion.KOTLIN_2_5
+            apiVersion = KotlinVersion.KOTLIN_2_4
             jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
         }
 
