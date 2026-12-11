@@ -129,6 +129,8 @@ dependencyResolutionManagement {
             }
         }
 
+        kreateSettings.nativeToolchainRepository(this)
+
         mavenCentral()
     }
 }
