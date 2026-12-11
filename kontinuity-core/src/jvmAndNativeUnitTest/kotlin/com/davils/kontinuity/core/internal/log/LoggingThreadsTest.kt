@@ -25,7 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 private const val THREADS: Int = 8
 private const val ADDITIONS: Int = 10_000
@@ -49,10 +49,10 @@ class LoggingThreadsTest : FunSpec({
 })
 
 @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
-private fun <T> onOtherThread(block: () -> T): T =
-    newSingleThreadContext("kontinuity-logging-thread").use { context -> runBlocking(context) { block() } }
+private suspend fun <T> onOtherThread(block: () -> T): T =
+    newSingleThreadContext("kontinuity-logging-thread").use { context -> withContext(context) { block() } }
 
-private fun onThreads(work: () -> Unit) = runBlocking(Dispatchers.Default) {
+private suspend fun onThreads(work: () -> Unit) = withContext(Dispatchers.Default) {
     val start = CompletableDeferred<Unit>()
     val workers = List(THREADS) {
         launch {

@@ -30,7 +30,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
@@ -88,7 +88,7 @@ class BulkheadRaceTest : FunSpec({
         }
         val running = AtomicInt(0)
         val highest = AtomicInt(0)
-        runBlocking(Dispatchers.Default) { race(bulkhead, running, highest) }
+        withContext(Dispatchers.Default) { race(bulkhead, running, highest) }
         highest.load() shouldBeLessThanOrEqual LIMIT
         val snapshot = bulkhead.snapshot()
         snapshot.permitted + snapshot.rejected + snapshot.cancelled shouldBe COROUTINES.toLong()
@@ -131,7 +131,7 @@ private fun AtomicInt.raiseTo(value: Int) {
     update { current -> current.coerceAtLeast(value) }
 }
 
-private fun onThreads(work: suspend () -> Unit) = runBlocking(Dispatchers.Default) {
+private suspend fun onThreads(work: suspend () -> Unit) = withContext(Dispatchers.Default) {
     val start = CompletableDeferred<Unit>()
     val workers = List(THREADS) {
         launch {

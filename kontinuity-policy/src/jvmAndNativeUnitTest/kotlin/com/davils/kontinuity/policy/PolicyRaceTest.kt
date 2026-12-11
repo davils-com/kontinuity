@@ -28,7 +28,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -50,7 +50,7 @@ class PolicyRaceTest : FunSpec({
             circuitBreaker(breaker)
             bulkhead(bulkhead("race.seats") { maxConcurrentCalls = SEATS })
         }
-        runBlocking(Dispatchers.Default) {
+        withContext(Dispatchers.Default) {
             val start = CompletableDeferred<Unit>()
             val calls = List(CALLS) { index ->
                 async {

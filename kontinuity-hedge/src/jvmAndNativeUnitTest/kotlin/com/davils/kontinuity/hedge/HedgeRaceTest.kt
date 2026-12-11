@@ -26,7 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -56,7 +56,7 @@ class HedgeRaceTest : FunSpec({
     }
 })
 
-private fun raceOnThreads(hedge: Hedge, entered: AtomicInt) = runBlocking(Dispatchers.Default) {
+private suspend fun raceOnThreads(hedge: Hedge, entered: AtomicInt) = withContext(Dispatchers.Default) {
     val start = CompletableDeferred<Unit>()
     val calls = List(CALLS) { index ->
         async {

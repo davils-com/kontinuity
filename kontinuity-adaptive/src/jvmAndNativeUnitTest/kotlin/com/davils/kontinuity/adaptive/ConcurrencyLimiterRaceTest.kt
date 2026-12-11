@@ -26,7 +26,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicLong
@@ -78,7 +78,7 @@ class ConcurrencyLimiterRaceTest : FunSpec({
     }
 })
 
-private fun onThreads(work: suspend (Int) -> Unit) = runBlocking(Dispatchers.Default) {
+private suspend fun onThreads(work: suspend (Int) -> Unit) = withContext(Dispatchers.Default) {
     val start = CompletableDeferred<Unit>()
     val workers = List(THREADS) { thread ->
         launch {

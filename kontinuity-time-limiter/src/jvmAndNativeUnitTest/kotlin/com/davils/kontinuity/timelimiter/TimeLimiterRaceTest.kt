@@ -30,7 +30,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -66,7 +66,7 @@ class TimeLimiterRaceTest : FunSpec({
                 }
             }
         }
-        runBlocking(Dispatchers.Default) {
+        withContext(Dispatchers.Default) {
             withTimeout(TIMEOUT) { while (limiter.snapshot().detachedInFlight > 0) delay(POLL) }
         }
         scope.cancel()
@@ -81,7 +81,7 @@ class TimeLimiterRaceTest : FunSpec({
     }
 })
 
-private fun onThreads(work: suspend () -> Unit) = runBlocking(Dispatchers.Default) {
+private suspend fun onThreads(work: suspend () -> Unit) = withContext(Dispatchers.Default) {
     val start = CompletableDeferred<Unit>()
     val workers = List(THREADS) {
         launch {

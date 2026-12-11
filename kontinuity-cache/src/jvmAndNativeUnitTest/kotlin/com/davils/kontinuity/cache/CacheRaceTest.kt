@@ -24,7 +24,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import kotlin.concurrent.atomics.AtomicIntArray
@@ -79,7 +79,7 @@ class CacheRaceTest : FunSpec({
     }
 })
 
-private fun onThreads(work: suspend (Int) -> Unit) = runBlocking(Dispatchers.Default) {
+private suspend fun onThreads(work: suspend (Int) -> Unit) = withContext(Dispatchers.Default) {
     val start = CompletableDeferred<Unit>()
     val workers = List(THREADS) { thread ->
         launch {
