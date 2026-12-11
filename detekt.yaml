@@ -22,8 +22,9 @@ config:
 # records deliberate deviations from the defaults, each with its reason.
 
 comments:
-  # Kreate's test suites live in src/<suite> and, in a multiplatform project, in src/common<Suite> and
-  # src/jvm<Suite>, which the default test exclusions of Detekt do not know.
+  # Kreate's test suites live in src/<suite> and, in a multiplatform project, in src/common<Suite>, src/jvm<Suite>,
+  # src/jvmAndNative<Suite> and the test source sets of the native targets, which the default test exclusions of
+  # Detekt do not know.
   UndocumentedPublicClass:
     active: true
     excludes: &testSources
@@ -32,6 +33,11 @@ comments:
       - '**/integrationTest/**'
       - '**/commonUnitTest/**'
       - '**/jvmUnitTest/**'
+      - '**/jvmAndNativeUnitTest/**'
+      - '**/nativeTest/**'
+      - '**/linuxX64Test/**'
+      - '**/macosArm64Test/**'
+      - '**/mingwX64Test/**'
       - '**/commonIntegrationTest/**'
       - '**/jvmIntegrationTest/**'
     searchInNestedClass: true
