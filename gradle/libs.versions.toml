@@ -11,6 +11,8 @@ coroutines = "1.11.0"
 tooling-jackson = "2.23.0"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
+#noinspection UnusedVersionCatalogEntry
+tooling-opentelemetry = "1.67.0"
 
 [libraries]
 # kore
