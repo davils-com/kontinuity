@@ -21,8 +21,8 @@ plugins {
 kreate {
     project {
         description = "The core of kontinuity, the resilience library of Davils: instance names, call outcomes, " +
-            "rejections, failure predicates, fallbacks, registries and the shared event and metric plumbing, for " +
-            "the JVM and WebAssembly."
+            "rejections, failure predicates, fallbacks, registries and the shared event and metric plumbing, for the " +
+            "JVM, WebAssembly and Kotlin/Native."
     }
 }
 

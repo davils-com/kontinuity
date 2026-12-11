@@ -20,9 +20,9 @@ plugins {
 
 kreate {
     project {
-        description = "The adaptive overload protection of kontinuity: concurrency limits that follow the latency of a " +
-            "service, priority load shedding by criticality and client-side adaptive throttling, for the JVM and " +
-            "WebAssembly."
+        description = "The adaptive overload protection of kontinuity: concurrency limits that follow the latency of " +
+            "a service, priority load shedding by criticality and client-side adaptive throttling, for the JVM, " +
+            "WebAssembly and Kotlin/Native."
     }
 }
 

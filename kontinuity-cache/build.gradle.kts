@@ -20,8 +20,8 @@ plugins {
 
 kreate {
     project {
-        description = "The cache of kontinuity: a bounded in-memory cache with O(1) eviction, expiry, " +
-            "single-flight loading and stale fallbacks, for the JVM and WebAssembly."
+        description = "The cache of kontinuity: a bounded in-memory cache with O(1) eviction, expiry, single-flight " +
+            "loading and stale fallbacks, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

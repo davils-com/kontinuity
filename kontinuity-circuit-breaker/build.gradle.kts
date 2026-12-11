@@ -21,8 +21,8 @@ plugins {
 kreate {
     project {
         description = "The circuit breaker of kontinuity: count- and time-based sliding windows, failure and " +
-            "slow-call rates, half-open trials, forced, disabled and metrics-only states, for the JVM and " +
-            "WebAssembly."
+            "slow-call rates, half-open trials, forced, disabled and metrics-only states, for the JVM, WebAssembly " +
+            "and Kotlin/Native."
     }
 }
 

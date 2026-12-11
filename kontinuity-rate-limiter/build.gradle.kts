@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The rate limiter of kontinuity: fixed-window, sliding-window and token-bucket limits with " +
-            "bounded waits and runtime changes, for the JVM and WebAssembly."
+            "bounded waits and runtime changes, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

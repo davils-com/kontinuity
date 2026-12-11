@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The retry of kontinuity: bounded attempts, backoff with secure jitter, result and failure " +
-            "predicates and a retry budget, for the JVM and WebAssembly."
+            "predicates and a retry budget, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

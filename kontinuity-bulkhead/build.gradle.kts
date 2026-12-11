@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The bulkheads of kontinuity: a fair semaphore bulkhead and a dispatcher bulkhead with a " +
-            "bounded queue, for the JVM and WebAssembly."
+            "bounded queue, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

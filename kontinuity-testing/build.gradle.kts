@@ -20,8 +20,8 @@ plugins {
 
 kreate {
     project {
-        description = "Test support for kontinuity: virtual time, deterministic entropy, fault injection, " +
-            "counting and refusing stages, event recorders and stage contracts, for the JVM and WebAssembly."
+        description = "Test support for kontinuity: virtual time, deterministic entropy, fault injection, counting " +
+            "and refusing stages, event recorders and stage contracts, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

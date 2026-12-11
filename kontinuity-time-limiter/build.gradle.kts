@@ -20,8 +20,8 @@ plugins {
 
 kreate {
     project {
-        description = "The time limiter of kontinuity: hard and soft timeouts with bounded detached work, for " +
-            "the JVM and WebAssembly."
+        description = "The time limiter of kontinuity: hard and soft timeouts with bounded detached work, for the " +
+            "JVM, WebAssembly and Kotlin/Native."
     }
 }
 

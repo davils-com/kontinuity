@@ -20,9 +20,9 @@ plugins {
 
 kreate {
     project {
-        description = "The policy of kontinuity: one DSL that composes fallback, cache, retry, circuit breaker, " +
-            "rate limiter, bulkhead, time limiter and hedge in a fixed, documented order, for the JVM and " +
-            "WebAssembly."
+        description = "The policy of kontinuity: one DSL that composes fallback, cache, retry, circuit breaker, rate " +
+            "limiter, bulkhead, time limiter and hedge in a fixed, documented order, for the JVM, WebAssembly and " +
+            "Kotlin/Native."
     }
 }
 

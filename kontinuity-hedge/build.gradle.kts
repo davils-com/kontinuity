@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "The hedge of kontinuity: delayed parallel copies of slow calls with fixed or " +
-            "latency-percentile delays, for the JVM and WebAssembly."
+            "latency-percentile delays, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
