@@ -97,6 +97,7 @@ val environment = environment {
 val breaker = circuitBreaker("payments", environment) {
     failureRateThreshold = 30.0
     slidingWindow = countBased(50)
+    minimumNumberOfCalls = 50
     failures { ignore<InvalidCardException>() }
 }
 

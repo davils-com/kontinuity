@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * A throttle never waits and starts no coroutine; its counts live under a short lock. Every request is counted exactly
  * once in [snapshot]. The cancellation of a caller of [execute] is rethrown and counts nothing. A throttle is safe to
- * use from many coroutines and threads at once and works the same on the JVM and on WebAssembly. Reading
+ * use from many coroutines and threads at once and works the same on every target. Reading
  * [probability] or [snapshot] changes nothing.
  *
  * @property name the name of the throttle.

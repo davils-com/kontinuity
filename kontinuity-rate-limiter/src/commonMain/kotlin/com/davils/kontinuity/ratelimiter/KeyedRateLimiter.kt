@@ -58,7 +58,7 @@ import kotlin.time.Duration.Companion.minutes
  * @property maxKeys the most keys the limiter holds at once.
  * @property idleTimeout how long a key may stay unused before it may be forgotten.
  * @param environment the time source, entropy and telemetry of the limiter.
- * @since 1.1.0
+ * @since 1.2.0
  */
 public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
     public val name: InstanceName,
@@ -86,7 +86,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
     /**
      * How many keys the limiter holds now.
      *
-     * @since 1.1.0
+     * @since 1.2.0
      */
     public val keys: Int get() = guard.locked { slots.size }
 
@@ -104,7 +104,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
      * @throws RequestNotPermittedException if the permits of [key] are not free within the timeout, or if [key] is
      *   new and the limiter is full of keys that are in use.
      * @throws Throwable what [block] throws, or what a rule of [RateLimiterConfig.drainOnResults] throws.
-     * @since 1.1.0
+     * @since 1.2.0
      */
     public suspend fun <T> execute(key: K, permits: Int = 1, block: suspend () -> T): T {
         val limiter = limiterOf(key, permits)
@@ -126,7 +126,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
      * @return true if the permits were taken, false if the limiter of [key] refused them or the limiter is full of
      *   keys that are in use.
      * @throws IllegalArgumentException if [permits] is out of its bounds.
-     * @since 1.1.0
+     * @since 1.2.0
      */
     public fun tryAcquire(key: K, permits: Int = 1): Boolean {
         val limiter = guard.locked { slotOf(key) }?.limiter ?: return refused()
@@ -139,7 +139,7 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
      * Shows the name, the number of keys and their bound.
      *
      * @return the limiter as text.
-     * @since 1.1.0
+     * @since 1.2.0
      */
     override fun toString(): String = "KeyedRateLimiter($name, keys=$keys/$maxKeys)"
 
@@ -210,34 +210,34 @@ public class KeyedRateLimiter<K : Comparable<K>> internal constructor(
     /**
      * The bounds of a keyed rate limiter.
      *
-     * @since 1.1.0
+     * @since 1.2.0
      */
     public companion object {
         /**
          * The most keys a limiter holds unless another bound is given: 10,000.
          *
-         * @since 1.1.0
+         * @since 1.2.0
          */
         public const val DEFAULT_MAX_KEYS: Int = 10_000
 
         /**
          * The hard ceiling of the keys of a limiter: 1,000,000.
          *
-         * @since 1.1.0
+         * @since 1.2.0
          */
         public const val HARD_MAX_KEYS: Int = 1_000_000
 
         /**
          * How long a key may stay unused unless another time is given: 10 minutes.
          *
-         * @since 1.1.0
+         * @since 1.2.0
          */
         public val DEFAULT_IDLE_TIMEOUT: Duration = 10.minutes
 
         /**
          * The longest idle timeout of a limiter: one day.
          *
-         * @since 1.1.0
+         * @since 1.2.0
          */
         public val HARD_IDLE_TIMEOUT: Duration = 1.days
 

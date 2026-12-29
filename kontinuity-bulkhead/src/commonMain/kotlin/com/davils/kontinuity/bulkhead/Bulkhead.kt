@@ -41,8 +41,8 @@ import kotlin.time.Duration
  * cancellation races with the hand-over of a permit, the permit goes on to the next waiting call, so no permit is
  * ever lost. The cancellation of a caller is rethrown and counted as cancelled, never as a failure.
  *
- * A bulkhead is safe to use from many coroutines and threads at once and works the same on the JVM and on
- * WebAssembly; it starts no coroutine and no timer of its own. Reading [config] or [snapshot] changes nothing.
+ * A bulkhead is safe to use from many coroutines and threads at once and works the same on every
+ * target; it starts no coroutine and no timer of its own. Reading [config] or [snapshot] changes nothing.
  *
  * @property name the name of the bulkhead.
  * @param config the first configuration.

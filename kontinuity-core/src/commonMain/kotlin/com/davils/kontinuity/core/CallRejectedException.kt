@@ -21,7 +21,7 @@ package com.davils.kontinuity.core
  * rate limiter; the call itself never ran.
  *
  * Every component of kontinuity treats a rejection as no failure of its own: a circuit breaker never records it, a
- * retry never repeats it unless told to and a fallback can select it with `onRejected`. The message shows only the
+ * retry never repeats it and a fallback can select it with `onRejected`. The message shows only the
  * kind and the name of the instance, which are safe to show.
  *
  * @property instance the name of the instance that refused the call.

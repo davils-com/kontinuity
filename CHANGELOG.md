@@ -206,7 +206,7 @@ cache of krypt-ocsp and the reconnections of kapi build on it.
 ### Deprecated
 
 - **`Guard` and `guard()` of `com.davils.kontinuity.core.telemetry`.** Every module uses the guard of Kore,
-  `com.davils.kore.core.concurrency.guard`; the deprecated declarations delegate to it and go away in 2.0.0.
+  `com.davils.kore.core.concurrency.guard`; the deprecated declarations delegate to it.
 
 ## 1.0.0 - 2026-11-21
 

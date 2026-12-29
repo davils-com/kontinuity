@@ -100,7 +100,7 @@ public fun rateLimiter(
  * @throws IllegalArgumentException if [name] is no valid instance name, or [maxKeys] or [idleTimeout] is out of its
  *   bounds.
  * @throws com.davils.kore.core.validation.report.ValidationException if the configuration is invalid.
- * @since 1.1.0
+ * @since 1.2.0
  */
 public fun <K : Comparable<K>> keyedRateLimiter(
     name: String,

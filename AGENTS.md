@@ -18,7 +18,7 @@ and correctness first.
 | `kontinuity-rate-limiter` | `com.davils:kontinuity-rate-limiter` | The rate limiter with fixed-window, sliding-window and token-bucket limits and its registry |
 | `kontinuity-bulkhead` | `com.davils:kontinuity-bulkhead` | The semaphore bulkhead, the dispatcher bulkhead and their registries |
 | `kontinuity-time-limiter` | `com.davils:kontinuity-time-limiter` | The time limiter with hard and soft timeouts and its registry |
-| `kontinuity-cache` | `com.davils:kontinuity-cache` | The bounded in-memory cache with single-flight loading and its registry |
+| `kontinuity-cache` | `com.davils:kontinuity-cache` | The bounded in-memory cache with single-flight loading |
 | `kontinuity-hedge` | `com.davils:kontinuity-hedge` | The hedge and its registry |
 | `kontinuity-adaptive` | `com.davils:kontinuity-adaptive` | The adaptive concurrency limiter with its limit algorithms and criticality shares, and the adaptive throttle |
 | `kontinuity-policy` | `com.davils:kontinuity-policy` | The `resilience { }` DSL that composes every component in a fixed order |

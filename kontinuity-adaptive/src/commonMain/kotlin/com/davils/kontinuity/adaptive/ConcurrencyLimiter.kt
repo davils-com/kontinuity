@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * Every request is counted exactly once in [snapshot]. The cancellation of a caller of [execute] is rethrown and ends
  * its permit as ignored, never as a drop. A limiter is safe to use from many coroutines and threads at once and works
- * the same on the JVM and on WebAssembly. Reading [limit], [inFlight] or [snapshot] changes nothing.
+ * the same on every target. Reading [limit], [inFlight] or [snapshot] changes nothing.
  *
  * @property name the name of the limiter.
  * @property config the configuration.
