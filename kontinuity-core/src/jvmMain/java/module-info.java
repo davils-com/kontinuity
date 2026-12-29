@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@SuppressWarnings({"requires-automatic", "requires-transitive-automatic"})
+@SuppressWarnings({"module", "requires-automatic", "requires-transitive-automatic"})
 module com.davils.kontinuity.core {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
@@ -29,5 +29,15 @@ module com.davils.kontinuity.core {
     exports com.davils.kontinuity.core.filter;
     exports com.davils.kontinuity.core.log;
     exports com.davils.kontinuity.core.registry;
-    exports com.davils.kontinuity.core.telemetry;
+
+    exports com.davils.kontinuity.core.telemetry
+        to com.davils.kontinuity.adaptive,
+            com.davils.kontinuity.bulkhead,
+            com.davils.kontinuity.cache,
+            com.davils.kontinuity.circuitbreaker,
+            com.davils.kontinuity.hedge,
+            com.davils.kontinuity.policy,
+            com.davils.kontinuity.ratelimiter,
+            com.davils.kontinuity.retry,
+            com.davils.kontinuity.timelimiter;
 }

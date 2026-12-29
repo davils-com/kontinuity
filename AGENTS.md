@@ -34,7 +34,8 @@ code is ported from the resilience library of an internal Davils project and har
 The package of a module is `com.davils.kontinuity.<module>` without dashes, such as
 `com.davils.kontinuity.circuitbreaker`, and its Java module has the same name. It is declared in
 `src/jvmMain/java/module-info.java` of the module, which exports only packages with public API, never an `internal`
-package. `kontinuity-testing` has no `module-info.java`, because `kore-testing` is an automatic module.
+package. `com.davils.kontinuity.core.telemetry`, which only the modules of kontinuity use, is exported to them alone; a
+module that starts to use it is added to that export and to `ModuleExportsTest`. `kontinuity-testing` has no `module-info.java`, because `kore-testing` is an automatic module.
 
 ## Targets
 
