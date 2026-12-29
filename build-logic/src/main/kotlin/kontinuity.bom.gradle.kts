@@ -21,3 +21,23 @@ plugins {
     id("kontinuity.git-hooks")
     id("kontinuity.publish")
 }
+
+val jvmSuffix = "-jvm"
+val bomName: String = name
+val moduleNames: List<String> = rootProject.subprojects.map { module -> module.name }.filter { module -> module != bomName }
+
+afterEvaluate {
+    val declared = configurations.getByName("api").dependencyConstraints.map { constraint -> constraint.name }
+    declared.forEach { module -> dependencies.constraints.add("api", "$group:$module$jvmSuffix:$version") }
+}
+
+val bomCheck: TaskProvider<BomCheck> = tasks.register<BomCheck>("kontinuityBomCheck") {
+    val pom = tasks.named<GenerateMavenPom>("generatePomFileForMavenPublication")
+    pomFile = layout.file(pom.map { task -> task.destination })
+    expected = moduleNames.flatMap { module -> listOf(module, module + jvmSuffix) }
+    dependsOn(pom)
+}
+
+tasks.named("check") {
+    dependsOn(bomCheck)
+}

@@ -53,7 +53,37 @@ dependencies {
 }
 ```
 
-A Maven build names the artifact of its platform directly, such as `com.davils:kontinuity-policy-jvm`.
+A Maven build names the JVM artifacts directly, such as `com.davils:kontinuity-policy-jvm`; the BOM manages their
+versions as well:
+
+```xml
+<!-- pom.xml -->
+<repositories>
+    <repository>
+        <id>davils</id>
+        <url>https://repo.davils.com/releases</url>
+    </repository>
+</repositories>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.davils</groupId>
+            <artifactId>kontinuity-bom</artifactId>
+            <version>3.1.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>com.davils</groupId>
+        <artifactId>kontinuity-policy-jvm</artifactId>
+    </dependency>
+</dependencies>
+```
 
 ## A short tour
 

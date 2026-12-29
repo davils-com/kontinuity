@@ -24,7 +24,7 @@ and correctness first.
 | `kontinuity-policy` | `com.davils:kontinuity-policy` | The `resilience { }` DSL that composes every component in a fixed order |
 | `kontinuity-testing` | `com.davils:kontinuity-testing` | Test support: test environments, fault injection, counting and refusing stages, event logs, a recording logger and a saturating service model |
 | `kontinuity-bom` | `com.davils:kontinuity-bom` | The bill of materials of every module |
-| `build-logic` | - | One convention plugin per concern, composed by `kontinuity.kotlin-library` for a library module, `kontinuity.bom` for the BOM and `kontinuity.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
+| `build-logic` | - | One convention plugin per concern, composed by `kontinuity.kotlin-library` for a library module, `kontinuity.bom` for the BOM and `kontinuity.root` for the root project; they hold nothing but `plugins { }` and `kreate { }`, except that `kontinuity.tool-classpaths` replaces a vulnerable tool dependency and `kontinuity.bom` adds the `-jvm` artifact of every module to the BOM and checks the POM with `kontinuityBomCheck` |
 
 `kontinuity-core` builds on `com.davils:kore-core`, `com.davils:kore-kheck`, `com.davils:konfetti-core`,
 `com.davils:kollect-core` and `kotlinx-coroutines-core`; every component module builds on `kontinuity-core` alone, and
