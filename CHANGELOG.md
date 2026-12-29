@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.1.0 - 2026-12-29
+
+### Changed
+
+- **The Java module `com.davils.kontinuity.core` exports `com.davils.kontinuity.core.telemetry` to the modules of
+  kontinuity only.** Every declaration of the package is `@DavilsInternal` and has no public contract. Code on the
+  module path that used it anyway no longer compiles or runs: take `SecureEntropy`, `nextFraction` and `guard` from
+  `com.davils:kore-core` instead, and pass `Entropy(SecureEntropy::nextLong)` where the `Entropy` of konfetti is asked
+  for. Nothing changes on the class path
+  ([#2](https://github.com/davils-com/kontinuity/issues/2)).
+- **kontinuity builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, Kreate 5.12.2 and the pipeline of kotlin-workflow
+  2.2.0.** The JVM variants of every module now declare `org.gradle.jvm.version` 25, so Gradle refuses kontinuity on an
+  older JDK when it resolves the dependencies and not at run time.
+
+### Fixed
+
+- **`kontinuity-bom` manages the `-jvm` artifact of every module**, such as `com.davils:kontinuity-policy-jvm`, so a
+  Maven build that imports it needs no version of its own for them
+  ([#1](https://github.com/davils-com/kontinuity/issues/1)).
+- **The documentation says what kontinuity does.** The circuit breaker of the README passes its own validation, the
+  declarations of `KeyedRateLimiter` name 1.2.0 as their first version, the KDoc of `Bulkhead`, `ConcurrencyLimiter` and
+  `AdaptiveThrottle` covers the native targets, and that of `CallRejectedException` says that a retry never repeats a
+  rejection. The deprecated `Guard` and `guard()` are still part of 3.x, unlike the entry of 1.1.0 said
+  ([#3](https://github.com/davils-com/kontinuity/issues/3)).
+
 ## 3.0.0 - 2026-12-11
 
 ### Added
