@@ -28,15 +28,19 @@ internal fun limitOf(
     environment: Environment,
     reporter: Reporter,
 ): Limit = when (val strategy = config.strategy) {
-    TimeoutStrategy.Hard -> hardLimitOf(config.timeout)
+    TimeoutStrategy.Hard -> {
+        hardLimitOf(config.timeout)
+    }
 
-    is TimeoutStrategy.Soft -> softLimitOf(
-        name = name,
-        timeout = config.timeout,
-        strategy = strategy,
-        environment = environment,
-        reporter = reporter,
-    )
+    is TimeoutStrategy.Soft -> {
+        softLimitOf(
+            name = name,
+            timeout = config.timeout,
+            strategy = strategy,
+            environment = environment,
+            reporter = reporter,
+        )
+    }
 }
 
 private fun hardLimitOf(timeout: Duration): Limit {

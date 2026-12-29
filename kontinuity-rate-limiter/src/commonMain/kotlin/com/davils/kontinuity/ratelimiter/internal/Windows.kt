@@ -22,14 +22,20 @@ import com.davils.kontinuity.ratelimiter.RateLimiterConfig
 internal fun windowOf(config: RateLimiterConfig): PermitWindow {
     val periodNanos = config.limitRefreshPeriod.inWholeNanoseconds
     return when (val algorithm = config.algorithm) {
-        RateLimiterAlgorithm.FixedWindow -> FixedWindow(periodNanos, config.limitForPeriod)
+        RateLimiterAlgorithm.FixedWindow -> {
+            FixedWindow(periodNanos, config.limitForPeriod)
+        }
 
-        RateLimiterAlgorithm.SlidingWindow -> SlidingLog(periodNanos, config.maxWaitingCallers)
+        RateLimiterAlgorithm.SlidingWindow -> {
+            SlidingLog(periodNanos, config.maxWaitingCallers)
+        }
 
-        is RateLimiterAlgorithm.TokenBucket -> TokenBucket(
-            periodNanos = periodNanos,
-            burst = algorithm.burst,
-            initialLimit = config.limitForPeriod,
-        )
+        is RateLimiterAlgorithm.TokenBucket -> {
+            TokenBucket(
+                periodNanos = periodNanos,
+                burst = algorithm.burst,
+                initialLimit = config.limitForPeriod,
+            )
+        }
     }
 }

@@ -60,7 +60,7 @@ comments:
     active: true
   DocumentationOverPrivateProperty:
     active: true
-  # Detekt 2.0.0-alpha.6 reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
+  # Detekt reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
   AbsentOrWrongFileLicense:
     active: true
     licenseTemplateIsRegex: false
@@ -118,16 +118,18 @@ ktlint:
     active: false
 
 potential-bugs:
-  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
-  DontDowncastCollectionTypes:
-    active: true
-    excludes: *testSources
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true
     excludes: []
   UnnamedParameterUse:
     active: true
+
+standard-library:
+  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
+  DontDowncastCollectionTypes:
+    active: true
+    excludes: *testSources
 
 style:
   ForbiddenComment:
@@ -265,6 +267,10 @@ exceptions:
     active: true
 
 coroutines:
+  # The rule asks exceptions with fields to implement StackTraceRecoverable, an experimental API, which would become
+  # part of public signatures. The fields carry the typed failure and stay readable without a copy.
+  MissingStackTraceRecoverable:
+    active: false
   # The race tests of the JVM and native run on the threads of Dispatchers.Default on purpose, so that every call
   # races on a real thread; main code never chooses a dispatcher.
   InjectDispatcher:
